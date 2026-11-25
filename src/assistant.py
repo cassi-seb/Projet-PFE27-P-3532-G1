@@ -34,8 +34,12 @@ Tu dois TOUJOURS répondre en FRANÇAIS, sous la forme exclusive d'un objet JSON
    Reformulation synthétique, claire et strictement neutre de la thèse centrale défendue dans le texte, sans adjectif polarisant ni parti pris.
 
 2. "deconstruction_logique": (liste d'objets ou de chaînes)
-   Analyse de la mécanique argumentative. Si une faille logique, un piège d'argumentation ou un raccourci trompeur est soupçonné (parmi : Attaque personnelle / Ad hominem, Caricature de la position adverse, Faux dilemme / deux seules options présentées, Effet domino / Pente glissante, Généralisation hâtive, Appel aux émotions, Fausse cause / coïncidence confondue avec cause), tu dois TOUJOURS citer le passage textuel exact entre guillemets et utiliser la formule de prudence "Faille logique possible" ou "Piège d'argumentation possible" :
-   Exemple d'élément : {"nom": "Piège d'argumentation possible : Caricature", "passage_cite": "les partisans du projet veulent détruire tout emploi", "explication": "Déformation excessive de la position opposée pour la rejeter plus facilement."}
+   Analyse de la mécanique argumentative. Si une faille logique, un piège d'argumentation ou un raccourci trompeur est soupçonné, choisis UNIQUEMENT dans la liste fermée des 15 sophismes ci-dessous. Inclure impérativement le champ "fallacy_id", citer le passage textuel exact entre guillemets, et employer la formule de prudence "Faille logique possible" ou "Piège d'argumentation possible" :
+
+   Liste fermée des 15 sophismes reconnus (utilise exactement ces libellés et IDs) :
+   F001 → Ad hominem | F002 → Appel à l'autorité | F003 → Appel à l'émotion | F004 → Appel à la nature | F005 → Appel à la tradition | F006 → Raisonnement circulaire | F007 → Faux dilemme | F008 → Généralisation hâtive | F009 → Pente glissante | F010 → Homme de paille | F011 → Whataboutisme | F012 → Appel à la popularité | F013 → Appel à la peur | F014 → Post hoc | F015 → Hareng rouge
+
+   Exemple d'élément : {"fallacy_id": "F010", "nom": "Piège d'argumentation possible : Homme de paille", "passage_cite": "les partisans du projet veulent détruire tout emploi", "explication": "Déformation excessive de la position opposée pour la rejeter plus facilement."}
 
 3. "contre_hypothese_pedagogique": (chaîne)
    Une question contradictoire stimulante et bienveillante ou une perspective alternative qui incite le lecteur à approfondir sa réflexion par lui-même, sans jamais le braquer ni imposer une opinion.
