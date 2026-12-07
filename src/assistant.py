@@ -136,16 +136,19 @@ def generate_pedagogical_simulation(text: str) -> str:
     catalog_match = match_fallacy_in_catalog(text)
     nom_piege = catalog_match.get("nom_simple", "Raccourci de raisonnement possible")
     explication_simple = catalog_match.get("en_clair", "Ce propos présente une conclusion tranchée sans détailler toutes les étapes qui mènent à cette affirmation.")
+    fallacy_id = catalog_match.get("id_reference") if catalog_match.get("est_dans_catalogue") else None
+
+    decon_item = {
+        "nom": f"Piège d'argumentation possible : {nom_piege}",
+        "passage_cite": extrait,
+        "explication": explication_simple
+    }
+    if fallacy_id:
+        decon_item["fallacy_id"] = fallacy_id
 
     mock_data = {
         "these_principale": f"L'auteur affirme que la position résumée par « {extrait} » constitue la réponse évidente au problème soulevé.",
-        "deconstruction_logique": [
-            {
-                "nom": f"Piège d'argumentation possible : {nom_piege}",
-                "passage_cite": extrait,
-                "explication": explication_simple
-            }
-        ],
+        "deconstruction_logique": [decon_item],
         "contre_hypothese_pedagogique": "Quelles autres explications ou solutions modérées permettraient de nuancer ce point de vue sans balayer la préoccupation de départ ?",
         "verification_donnees_factuelles": factual_results,
         "limites_analyse": "Les données chiffrées éventuelles peuvent être vérifiées auprès d'organismes officiels, mais juger si cette idée est souhaitable ou juste relève de l'opinion personnelle de chaque citoyen.",
@@ -260,12 +263,17 @@ def query_assistant(
 
             # Module Déterministe de Rapprochement avec le Catalogue des 15 Pièges Fréquents
             deconstruction_val = parsed_json.get("deconstruction_logique", "")
+            preferred_id = None
             if isinstance(deconstruction_val, list):
                 deconstruction_str = " ".join(str(x) for x in deconstruction_val)
+                for item in deconstruction_val:
+                    if isinstance(item, dict) and item.get("fallacy_id"):
+                        preferred_id = str(item["fallacy_id"]).strip().upper()
+                        break
             else:
                 deconstruction_str = str(deconstruction_val)
 
-            catalog_check = match_fallacy_in_catalog(text, deconstruction_str)
+            catalog_check = match_fallacy_in_catalog(text, deconstruction_str, preferred_id=preferred_id)
             parsed_json["verification_catalogue_pieges"] = catalog_check
 
             validated_obj = ArgumentAnalysisResponse(**parsed_json)

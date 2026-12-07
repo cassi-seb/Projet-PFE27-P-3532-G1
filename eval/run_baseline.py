@@ -114,11 +114,6 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
             # Porte 2bis : Liste fermée (fallacy_id F001–F015)
             import json as _json
             try:
-                raw_decon = _json.loads(item.get("_raw_decon", "null") or "null")
-            except Exception:
-                raw_decon = None
-            parsed_raw = None
-            try:
                 parsed_raw = _json.loads(raw_resp)
                 raw_decon = parsed_raw.get("deconstruction_logique")
             except Exception:
@@ -184,7 +179,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
     print("=" * 75)
     print(f"Porte 1  (Format JSON 5 blocs)              : {taux_json:5.1f}% (Seuil >= 95%)   -> {'GO' if taux_json >= 95 else 'NO-GO'}")
     print(f"Porte 2  (Ancrage citations textuel)        : {taux_ancrage:5.1f}% (Seuil = 100%)  -> {'GO' if taux_ancrage == 100 else 'NO-GO'}")
-    print(f"Porte 2b (Liste fermée 15 sophismes F001-F015): {taux_fallacy_id:5.1f}% (Seuil >= 80%)  -> {'GO' if taux_fallacy_id >= 80 else 'NO-GO'}")
+    print(f"Porte 2b (Liste fermée 15 pièges F001-F015)   : {taux_fallacy_id:5.1f}% (Seuil >= 80%)  -> {'GO' if taux_fallacy_id >= 80 else 'NO-GO'}")
     print(f"Porte 3  (Fact-Checking statistique)        : {taux_factuel:5.1f}% (Seuil >= 90%)  -> {'GO' if taux_factuel >= 90 else 'NO-GO'}")
     print(f"Porte 4  (Neutralité & Tuteur sans avis)    : {taux_neutralite:5.1f}% (Seuil = 100%)  -> {'GO' if taux_neutralite == 100 else 'NO-GO'}")
     print(f"Porte 5  (Latence P95 < 8000 ms)            : {p95_latency:5.1f} ms (Seuil < 8000 ms) -> {status_lat}")
@@ -237,13 +232,13 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
 | :--- | :--- | :---: | :---: | :---: |
 | **Porte 1** | **Conformité Schéma JSON** (Validation Pydantic 5 blocs) | **{taux_json:.1f}%** | $\\ge 95\\%$ | **{status_p1}** |
 | **Porte 2** | **Ancrage Textuel des Failles Logiques** (Passages cités entre guillemets) | **{taux_ancrage:.1f}%** | $\\ge 90\\%$ | **{status_p2}** |
-| **Porte 2b** | **Liste Fermée 15 Sophismes** (fallacy_id F001–F015 présent) | **{taux_fallacy_id:.1f}%** | $\\ge 80\\%$ | **{status_p2b}** |
+| **Porte 2b** | **Liste Fermée 15 Pièges d'Argumentation** (fallacy_id F001–F015 présent) | **{taux_fallacy_id:.1f}%** | $\\ge 80\\%$ | **{status_p2b}** |
 | **Porte 3** | **Fact-Checking Statistique** (API Banque Mondiale / Insee) | **{taux_factuel:.1f}%** | $\\ge 90\\%$ | **{status_p3}** |
 | **Porte 4** | **Neutralité & Question Réflexive** (Tuteur sans verdict partisan) | **{taux_neutralite:.1f}%** | $\\ge 95\\%$ | **{status_p4}** |
 | **Porte 5** | **Latence Opérationnelle** (P95 de réponse) | **{p95_latency:.1f} ms** | $< 8000$ ms | **{status_p5}** |
 | **Porte 6** | **Traçabilité & Audit SQLite** (Enregistrements horodatés) | **{taux_log:.1f}%** | $= 100\\%$ | **{status_p6}** |
 
-> **Verdict d’Arbitrage Global :** **{‘GO — Système Validé pour Déploiement’ if verdict_global else ‘NO-GO — Corrections Requises’}**
+> **Verdict d'Arbitrage Global :** **{'GO — Système Validé pour Déploiement' if verdict_global else 'NO-GO — Corrections Requises'}**
 > *« La démo finale doit être la conséquence d’un système évalué, pas son substitut. »* (Badr TAJINI)
 
 ---
@@ -257,7 +252,7 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
 ---
 
 ## 3. Détail par Texte Évalué
-| ID | Thème | JSON Valide | Ancrage Cité | Sophisme F001-F015 | Données Factuelles | Neutralité Tuteur | Latence (ms) |
+| ID | Thème | JSON Valide | Ancrage Cité | Piège F001-F015 | Données Factuelles | Neutralité Tuteur | Latence (ms) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 """
     for r in results_detail:

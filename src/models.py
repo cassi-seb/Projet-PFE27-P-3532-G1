@@ -1,7 +1,7 @@
 from typing import List, Optional, Union, Dict, Any
 from pydantic import BaseModel, Field, field_validator
 
-# Liste fermée des 15 sophismes reconnus — partagée avec le SYSTEM_PROMPT et run_baseline.py
+# Liste fermée des 15 pièges d'argumentation reconnus — partagée avec le SYSTEM_PROMPT et run_baseline.py
 VALID_FALLACY_IDS: dict[str, str] = {
     "F001": "Ad hominem",
     "F002": "Appel à l'autorité",
@@ -85,13 +85,15 @@ class ArgumentAnalysisResponse(BaseModel):
             formatted = []
             for item in v:
                 if isinstance(item, dict):
+                    fid = item.get("fallacy_id")
                     nom = item.get("nom") or item.get("faille") or item.get("piege") or "Faille logique possible"
+                    prefix = f"[{fid}] " if fid and fid in VALID_FALLACY_IDS else ""
                     citation = item.get("citation") or item.get("passage_cite") or ""
                     explication = item.get("explication") or item.get("description") or ""
                     if citation:
-                        formatted.append(f"**{nom}** : « *{citation}* » — {explication}")
+                        formatted.append(f"**{prefix}{nom}** : « *{citation}* » — {explication}")
                     else:
-                        formatted.append(f"**{nom}** : {explication}")
+                        formatted.append(f"**{prefix}{nom}** : {explication}")
                 else:
                     formatted.append(str(item))
             return "\n".join(f"- {line}" for line in formatted)
