@@ -119,34 +119,70 @@ def load_raw_catalog() -> List[Dict[str, Any]]:
                         pass
     return entries
 
+def _build_catalog_result(best_match_key: str, catalog: List[Dict[str, Any]], detected_words: List[str]) -> Dict[str, Any]:
+    """Construit la fiche pédagogique structurée pour un piège identifié du catalogue."""
+    entry = next((e for e in catalog if e.get("fallacy_type") == best_match_key), None)
+    profile = PEDAGOGICAL_PROFILES.get(best_match_key, {})
+
+    return {
+        "est_dans_catalogue": True,
+        "id_reference": entry.get("id", "F-REF") if entry else "F-REF",
+        "type_technique": best_match_key,
+        "nom_simple": profile.get("nom_simple", best_match_key),
+        "en_clair": profile.get("en_clair", "Ce piège simplifie le problème pour imposer une conclusion sans donner de preuve solide."),
+        "pourquoi_trompeur": profile.get("pourquoi_trompeur", "Il pousse à réagir par automatisme mental plutôt qu'avec discernement."),
+        "astuce_reconnaitre": profile.get("astuce_reconnaitre", "Prenez du recul et isolez la preuve concrète."),
+        "exemple_reference": entry.get("text", "") if entry else "",
+        "mots_declencheurs": detected_words[:4]
+    }
+
+
 def match_fallacy_in_catalog(
     text: str, 
-    deconstruction_text: str = ""
+    deconstruction_text: str = "",
+    preferred_id: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Rapproche le texte et la déconstruction logique avec la base de référence des 15 pièges fréquents.
-    Retourne une analyse claire, simple et pédagogique, accessible à tous.
+    Si un ID valide (F001–F015) est fourni par le LLM via preferred_id, il est prioritaire pour
+    garantir la cohérence entre la déconstruction logique et la fiche catalogue.
     """
     catalog = load_raw_catalog()
+
+    # 1. Priorité à l'ID explicitement identifié par le LLM (F001–F015)
+    if preferred_id:
+        pid = preferred_id.strip().upper()
+        entry_by_id = next((e for e in catalog if e.get("id") == pid), None)
+        if entry_by_id and entry_by_id.get("fallacy_type"):
+            return _build_catalog_result(entry_by_id["fallacy_type"], catalog, [pid])
+
     combined_content = f"{text} {deconstruction_text}".lower()
 
-    # Mappage des correspondances de détection
+    # 2. Recherche d'un ID explicite F001–F015 dans le texte de déconstruction
+    id_match = re.search(r'\b(f0(?:0[1-9]|1[0-5]))\b', combined_content)
+    if id_match:
+        pid = id_match.group(1).upper()
+        entry_by_id = next((e for e in catalog if e.get("id") == pid), None)
+        if entry_by_id and entry_by_id.get("fallacy_type"):
+            return _build_catalog_result(entry_by_id["fallacy_type"], catalog, [pid])
+
+    # Mappage des correspondances de détection (expressions françaises naturelles)
     fallacy_keywords = {
-        "Ad hominem": ["ad hominem", "attaque personnelle", "incompétence", "candidat", "ivresse", "condamné", "crédit", "personne", "casier"],
-        "Appel à l'autorité": ["autorité", "professeur", "expert", "spécialiste", "nobel", "forcément raison", "éminent"],
-        "Appel à l'émotion": ["émotion", "enfants", "petits enfants", "larmes", "pitié", "chèque", "hésiter une seule seconde", "affamés"],
-        "Appel à la nature": ["nature", "naturel", "naturelle", "plantes", "100%", "sauvages", "artificiel", "chimique"],
-        "Appel à la tradition": ["tradition", "toujours", "ancêtres", "siècles", "foyer", "coutume", "nos aïeux"],
+        "Ad hominem": ["ad hominem", "attaque personnelle", "incompétence", "candidat", "ivresse", "condamné", "crédit", "personne", "casier", "ministre", "députés", "corrompus", "déconnectés"],
+        "Appel à l'autorité": ["autorité", "professeur", "expert", "spécialiste", "nobel", "forcément raison", "éminent", "scientifiques disent"],
+        "Appel à l'émotion": ["émotion", "enfants", "petits enfants", "larmes", "pitié", "chèque", "hésiter une seule seconde", "affamés", "détresse", "souffrance", "tuent"],
+        "Appel à la nature": ["nature", "naturel", "naturelle", "plantes", "100%", "sauvages", "artificiel", "chimique", "biologique"],
+        "Appel à la tradition": ["tradition", "toujours", "ancêtres", "siècles", "foyer", "coutume", "nos aïeux", "traditionnels"],
         "Raisonnement circulaire": ["circulaire", "chef-d'œuvre", "extraordinaire", "en rond", "parce que c'est", "prouve que"],
-        "Faux dilemme": ["soit", "ou bien", "deux seules", "faillite", "coupons", "alternative", "intermédiaire", "avec nous ou contre"],
-        "Généralisation hâtive": ["tous les", "généralisation", "tous des", "arnaqué", "plombier", "premier", "chaque fois"],
-        "Pente glissante": ["pente glissante", "domino", "dictature", "engrenage", "cannabis", "héroïne", "addiction généralisée", "c'est le début"],
-        "Homme de paille": ["homme de paille", "caricature", "veulent détruire", "déformer", "ruiner tous", "loyers", "partisans"],
+        "Faux dilemme": ["soit", "ou bien", "deux seules", "faillite", "coupons", "alternative", "intermédiaire", "avec nous ou contre", "seule solution", "seule issue", "pas d'autre choix"],
+        "Généralisation hâtive": ["tous les", "généralisation", "tous des", "arnaqué", "plombier", "chaque fois", "grand-père", "personne ne", "toujours", "tous les pays"],
+        "Pente glissante": ["pente glissante", "domino", "dictature", "engrenage", "cannabis", "héroïne", "addiction généralisée", "c'est le début", "inévitablement", "immanquablement", "conduirait", "bientôt", "si nous n'", "si on commence"],
+        "Homme de paille": ["homme de paille", "caricature", "veulent détruire", "déformer", "ruiner tous", "loyers", "ceux qui veulent", "les partisans de"],
         "Whataboutisme": ["whataboutisme", "et vous", "et vous alors", "scandale", "renvoyer", "accusez", "regardez-vous"],
-        "Appel à la popularité": ["popularité", "millions", "tout le monde", "régime miracle", "tant de gens", "foule", "majorité"],
-        "Appel à la peur": ["peur", "terroristes", "sécurité", "menace", "panique", "danger immédiat", "aucun d'entre vous"],
-        "Post hoc": ["post hoc", "bracelet", "depuis lors", "mal de dos", "coïncidence", "après que", "m'a guéri", "cause"],
-        "Hareng rouge": ["hareng rouge", "diversion", "licencié", "innovation durable", "détourner", "autre sujet", "plutôt parler"]
+        "Appel à la popularité": ["popularité", "millions", "tout le monde", "régime miracle", "tant de gens", "foule", "majorité", "sondés", "réclament"],
+        "Appel à la peur": ["peur", "terroristes", "sécurité", "menace", "panique", "danger", "aucun d'entre vous", "rayer", "chutera", "catastrophe", "effondrement"],
+        "Post hoc": ["post hoc", "bracelet", "depuis lors", "mal de dos", "coïncidence", "après que", "m'a guéri", "a augmenté", "ont vu leur", "rapporte", "entraîne"],
+        "Hareng rouge": ["hareng rouge", "diversion", "licencié", "innovation durable", "détourner", "autre sujet", "plutôt parler", "dépense inutile"]
     }
 
     best_match_key = None
@@ -166,20 +202,7 @@ def match_fallacy_in_catalog(
             detected_words = matched_for_this
 
     if best_match_key and best_score >= 1:
-        entry = next((e for e in catalog if e.get("fallacy_type") == best_match_key), None)
-        profile = PEDAGOGICAL_PROFILES.get(best_match_key, {})
-
-        return {
-            "est_dans_catalogue": True,
-            "id_reference": entry.get("id", "F-REF") if entry else "F-REF",
-            "type_technique": best_match_key,
-            "nom_simple": profile.get("nom_simple", best_match_key),
-            "en_clair": profile.get("en_clair", "Ce piège simplifie le problème pour imposer une conclusion sans donner de preuve solide."),
-            "pourquoi_trompeur": profile.get("pourquoi_trompeur", "Il pousse à réagir par automatisme mental plutôt qu'avec discernement."),
-            "astuce_reconnaitre": profile.get("astuce_reconnaitre", "Prenez du recul et isolez la preuve concrète."),
-            "exemple_reference": entry.get("text", "") if entry else "",
-            "mots_declencheurs": detected_words[:4]
-        }
+        return _build_catalog_result(best_match_key, catalog, detected_words)
 
     # Cas où aucun des 15 pièges classiques n'est clairement détecté
     return {

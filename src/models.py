@@ -1,7 +1,27 @@
 from typing import List, Optional, Union, Dict, Any
 from pydantic import BaseModel, Field, field_validator
 
+# Liste fermée des 15 pièges d'argumentation reconnus — partagée avec le SYSTEM_PROMPT et run_baseline.py
+VALID_FALLACY_IDS: dict[str, str] = {
+    "F001": "Ad hominem",
+    "F002": "Appel à l'autorité",
+    "F003": "Appel à l'émotion",
+    "F004": "Appel à la nature",
+    "F005": "Appel à la tradition",
+    "F006": "Raisonnement circulaire",
+    "F007": "Faux dilemme",
+    "F008": "Généralisation hâtive",
+    "F009": "Pente glissante",
+    "F010": "Homme de paille",
+    "F011": "Whataboutisme",
+    "F012": "Appel à la popularité",
+    "F013": "Appel à la peur",
+    "F014": "Post hoc",
+    "F015": "Hareng rouge",
+}
+
 class FailleLogiqueItem(BaseModel):
+    fallacy_id: Optional[str] = Field(None, description="Identifiant dans la liste fermée (F001–F015).")
     nom: str = Field(..., description="Nom de la faille logique ou du piège d'argumentation (ex: Caricature, Faux dilemme, Attaque personnelle).")
     passage_cite: str = Field(..., description="Extrait textuel précis illustrant ce raccourci.")
     explication: str = Field(..., description="Explication neutre du problème de raisonnement.")
@@ -65,13 +85,15 @@ class ArgumentAnalysisResponse(BaseModel):
             formatted = []
             for item in v:
                 if isinstance(item, dict):
+                    fid = item.get("fallacy_id")
                     nom = item.get("nom") or item.get("faille") or item.get("piege") or "Faille logique possible"
+                    prefix = f"[{fid}] " if fid and fid in VALID_FALLACY_IDS else ""
                     citation = item.get("citation") or item.get("passage_cite") or ""
                     explication = item.get("explication") or item.get("description") or ""
                     if citation:
-                        formatted.append(f"**{nom}** : « *{citation}* » — {explication}")
+                        formatted.append(f"**{prefix}{nom}** : « *{citation}* » — {explication}")
                     else:
-                        formatted.append(f"**{nom}** : {explication}")
+                        formatted.append(f"**{prefix}{nom}** : {explication}")
                 else:
                     formatted.append(str(item))
             return "\n".join(f"- {line}" for line in formatted)
@@ -104,7 +126,6 @@ class ArgumentAnalysisResponse(BaseModel):
                 else:
                     formatted.append(str(item))
             return "\n\n".join(formatted)
-        return str(v).strip()
         return str(v).strip()
 
 # Alias pour rétro-compatibilité

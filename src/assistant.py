@@ -43,9 +43,12 @@ Tu dois TOUJOURS répondre en FRANÇAIS, sous la forme exclusive d'un objet JSON
 
 2. "deconstruction_logique": (liste d'objets ou de chaînes)
    Comment le texte tente de convaincre et où est le piège de raisonnement ?
-   Repère les pièges fréquents (Attaque personnelle, Caricature / Homme de paille, Faux dilemme "tout noir ou tout blanc", Pente glissante / effet domino imaginaire, Généralisation hâtive, Appel aux émotions, Fausse cause / coïncidence).
-   Pour chaque piège, cite OBLIGATOIREMENT le passage exact entre guillemets et explique de façon très simple pourquoi ce raisonnement peut tromper le lecteur.
-   Exemple d'élément : {"nom": "Piège d'argumentation possible : Caricature", "passage_cite": "les partisans du projet veulent détruire tout emploi", "explication": "On exagère volontairement l'avis adverse pour le faire paraître ridicule, plutôt que de discuter des vrais arguments."}
+   Si une faille logique est soupçonnée, choisis UNIQUEMENT dans la liste fermée des 15 pièges ci-dessous et inclus OBLIGATOIREMENT le champ "fallacy_id". Cite le passage exact entre guillemets et explique de façon très simple pourquoi ce raisonnement peut tromper le lecteur.
+
+   Liste fermée des 15 pièges reconnus (utilise exactement ces IDs) :
+   F001 → Ad hominem | F002 → Appel à l'autorité | F003 → Appel à l'émotion | F004 → Appel à la nature | F005 → Appel à la tradition | F006 → Raisonnement circulaire | F007 → Faux dilemme | F008 → Généralisation hâtive | F009 → Pente glissante | F010 → Homme de paille | F011 → Whataboutisme | F012 → Appel à la popularité | F013 → Appel à la peur | F014 → Post hoc | F015 → Hareng rouge
+
+   Exemple d'élément : {"fallacy_id": "F010", "nom": "Piège d'argumentation possible : Caricature / Homme de paille", "passage_cite": "les partisans du projet veulent détruire tout emploi", "explication": "On exagère volontairement l'avis adverse pour le faire paraître ridicule, plutôt que de discuter des vrais arguments."}
 
 3. "contre_hypothese_pedagogique": (chaîne)
    La question pour voir les choses autrement : une question simple, concrète et stimulante qui aide le lecteur à réfléchir sans le culpabiliser ni lui imposer une opinion.
@@ -133,16 +136,19 @@ def generate_pedagogical_simulation(text: str) -> str:
     catalog_match = match_fallacy_in_catalog(text)
     nom_piege = catalog_match.get("nom_simple", "Raccourci de raisonnement possible")
     explication_simple = catalog_match.get("en_clair", "Ce propos présente une conclusion tranchée sans détailler toutes les étapes qui mènent à cette affirmation.")
+    fallacy_id = catalog_match.get("id_reference") if catalog_match.get("est_dans_catalogue") else None
+
+    decon_item = {
+        "nom": f"Piège d'argumentation possible : {nom_piege}",
+        "passage_cite": extrait,
+        "explication": explication_simple
+    }
+    if fallacy_id:
+        decon_item["fallacy_id"] = fallacy_id
 
     mock_data = {
         "these_principale": f"L'auteur affirme que la position résumée par « {extrait} » constitue la réponse évidente au problème soulevé.",
-        "deconstruction_logique": [
-            {
-                "nom": f"Piège d'argumentation possible : {nom_piege}",
-                "passage_cite": extrait,
-                "explication": explication_simple
-            }
-        ],
+        "deconstruction_logique": [decon_item],
         "contre_hypothese_pedagogique": "Quelles autres explications ou solutions modérées permettraient de nuancer ce point de vue sans balayer la préoccupation de départ ?",
         "verification_donnees_factuelles": factual_results,
         "limites_analyse": "Les données chiffrées éventuelles peuvent être vérifiées auprès d'organismes officiels, mais juger si cette idée est souhaitable ou juste relève de l'opinion personnelle de chaque citoyen.",
@@ -257,12 +263,17 @@ def query_assistant(
 
             # Module Déterministe de Rapprochement avec le Catalogue des 15 Pièges Fréquents
             deconstruction_val = parsed_json.get("deconstruction_logique", "")
+            preferred_id = None
             if isinstance(deconstruction_val, list):
                 deconstruction_str = " ".join(str(x) for x in deconstruction_val)
+                for item in deconstruction_val:
+                    if isinstance(item, dict) and item.get("fallacy_id"):
+                        preferred_id = str(item["fallacy_id"]).strip().upper()
+                        break
             else:
                 deconstruction_str = str(deconstruction_val)
 
-            catalog_check = match_fallacy_in_catalog(text, deconstruction_str)
+            catalog_check = match_fallacy_in_catalog(text, deconstruction_str, preferred_id=preferred_id)
             parsed_json["verification_catalogue_pieges"] = catalog_check
 
             validated_obj = ArgumentAnalysisResponse(**parsed_json)

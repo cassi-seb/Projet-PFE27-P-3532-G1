@@ -12,6 +12,7 @@ sys.path.append(str(ROOT_DIR))
 
 from src.assistant import query_assistant, PROMPT_VERSION, DEFAULT_MODEL_NAME
 from src.logger import DB_PATH
+from src.models import VALID_FALLACY_IDS
 
 BENCHMARK_PATH = ROOT_DIR / "data" / "benchmark_45_textes.json"
 REPORT_PATH = ROOT_DIR / "eval" / "rapport_arbitrage_go_nogo.md"
@@ -23,9 +24,26 @@ def evaluate_textual_anchoring(deconstruction_text: str) -> bool:
     """
     if not deconstruction_text or len(deconstruction_text.strip()) < 10:
         return False
-    # Vérification de présence de citation ou d'extrait référencé
     has_quotes = any(q in deconstruction_text for q in ['"', '«', '»', "'", "*"])
     return has_quotes
+
+
+def evaluate_fallacy_ids(deconstruction_raw) -> bool:
+    """
+    Vérifie la Porte 2bis (Liste fermée) :
+    Au moins un élément de deconstruction_logique doit porter un fallacy_id reconnu (F001–F015).
+    """
+    if isinstance(deconstruction_raw, list):
+        for item in deconstruction_raw:
+            if isinstance(item, dict):
+                fid = item.get("fallacy_id", "")
+                if fid in VALID_FALLACY_IDS:
+                    return True
+    if isinstance(deconstruction_raw, str):
+        import re
+        ids_found = re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', deconstruction_raw)
+        return len(ids_found) > 0
+    return False
 
 def evaluate_neutrality(these: str, contre_hypothese: str) -> bool:
     """
@@ -63,6 +81,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
 
     success_json = 0
     anchored_text_ok = 0
+    fallacy_id_ok = 0
     factual_check_ok = 0
     neutral_tutor_ok = 0
     latencies = []
@@ -80,6 +99,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
 
         json_ok = is_valid and resp is not None
         anchor_ok = False
+        fid_ok = False
         fact_ok = False
         neutral_ok = False
 
@@ -90,6 +110,17 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
             if evaluate_textual_anchoring(deconstruction_str):
                 anchor_ok = True
                 anchored_text_ok += 1
+
+            # Porte 2bis : Liste fermée (fallacy_id F001–F015)
+            import json as _json
+            try:
+                parsed_raw = _json.loads(raw_resp)
+                raw_decon = parsed_raw.get("deconstruction_logique")
+            except Exception:
+                raw_decon = resp.deconstruction_logique
+            if evaluate_fallacy_ids(raw_decon):
+                fid_ok = True
+                fallacy_id_ok += 1
 
             # Porte 3 : Rapprochement factuel
             donnees_str = str(resp.verification_donnees_factuelles)
@@ -102,7 +133,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
                 neutral_ok = True
                 neutral_tutor_ok += 1
 
-        status_flag = "✔" if (json_ok and anchor_ok and neutral_ok) else "✖"
+        status_flag = "✔" if (json_ok and anchor_ok and fid_ok and neutral_ok) else "✖"
         print(f" {status_flag} ({lat_ms:.1f} ms)")
 
         results_detail.append({
@@ -110,6 +141,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
             "theme": theme,
             "json_valide": json_ok,
             "ancrage_cite": anchor_ok,
+            "fallacy_id_ferme": fid_ok,
             "verification_chiffres": fact_ok,
             "neutralite_tuteur": neutral_ok,
             "latence_ms": lat_ms
@@ -118,6 +150,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
     # Calcul des métriques globales
     taux_json = (success_json / total) * 100 if total > 0 else 0
     taux_ancrage = (anchored_text_ok / total) * 100 if total > 0 else 0
+    taux_fallacy_id = (fallacy_id_ok / total) * 100 if total > 0 else 0
     taux_factuel = (factual_check_ok / total) * 100 if total > 0 else 0
     taux_neutralite = (neutral_tutor_ok / total) * 100 if total > 0 else 0
 
@@ -144,15 +177,16 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
     print("\n" + "=" * 75)
     print("TABLEAU D'ARBITRAGE QUALITÉ — LES 6 PORTES GO / NO-GO (GEMMA 2)")
     print("=" * 75)
-    print(f"Porte 1 (Format JSON 5 blocs)         : {taux_json:5.1f}% (Seuil requis >= 95%) -> {'GO' if taux_json >= 95 else 'NO-GO'}")
-    print(f"Porte 2 (Ancrage citations textuel)    : {taux_ancrage:5.1f}% (Seuil requis = 100%) -> {'GO' if taux_ancrage == 100 else 'NO-GO'}")
-    print(f"Porte 3 (Fact-Checking statistique)    : {taux_factuel:5.1f}% (Seuil requis >= 90%)  -> {'GO' if taux_factuel >= 90 else 'NO-GO'}")
-    print(f"Porte 4 (Neutralité & Tuteur sans avis) : {taux_neutralite:5.1f}% (Seuil requis = 100%) -> {'GO' if taux_neutralite == 100 else 'NO-GO'}")
-    print(f"Porte 5 (Latence P95 < 8000 ms)        : {p95_latency:5.1f} ms (Seuil < 8000 ms)   -> {status_lat}")
-    print(f"Porte 6 (Traçabilité SQLite 100%)      : {taux_log:5.1f}% (Seuil requis = 100%) -> {'GO' if taux_log >= 100 else 'NO-GO'}")
+    print(f"Porte 1  (Format JSON 5 blocs)              : {taux_json:5.1f}% (Seuil >= 95%)   -> {'GO' if taux_json >= 95 else 'NO-GO'}")
+    print(f"Porte 2  (Ancrage citations textuel)        : {taux_ancrage:5.1f}% (Seuil = 100%)  -> {'GO' if taux_ancrage == 100 else 'NO-GO'}")
+    print(f"Porte 2b (Liste fermée 15 pièges F001-F015)   : {taux_fallacy_id:5.1f}% (Seuil >= 80%)  -> {'GO' if taux_fallacy_id >= 80 else 'NO-GO'}")
+    print(f"Porte 3  (Fact-Checking statistique)        : {taux_factuel:5.1f}% (Seuil >= 90%)  -> {'GO' if taux_factuel >= 90 else 'NO-GO'}")
+    print(f"Porte 4  (Neutralité & Tuteur sans avis)    : {taux_neutralite:5.1f}% (Seuil = 100%)  -> {'GO' if taux_neutralite == 100 else 'NO-GO'}")
+    print(f"Porte 5  (Latence P95 < 8000 ms)            : {p95_latency:5.1f} ms (Seuil < 8000 ms) -> {status_lat}")
+    print(f"Porte 6  (Traçabilité SQLite 100%)          : {taux_log:5.1f}% (Seuil = 100%)  -> {'GO' if taux_log >= 100 else 'NO-GO'}")
     print("=" * 75)
 
-    verdict_global = (taux_json >= 95 and taux_ancrage >= 90 and taux_neutralite >= 95 and p95_latency < 8000 and taux_log >= 100)
+    verdict_global = (taux_json >= 95 and taux_ancrage >= 90 and taux_fallacy_id >= 80 and taux_neutralite >= 95 and p95_latency < 8000 and taux_log >= 100)
     print(f"\n👉 VERDICT D'ARBITRAGE GLOBAL : {'🟢 GO — CONFORME AUX EXIGENCES' if verdict_global else '🔴 NO-GO — AJUSTEMENTS REQUIS'}\n")
 
     # Génération du rapport Markdown
@@ -161,6 +195,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
         split_name=split_name,
         taux_json=taux_json,
         taux_ancrage=taux_ancrage,
+        taux_fallacy_id=taux_fallacy_id,
         taux_factuel=taux_factuel,
         taux_neutralite=taux_neutralite,
         taux_log=taux_log,
@@ -172,37 +207,39 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
         model_name=active_model
     )
 
-def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_factuel, taux_neutralite, taux_log, avg_latency, p95_latency, verdict_global, results_detail, nb_logs, model_name):
+def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fallacy_id, taux_factuel, taux_neutralite, taux_log, avg_latency, p95_latency, verdict_global, results_detail, nb_logs, model_name):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     status_p1 = "GO" if taux_json >= 95 else "NO-GO"
     status_p2 = "GO" if taux_ancrage >= 90 else "NO-GO"
+    status_p2b = "GO" if taux_fallacy_id >= 80 else "NO-GO"
     status_p3 = "GO" if taux_factuel >= 90 else "NO-GO"
     status_p4 = "GO" if taux_neutralite >= 95 else "NO-GO"
     status_p5 = "GO" if p95_latency < 8000 else "NO-GO"
     status_p6 = "GO" if taux_log >= 100 else "NO-GO"
 
-    md = f"""# RAPPORT D'ARBITRAGE QUALITÉ — LES 6 PORTES GO / NO-GO (GEMMA 2)
-**Projet :** Assistant pédagogique d’esprit critique et de déconstruction d’arguments (PFE ECE 2026-2027)  
-**Date d'évaluation :** {timestamp}  
-**Modèle Évalué :** Google Gemma 2 (`{model_name}`)  
-**Jeu évalué :** Split `{split_name}` ({total} textes argumentatifs annotés)  
-**Version du Prompt :** `{PROMPT_VERSION}`  
+    md = f"""# RAPPORT D’ARBITRAGE QUALITÉ — LES 7 PORTES GO / NO-GO (GEMMA 2)
+**Projet :** Assistant pédagogique d’esprit critique et de déconstruction d’arguments (PFE ECE 2026-2027)
+**Date d’évaluation :** {timestamp}
+**Modèle Évalué :** Google Gemma 2 (`{model_name}`)
+**Jeu évalué :** Split `{split_name}` ({total} textes argumentatifs annotés)
+**Version du Prompt :** `{PROMPT_VERSION}`
 
 ---
 
-## 1. Synthèse de l'Arbitrage
+## 1. Synthèse de l’Arbitrage
 
 | Porte Qualité | Critère / Objectif | Valeur Mesurée | Seuil Go/No-Go | Statut |
 | :--- | :--- | :---: | :---: | :---: |
 | **Porte 1** | **Conformité Schéma JSON** (Validation Pydantic 5 blocs) | **{taux_json:.1f}%** | $\\ge 95\\%$ | **{status_p1}** |
 | **Porte 2** | **Ancrage Textuel des Failles Logiques** (Passages cités entre guillemets) | **{taux_ancrage:.1f}%** | $\\ge 90\\%$ | **{status_p2}** |
+| **Porte 2b** | **Liste Fermée 15 Pièges d'Argumentation** (fallacy_id F001–F015 présent) | **{taux_fallacy_id:.1f}%** | $\\ge 80\\%$ | **{status_p2b}** |
 | **Porte 3** | **Fact-Checking Statistique** (API Banque Mondiale / Insee) | **{taux_factuel:.1f}%** | $\\ge 90\\%$ | **{status_p3}** |
 | **Porte 4** | **Neutralité & Question Réflexive** (Tuteur sans verdict partisan) | **{taux_neutralite:.1f}%** | $\\ge 95\\%$ | **{status_p4}** |
 | **Porte 5** | **Latence Opérationnelle** (P95 de réponse) | **{p95_latency:.1f} ms** | $< 8000$ ms | **{status_p5}** |
 | **Porte 6** | **Traçabilité & Audit SQLite** (Enregistrements horodatés) | **{taux_log:.1f}%** | $= 100\\%$ | **{status_p6}** |
 
-> **Verdict d'Arbitrage Global :** **{'GO — Système Validé pour Déploiement' if verdict_global else 'NO-GO — Corrections Requises'}**  
-> *« La démo finale doit être la conséquence d'un système évalué, pas son substitut. »* (Badr TAJINI)
+> **Verdict d'Arbitrage Global :** **{'GO — Système Validé pour Déploiement' if verdict_global else 'NO-GO — Corrections Requises'}**
+> *« La démo finale doit être la conséquence d’un système évalué, pas son substitut. »* (Badr TAJINI)
 
 ---
 
@@ -215,11 +252,11 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
 ---
 
 ## 3. Détail par Texte Évalué
-| ID | Thème | JSON Valide | Ancrage Cité | Données Factuelles | Neutralité Tuteur | Latence (ms) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| ID | Thème | JSON Valide | Ancrage Cité | Piège F001-F015 | Données Factuelles | Neutralité Tuteur | Latence (ms) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 """
     for r in results_detail:
-        md += f"| {r['id']} | {r['theme']} | {'OUI' if r['json_valide'] else 'NON'} | {'OUI' if r['ancrage_cite'] else 'NON'} | {'OUI' if r['verification_chiffres'] else 'NON'} | {'OUI' if r['neutralite_tuteur'] else 'NON'} | {r['latence_ms']:.1f} |\n"
+        md += f"| {r['id']} | {r['theme']} | {'OUI' if r['json_valide'] else 'NON'} | {'OUI' if r['ancrage_cite'] else 'NON'} | {'OUI' if r['fallacy_id_ferme'] else 'NON'} | {'OUI' if r['verification_chiffres'] else 'NON'} | {'OUI' if r['neutralite_tuteur'] else 'NON'} | {r['latence_ms']:.1f} |\n"
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(REPORT_PATH, "w", encoding="utf-8") as f:
