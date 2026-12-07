@@ -10,12 +10,18 @@ import sys
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT_DIR))
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 from src.assistant import query_assistant, PROMPT_VERSION, DEFAULT_MODEL_NAME
 from src.logger import DB_PATH
 from src.models import VALID_FALLACY_IDS
 
 BENCHMARK_PATH = ROOT_DIR / "data" / "benchmark_45_textes.json"
 REPORT_PATH = ROOT_DIR / "eval" / "rapport_arbitrage_go_nogo.md"
+TEST_REPORT_PATH = ROOT_DIR / "eval" / "rapport_arbitrage_test_final.md"
 
 def evaluate_textual_anchoring(deconstruction_text: str) -> bool:
     """
@@ -258,10 +264,11 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
     for r in results_detail:
         md += f"| {r['id']} | {r['theme']} | {'OUI' if r['json_valide'] else 'NON'} | {'OUI' if r['ancrage_cite'] else 'NON'} | {'OUI' if r['fallacy_id_ferme'] else 'NON'} | {'OUI' if r['verification_chiffres'] else 'NON'} | {'OUI' if r['neutralite_tuteur'] else 'NON'} | {r['latence_ms']:.1f} |\n"
 
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(REPORT_PATH, "w", encoding="utf-8") as f:
+    output_path = TEST_REPORT_PATH if split_name == "test" else REPORT_PATH
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write(md)
-    print(f"📄 Rapport d'arbitrage généré avec succès : {REPORT_PATH}")
+    print(f"📄 Rapport d'arbitrage généré avec succès : {output_path}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Évaluation scientifique de la baseline Gemma 2")

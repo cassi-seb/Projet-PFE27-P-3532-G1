@@ -33,6 +33,12 @@ python eval/run_baseline.py
 ```
 Le rapport d'arbitrage complet est généré dans `eval/rapport_arbitrage_go_nogo.md`.
 
+Pour exécuter le jeu de test final protégé :
+```bash
+python eval/run_baseline.py --split test
+```
+Le résultat est enregistré dans `eval/rapport_arbitrage_test_final.md`.
+
 ### 4. Lancer l'Interface Web de Démonstration
 ```bash
 python src/server.py
