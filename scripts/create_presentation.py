@@ -270,7 +270,7 @@ add_rect(s1, px + 0.32, py + 1.78, pw - 0.64, 0.02, LINE)
 hero_stats = [
     ("15 pièges", "Liste claire des astuces les plus fréquentes", BLUE),
     ("7 / 7 critères OK", "Mesures techniques validées sur 15 textes d'examen", GREEN),
-    ("Prochaine étape", "Tests utilisateurs réels avant la soutenance finale", AMBER),
+    ("100 % neutre", "Même ton à gauche comme à droite", CYAN),
 ]
 sy = py + 2.05
 for val, desc, col in hero_stats:
