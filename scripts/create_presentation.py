@@ -33,7 +33,7 @@ RIGHT_M = 0.75
 SLIDE_W = 13.333
 SLIDE_H = 7.5
 CONTENT_W = SLIDE_W - LEFT_M - RIGHT_M  # 11.833"
-TOTAL_SLIDES = 12
+TOTAL_SLIDES = 13
 
 
 prs = Presentation()
@@ -328,67 +328,94 @@ add_footer(s2, 2)
 
 
 # ==============================================================================
-# SLIDE 3 - ÉTAT DE L'ART & POSITIONNEMENT CONCURRENTIEL (10% GRILLE)
+# SLIDE 3 - ÉTAT DE L'ART : COMPARATIF DES 4 FAMILLES + NOTRE OUTIL
 # ==============================================================================
 s3 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s3)
-add_header(s3, "État de l'art & concurrence", "Ce qui existe déjà et pourquoi notre outil est différent", "03")
+add_header(s3, "État de l'art & concurrence", "Comparatif des 4 grandes approches face à notre besoin", "03")
 
-# Tableau comparatif propre (5 lignes x 4 colonnes)
-col_w = [3.33, 2.75, 2.75, 3.00]
+# 6 colonnes : Critère (2.63") + 4 familles (1.80" chacune) + Notre outil (2.00") = 11.83"
+col_w = [2.63, 1.80, 1.80, 1.80, 1.80, 2.00]
 col_x = [LEFT_M]
 for w in col_w[:-1]:
     col_x.append(col_x[-1] + w)
 
-headers = ["Critère de comparaison", "IA classiques\n(ex. ChatGPT)", "Sites de fact-checking\n(AFP, Décodeurs)", "Notre Assistant\n(PFE27-P-3532)"]
-hy = 1.65
+headers = [
+    "Critère clé",
+    "1 · Jeux & cours\n(Bad News…)",
+    "2 · Fact-checking\n(AFP, Décodex…)",
+    "3 · Débat\n(Kialo)",
+    "4 · IA classiques\n(ChatGPT…)",
+    "Notre outil\n(PFE27-P-3532)",
+]
+hy = 1.62
 hh = 0.72
 for idx, (hx, hw, htxt) in enumerate(zip(col_x, col_w, headers)):
-    bg = CARD_ALT if idx < 3 else BLUE
-    fg = WHITE if idx < 3 else NAVY
-    add_rect(s3, hx, hy, hw - 0.06, hh, bg, border_color=LINE, border_pt=1, rounded=True, radius=0.06)
-    add_text(s3, htxt, hx + 0.12, hy, hw - 0.30, hh, size=12, color=fg, bold=True, align=PP_ALIGN.CENTER if idx > 0 else PP_ALIGN.LEFT, anchor=MSO_ANCHOR.MIDDLE)
+    bg = CARD_ALT if idx < 5 else BLUE
+    fg = WHITE if idx < 5 else NAVY
+    add_rect(s3, hx, hy, hw - 0.05, hh, bg, border_color=LINE, border_pt=1, rounded=True, radius=0.06)
+    add_text(
+        s3,
+        htxt,
+        hx + 0.08,
+        hy,
+        hw - 0.21,
+        hh,
+        size=11,
+        color=fg,
+        bold=True,
+        align=PP_ALIGN.CENTER if idx > 0 else PP_ALIGN.LEFT,
+        anchor=MSO_ANCHOR.MIDDLE,
+    )
 
 rows = [
-    ("Analyse n'importe quel texte en 2 s", "Oui", "Non (articles choisis)", "Oui (instantané)"),
-    ("Reste neutre sans dire qui a raison", "Variable selon la question", "Donne un verdict Vrai/Faux", "Oui (pédagogique)"),
-    ("Repère les pièges avec un catalogue", "Non (réponse libre)", "Rarement structuré", "Oui (15 pièges F001–F015)"),
-    ("Chiffres vérifiés hors mémoire IA", "Non (risque d'invention)", "Oui (journalistes)", "Oui (API Banque mondiale / Insee)"),
+    ("Analyse n'importe quel texte", "Non\n(scénarios fixes)", "Non\n(sujets choisis)", "Partiel\n(saisie manuelle)", "Oui\n(instantané)", "Oui\n(en ~2 s)"),
+    ("Reste neutre sans juger", "Oui\n(pédagogique)", "Non\n(verdict Vrai/Faux)", "Oui\n(pour / contre)", "Variable\nselon le prompt", "Oui\n(question ouverte)"),
+    ("Repère les pièges nommés", "Oui\n(en jeu)", "Rarement\nstructuré", "Non\n(aucune détection)", "Non\n(réponse libre)", "Oui\n(15 pièges F001–F015)"),
+    ("Vrais chiffres hors mémoire IA", "Non", "Oui\n(journalistes)", "Non", "Non\n(risque d'erreur)", "Oui\n(Banque mondiale / Insee)"),
 ]
 
-ry = 2.48
-rh = 0.78
+ry = 2.44
+rh = 0.82
 for r_idx, row in enumerate(rows):
     for c_idx, (cx, cw_i, val) in enumerate(zip(col_x, col_w, row)):
         bg = SURFACE if r_idx % 2 == 0 else CARD
-        border = GREEN if c_idx == 3 else LINE
-        txt_col = WHITE if c_idx == 0 else (GREEN if c_idx == 3 else SOFT)
-        is_bold = c_idx in (0, 3)
-        add_rect(s3, cx, ry, cw_i - 0.06, rh, bg, border_color=border, border_pt=1 if c_idx == 3 else 0.75, rounded=True, radius=0.04)
+        border = GREEN if c_idx == 5 else LINE
+        if c_idx == 0:
+            txt_col = WHITE
+        elif c_idx == 5:
+            txt_col = GREEN
+        elif val.startswith("Oui"):
+            txt_col = CYAN
+        elif val.startswith("Non"):
+            txt_col = MUTED
+        else:
+            txt_col = AMBER
+        add_rect(s3, cx, ry, cw_i - 0.05, rh, bg, border_color=border, border_pt=1.2 if c_idx == 5 else 0.75, rounded=True, radius=0.04)
         add_text(
             s3,
             val,
-            cx + 0.14,
+            cx + 0.08,
             ry,
-            cw_i - 0.34,
+            cw_i - 0.21,
             rh,
-            size=12,
+            size=10,
             color=txt_col,
-            bold=is_bold,
+            bold=(c_idx in (0, 5)),
             align=PP_ALIGN.CENTER if c_idx > 0 else PP_ALIGN.LEFT,
             anchor=MSO_ANCHOR.MIDDLE,
         )
-    ry += rh + 0.10
+    ry += rh + 0.08
 
-add_rect(s3, LEFT_M, 6.06, CONTENT_W, 0.62, SURFACE, border_color=CYAN, border_pt=1, rounded=True, radius=0.08)
+add_rect(s3, LEFT_M, 6.12, CONTENT_W, 0.58, SURFACE, border_color=CYAN, border_pt=1, rounded=True, radius=0.08)
 add_text(
     s3,
-    "Notre créneau : allier la rapidité d'une IA, la rigueur de sources officielles et la pédagogie sans jugement.",
+    "Positionnement : réunir l'instantanéité de l'IA, la rigueur des sources publiques et une approche pédagogique neutre.",
     LEFT_M + 0.24,
-    6.06,
+    6.12,
     CONTENT_W - 0.48,
-    0.62,
-    size=14,
+    0.58,
+    size=13,
     color=CYAN,
     bold=True,
     align=PP_ALIGN.CENTER,
@@ -399,11 +426,58 @@ add_footer(s3, 3)
 
 
 # ==============================================================================
+# SLIDE 4 - CONCLUSION DE L'ÉTAT DE L'ART (4 FAMILLES DE SOLUTIONS)
+# ==============================================================================
+s4_art = prs.slides.add_slide(BLANK_LAYOUT)
+set_background(s4_art)
+add_header(s4_art, "Synthèse de l'état de l'art", "4 familles de solutions : ce qu'elles apportent et leurs limites", "04")
+
+gw_art = 5.74
+ggap_art = 0.35
+families = [
+    ("1 · JEUX & COURS PÉDAGOGIQUES", "Bad News, Harmony Square, Cranky Uncle, Checkology",
+     "Apport : apprennent à reconnaître les pièges de façon ludique.\nLimite : scénarios fixes, impossible d'analyser un texte libre.", BLUE),
+    ("2 · FACT-CHECKING & OUTILS PRO", "CLEMI, Décodex, AFP Factuel, Full Fact AI, ClaimBuster",
+     "Apport : vérification rigoureuse par des professionnels.\nLimite : verdict Vrai/Faux sur des cas choisis, pas de méthode pour l'utilisateur.", PURPLE),
+    ("3 · PLATEFORMES DE DÉBAT", "Kialo",
+     "Apport : structurent clairement les arguments pour et contre.\nLimite : saisie manuelle, aucune détection de piège ni vérification de chiffres.", AMBER),
+    ("4 · IA CONVERSATIONNELLES", "ChatGPT, Debunk Bot (Costello et al.)",
+     "Apport : dialogue rapide et personnalisé sur n'importe quel texte.\nLimite : pas de liste fermée de pièges ni de vérification chiffrée fiable.", RED),
+]
+for idx, (tag, ex, body, col) in enumerate(families):
+    col_i = idx % 2
+    row_i = idx // 2
+    fx = LEFT_M + col_i * (gw_art + ggap_art)
+    fy = 1.64 + row_i * 2.15
+    add_rect(s4_art, fx, fy, gw_art, 1.95, CARD, border_color=LINE, border_pt=1, rounded=True, radius=0.04)
+    add_pill(s4_art, tag, fx + 0.22, fy + 0.16, 3.35, 0.26, bg=SURFACE, fg=col, size=9)
+    add_text(s4_art, ex, fx + 0.22, fy + 0.50, gw_art - 0.44, 0.34, size=12, color=WHITE, bold=True)
+    add_text(s4_art, body, fx + 0.22, fy + 0.90, gw_art - 0.44, 0.95, size=12, color=SOFT)
+
+add_rect(s4_art, LEFT_M, 6.02, CONTENT_W, 0.68, SURFACE, border_color=GREEN, border_pt=1.2, rounded=True, radius=0.08)
+add_text(
+    s4_art,
+    "En synthèse : aucune solution existante ne permet à un citoyen d'analyser librement un texte tout en vérifiant les chiffres de manière neutre.",
+    LEFT_M + 0.24,
+    6.02,
+    CONTENT_W - 0.48,
+    0.68,
+    size=13,
+    color=GREEN,
+    bold=True,
+    align=PP_ALIGN.CENTER,
+    anchor=MSO_ANCHOR.MIDDLE,
+)
+
+add_footer(s4_art, 4)
+
+
+# ==============================================================================
 # SLIDE 4 - LA SOLUTION EN 5 BLOCS
 # ==============================================================================
 s4 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s4)
-add_header(s4, "Notre solution", "Une réponse structurée en 5 blocs faciles à lire", "04")
+add_header(s4, "Notre solution", "Une réponse structurée en 5 blocs faciles à lire", "05")
 
 blocks = [
     ("01", "L'idée principale", "Que défend le texte ?", "Un résumé court et neutre du message de l'auteur.", BLUE),
@@ -439,7 +513,7 @@ add_text(
     anchor=MSO_ANCHOR.MIDDLE,
 )
 
-add_footer(s4, 4)
+add_footer(s4, 5)
 
 
 # ==============================================================================
@@ -447,7 +521,7 @@ add_footer(s4, 4)
 # ==============================================================================
 s5 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s5)
-add_header(s5, "Démonstration en direct", "Démo du MVP : ce qui fonctionne et ses limites actuelles", "05")
+add_header(s5, "Démonstration en direct", "Démo du MVP : ce qui fonctionne et ses limites actuelles", "06")
 
 lx, lw = LEFT_M, 5.10
 add_rect(s5, lx, 1.68, lw, 4.95, SURFACE, border_color=CYAN, border_pt=1.2, rounded=True, radius=0.04)
@@ -471,7 +545,7 @@ add_bullets(
     [
         "Piège trouvé : Faux choix (« Soit ... soit ... »)",
         "Vrai chiffre injecté : 25 % annoncé → 7,54 % réel",
-        "Question ouverte neutre + sauvegarde automatique",
+        "Question ouverte neutre avec sauvegarde automatique",
     ],
     lx + 0.28,
     4.86,
@@ -523,7 +597,7 @@ add_bullets(
     space_after=10,
 )
 
-add_footer(s5, 5)
+add_footer(s5, 6)
 
 
 # ==============================================================================
@@ -531,7 +605,7 @@ add_footer(s5, 5)
 # ==============================================================================
 s6 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s6)
-add_header(s6, "Architecture & justifications", "Pourquoi nous avons conçu le système comme ça", "06")
+add_header(s6, "Architecture & justifications", "Pourquoi nous avons conçu le système comme ça", "07")
 
 nodes = [
     ("1", "Page Web", "Simple zone de texte pour coller un article", BLUE),
@@ -563,7 +637,7 @@ for i, (title, desc, col) in enumerate(support):
     sx = LEFT_M + i * (sw + sgap)
     add_card(s6, sx, 4.82, sw, 1.75, title, desc, accent=col, title_size=15, body_size=12)
 
-add_footer(s6, 6)
+add_footer(s6, 7)
 
 
 # ==============================================================================
@@ -571,7 +645,7 @@ add_footer(s6, 6)
 # ==============================================================================
 s7 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s7)
-add_header(s7, "Traçabilité & risques", "Lien direct entre besoin, solution et preuves du portfolio", "07")
+add_header(s7, "Traçabilité & risques", "Lien direct entre besoin, solution et preuves du portfolio", "08")
 
 # Partie haute : tableau de traçabilité (Besoin -> Fonction -> Preuve)
 t_cols = [3.65, 3.95, 4.23]
@@ -605,7 +679,7 @@ for i, (title, body, col) in enumerate(risks):
     rx = LEFT_M + i * (sw + sgap)
     add_card(s7, rx, 4.56, sw, 2.02, title, body, accent=col, title_size=14, body_size=12)
 
-add_footer(s7, 7)
+add_footer(s7, 8)
 
 
 # ==============================================================================
@@ -613,7 +687,7 @@ add_footer(s7, 7)
 # ==============================================================================
 s8 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s8)
-add_header(s8, "Validation technique", "Protocole des essais déjà réalisés et preuves dans le portfolio", "08")
+add_header(s8, "Validation technique", "Protocole des essais déjà réalisés et preuves dans le portfolio", "09")
 
 proto_cards = [
     ("OBJECTIF & ÉCHANTILLON", "45 textes (3 par piège F001–F015)",
@@ -657,7 +731,7 @@ add_text(
     anchor=MSO_ANCHOR.MIDDLE,
 )
 
-add_footer(s8, 8)
+add_footer(s8, 9)
 
 
 # ==============================================================================
@@ -665,7 +739,7 @@ add_footer(s8, 8)
 # ==============================================================================
 s9 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s9)
-add_header(s9, "Analyse des résultats", "Ce que nous attendions vs ce que nous avons observé", "09")
+add_header(s9, "Analyse des résultats", "Ce que nous attendions vs ce que nous avons observé", "10")
 
 lx, lw = LEFT_M, 7.15
 add_rect(s9, lx, 1.65, lw, 5.00, SURFACE, border_color=LINE, border_pt=1, rounded=True, radius=0.04)
@@ -677,7 +751,7 @@ gates = [
     ("2b · Piège F001–F015 (86,7 % sur dev → test)", "100,0 %", 1.00, GREEN),
     ("3 · Vrais chiffres (attendu ≥ 90 %)", "100,0 %", 1.00, GREEN),
     ("4 · Neutralité tuteur (attendu ≥ 95 %)", "100,0 %", 1.00, GREEN),
-    ("5 · Temps P95 (API + local, attendu < 8 s)", "1 996 ms", 0.92, TEAL),
+    ("5 · Temps P95 (API et mode local, attendu < 8 s)", "1 996 ms", 0.92, TEAL),
     ("6 · Sauvegarde SQLite (attendu = 100 %)", "100,0 %", 1.00, GREEN),
 ]
 
@@ -733,7 +807,7 @@ add_bullets(
     space_after=8,
 )
 
-add_footer(s9, 9)
+add_footer(s9, 10)
 
 
 # ==============================================================================
@@ -741,7 +815,7 @@ add_footer(s9, 9)
 # ==============================================================================
 s10 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s10)
-add_header(s10, "Tests utilisateurs (à faire)", "Protocole prévu avec de vraies personnes avant la soutenance finale", "10")
+add_header(s10, "Tests utilisateurs (à faire)", "Protocole prévu avec de vraies personnes avant la soutenance finale", "11")
 
 add_rect(s10, LEFT_M, 1.60, CONTENT_W, 0.58, SURFACE, border_color=AMBER, border_pt=1.2, rounded=True, radius=0.08)
 add_text(
@@ -775,7 +849,7 @@ for idx, (num, title, body, col) in enumerate(proto_boxes):
     add_text(s10, title, gx + 0.78, gy + 0.26, gw - 1.00, 0.34, size=15, color=WHITE, bold=True)
     add_text(s10, body, gx + 0.24, gy + 0.76, gw - 0.48, 1.15, size=13, color=SOFT)
 
-add_footer(s10, 10)
+add_footer(s10, 11)
 
 
 # ==============================================================================
@@ -783,7 +857,7 @@ add_footer(s10, 10)
 # ==============================================================================
 s11 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s11)
-add_header(s11, "Retour réflexif", "Ce que nous avons appris et ce que nous ferions différemment", "11")
+add_header(s11, "Retour réflexif", "Ce que nous avons appris et ce que nous ferions différemment", "12")
 
 cols = [
     ("CE QUE NOUS AVONS APPRIS", "Leçons du projet", GREEN, "✔", [
@@ -807,7 +881,7 @@ for i, (tag, title, col, bchar, pts) in enumerate(cols):
     add_rect(s11, cx + 0.28, 2.84, gw - 0.56, 0.015, LINE)
     add_bullets(s11, pts, cx + 0.28, 3.06, gw - 0.56, 3.35, size=13, color=SOFT, bullet_char=bchar, bullet_color=col, space_after=14)
 
-add_footer(s11, 11)
+add_footer(s11, 12)
 
 
 # ==============================================================================
@@ -815,7 +889,7 @@ add_footer(s11, 11)
 # ==============================================================================
 s12 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s12)
-add_header(s12, "Conclusion", "Un MVP évalué techniquement, prêt pour les tests terrain", "12")
+add_header(s12, "Conclusion", "Un MVP évalué techniquement, prêt pour les tests terrain", "13")
 
 cols_end = [
     ("DÉJÀ PROUVÉ AUJOURD'HUI", "Bilan technique", GREEN, "✔", [
@@ -856,7 +930,7 @@ add_text(
     anchor=MSO_ANCHOR.MIDDLE,
 )
 
-add_footer(s12, 12)
+add_footer(s12, 13)
 
 try:
     prs.save(OUTPUT)
