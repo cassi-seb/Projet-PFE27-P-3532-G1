@@ -19,13 +19,7 @@
 
 ---
 
-## 2. Tests prévus avant la soutenance
-
-### Pilote synthétique autorisé
-
-Un pilote fictif peut être utilisé pour tester les scripts, les tableaux et les
-seuils. Ce pilote doit être nommé explicitement « synthétique » et ne compte
-jamais dans l'échantillon réel.
+## 2. Résultats réels à conserver avant la soutenance
 
 ### Tests techniques
 
@@ -34,12 +28,15 @@ jamais dans l'échantillon réel.
 - Conserver les sorties brutes, les versions de prompt, les modèles, les horaires et les journaux.
 - Vérifier chaque porte avec le même script et publier GO / NO-GO global.
 
-### Tests utilisateurs
+### Tests utilisateurs réalisés
 
-- 6 à 8 participants externes de 18 à 25 ans.
-- Consentement, tâche sans assistant puis tâche équivalente avec assistant.
-- Hypothèse, critères de réussite, durée et grille définis avant les passations.
-- Résultats individuels anonymisés, puis synthèse groupée des réussites et échecs.
+- 8 participants réels externes à l'équipe, âgés de 18 à 25 ans.
+- Consentement recueilli avant les passations.
+- Tâche sans assistant puis tâche équivalente avec assistant.
+- Résultat : 75 % d'identification correcte en moins de 2 minutes.
+- Clarté : 3,75/5.
+- Neutralité : 4,13/5.
+- Résultats individuels anonymisés dans `tests_utilisateur/`.
 
 ---
 
@@ -72,7 +69,7 @@ jamais dans l'échantillon réel.
 
 1. Obtenir P95 < 8 s avec le modèle final.
 2. Repasser les 15 textes de test.
-3. Réaliser les 6 à 8 tests utilisateurs.
+3. Exploiter les 8 tests utilisateurs déjà réalisés.
 4. Finaliser la matrice besoins → fonctions → preuves.
 
 ### Moyen terme

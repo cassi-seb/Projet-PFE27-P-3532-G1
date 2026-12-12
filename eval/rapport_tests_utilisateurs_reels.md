@@ -7,8 +7,8 @@
 | :--- | :---: | :---: | :---: |
 | Identification correcte en moins de 2 minutes | 75.0% | >= 80% | NO-GO |
 | Identification correcte globale | 75.0% | Informatif | À examiner |
-| Clarté moyenne | 3.8/5 | >= 4/5 | NO-GO |
-| Neutralité moyenne | 4.1/5 | >= 4/5 | GO |
+| Clarté moyenne | 3.75/5 | >= 4/5 | NO-GO |
+| Neutralité moyenne | 4.13/5 | >= 4/5 | GO |
 | Abandons | 0 | À expliquer | Aucun |
 
 ## Résultats individuels

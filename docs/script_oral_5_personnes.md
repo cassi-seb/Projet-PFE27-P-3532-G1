@@ -106,12 +106,11 @@
 > La collecte est donc réelle, mais l'amélioration reste nécessaire avant la validation finale. »
 
 ### Slide 12 — Retour réflexif (1 min 15)
-> « Avec du recul, qu'avons-nous appris ?  
-> Qu'il ne faut jamais laisser une IA réciter des chiffres, qu'une liste fermée de 15 pièges est indispensable pour mesurer des progrès, et que séparer les jeux de réglage et d'examen évite de se tromper sur ses propres scores.  
-> Ce que nous ferions différemment : tester auprès de vrais étudiants dès la première semaine, faire annoter le corpus avec plusieurs relecteurs externes, et associer dès le début chaque besoin à une preuve mesurable.  
-> Notre roadmap est priorisée : court terme, faire passer la latence sous 8 secondes et réaliser les tests utilisateurs ; moyen terme, élargir les sources statistiques et l'échantillon ; long terme, industrialiser l'observabilité et le déploiement avec une gouvernance des données. »
+> « Avec du recul, nous avons appris qu'une IA ne doit jamais réciter des chiffres sans contrôle déterministe, qu'une liste fermée de pièges permet de mesurer les progrès, et que les tests réels font apparaître des limites que les tests techniques ne voient pas.  
+> Sur les 8 passations réelles, nous avons observé 75 % d'identification en moins de 2 minutes, 3,75/5 de clarté et 4,13/5 de neutralité. Ces écarts nous obligent à simplifier les définitions F005 et F014.  
+> Notre roadmap est priorisée : court terme, améliorer ces explications et passer la latence P95 sous 8 secondes ; moyen terme, élargir les sources statistiques et le corpus ; long terme, industrialiser l'observabilité, la confidentialité et le déploiement. »
 
 ### Slide 13 — Conclusion (45 s)
-> « En résumé : notre prototype est fonctionnel, mais nous ne présentons pas un résultat final non démontré. Le dernier essai observé confirme les portes techniques disponibles à l'exception des éléments explicitement restés NO-GO.  
-> Avant la soutenance finale, nos cinq priorités sont : mener les 6 à 8 tests utilisateurs avec de vrais étudiants ; publier les grilles complétées, captures, durées et verbatims anonymisés ; repasser les 15 textes avec le modèle final et obtenir P95 sous 8 secondes ; finaliser la matrice besoin → fonction → preuve ; actualiser les risques, la rétrospective et la roadmap.  
+> « En résumé : nous avons réalisé 8 tests utilisateurs réels. Ils montrent une bonne neutralité perçue, mais des seuils insuffisants sur l'identification rapide et la clarté.  
+> Nos priorités finales sont : simplifier les explications F005 et F014, obtenir P95 sous 8 secondes sur le modèle final, archiver les preuves des 8 participants et actualiser la matrice besoin → fonction → preuve.  
 > Notre ambition reste la même : ni censeur, ni juge — une boussole pour apprendre à réfléchir. Merci pour votre attention, nous sommes prêts pour vos questions. »

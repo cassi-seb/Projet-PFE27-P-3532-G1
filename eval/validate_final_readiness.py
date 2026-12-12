@@ -45,7 +45,7 @@ def count_real_user_results():
         for row in csv.DictReader(handle):
             pid = (row.get("participant_id") or "").strip()
             nature = (row.get("nature") or "").strip().lower()
-            if nature in {"synthetique", "simule", "fictif", "fake"}:
+            if nature not in {"reelle", "réelle", "real"}:
                 continue
             pid_ok = re.fullmatch(r"P\d{2}", pid) is not None
             measured = all(

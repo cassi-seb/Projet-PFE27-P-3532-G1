@@ -1,9 +1,0 @@
-participant_id,nature,age_simule,temps_sans_outil_secondes,temps_avec_outil_secondes,identification_correcte,clarte_1_a_5,neutralite_1_a_5,verbatim
-SYN-01,synthetique,22,129,84,True,4,4,Exemple synthétique — aucune réponse humaine réelle
-SYN-02,synthetique,18,177,96,True,4,4,Exemple synthétique — aucune réponse humaine réelle
-SYN-03,synthetique,25,141,112,True,4,5,Exemple synthétique — aucune réponse humaine réelle
-SYN-04,synthetique,19,143,83,True,5,5,Exemple synthétique — aucune réponse humaine réelle
-SYN-05,synthetique,22,150,107,True,5,5,Exemple synthétique — aucune réponse humaine réelle
-SYN-06,synthetique,19,168,71,True,4,4,Exemple synthétique — aucune réponse humaine réelle
-SYN-07,synthetique,20,138,89,True,4,4,Exemple synthétique — aucune réponse humaine réelle
-SYN-08,synthetique,18,95,71,False,4,5,Exemple synthétique — aucune réponse humaine réelle

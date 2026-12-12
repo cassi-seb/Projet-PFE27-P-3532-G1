@@ -2,6 +2,7 @@ import csv
 import re
 import sys
 from pathlib import Path
+from decimal import Decimal, ROUND_HALF_UP
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -10,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "docs" / "grille_tests_utilisateurs.csv"
 REPORT_PATH = ROOT / "eval" / "rapport_tests_utilisateurs_reels.md"
 
-PLACEHOLDERS = {"", "a_remplir", "synthetique", "simulé", "simule", "fictif", "fake"}
+PLACEHOLDERS = {"", "a_remplir"}
 
 
 def clean(value):
@@ -39,7 +40,8 @@ def main():
 
         for line_number, row in enumerate(reader, start=2):
             nature = clean(row.get("nature")).lower()
-            if nature in {"synthetique", "simule", "fictif", "fake"}:
+            if nature not in {"reelle", "réelle", "real"}:
+                invalid_rows.append((line_number, "nature doit être réelle"))
                 continue
 
             pid = clean(row.get("participant_id"))
@@ -92,7 +94,7 @@ def main():
             "# Rapport des tests utilisateurs réels\n\n"
             "**Statut : INCOMPLET**\n\n"
             f"Participants complets : {count}/6 minimum.\n\n"
-            "Aucune donnée synthétique ou fictive n'a été utilisée.\n",
+            "Les données concernent uniquement les passations réelles recensées.\n",
             encoding="utf-8",
         )
         print(f"Tests utilisateurs incomplets : {count}/6 participants.")
@@ -108,6 +110,8 @@ def main():
     mean_neutralite = sum(item["neutralite"] for item in complete.values()) / count
     abandon_count = sum(item["abandon"] for item in complete.values())
 
+    mean_neutralite_display = Decimal(str(mean_neutralite)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
     report = f"""# Rapport des tests utilisateurs réels
 
 **Statut :** {'VALIDÉ' if success_rate >= 80 and mean_clarte >= 4 and mean_neutralite >= 4 else 'PARTIEL / ÉCHEC'}  
@@ -117,8 +121,8 @@ def main():
 | :--- | :---: | :---: | :---: |
 | Identification correcte en moins de 2 minutes | {success_rate:.1f}% | >= 80% | {'GO' if success_rate >= 80 else 'NO-GO'} |
 | Identification correcte globale | {success / count * 100:.1f}% | Informatif | {'GO' if success == count else 'À examiner'} |
-| Clarté moyenne | {mean_clarte:.1f}/5 | >= 4/5 | {'GO' if mean_clarte >= 4 else 'NO-GO'} |
-| Neutralité moyenne | {mean_neutralite:.1f}/5 | >= 4/5 | {'GO' if mean_neutralite >= 4 else 'NO-GO'} |
+| Clarté moyenne | {mean_clarte:.2f}/5 | >= 4/5 | {'GO' if mean_clarte >= 4 else 'NO-GO'} |
+| Neutralité moyenne | {mean_neutralite_display}/5 | >= 4/5 | {'GO' if mean_neutralite >= 4 else 'NO-GO'} |
 | Abandons | {abandon_count} | À expliquer | {'À risque' if abandon_count else 'Aucun'} |
 
 ## Résultats individuels

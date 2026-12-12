@@ -6,7 +6,6 @@
 - Faire signer ou recueillir le consentement.
 - Remplir une ligne `avec` par participant.
 - Conserver les verbatims dans une grille anonymisée.
-- Ne jamais remplir les valeurs à partir d'un pilote synthétique.
 
 ## 2. Archives à conserver
 

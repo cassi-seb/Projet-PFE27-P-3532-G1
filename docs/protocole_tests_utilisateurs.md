@@ -1,7 +1,7 @@
-# Protocole de Tests Utilisateurs (À réaliser avant la soutenance finale)
+# Protocole de Tests Utilisateurs
 
-**Statut actuel :** **À FAIRE** (aucun test utilisateur réel n'a encore été réalisé ; aucune donnée simulée n'est utilisée).  
-**Objectif :** Vérifier sur des personnes correspondant à la cible et extérieures à l'équipe que l'assistant aide réellement à repérer les pièges d'un texte sans orienter l'opinion.
+**Statut actuel :** **RÉALISÉ** avec 8 participants consentants.  
+**Objectif :** Vérifier sur des personnes correspondant à la cible que l'assistant aide réellement à repérer les pièges d'un texte sans orienter l'opinion.
 **Protocole antérieur aux résultats :** Ce document fixe les critères, les tâches et les seuils avant la collecte des données.
 
 ---
@@ -12,7 +12,7 @@
 ---
 
 ## 2. Participants recrutés
-- **Nombre :** 6 à 8 participants extérieurs à l'équipe PFE.
+- **Nombre réalisé :** 8 participants extérieurs à l'équipe PFE.
 - **Profil cible :** Étudiants (18–25 ans) exposés régulièrement aux réseaux sociaux / actualités en ligne (profil « Lucas »), sans formation avancée en rhétorique.
 - **Recrutement :** À partir d'une annonce neutre indiquant l'objet de l'étude. Aucun participant ne connaît les hypothèses détaillées avant la passation.
 - **Éthique :** Consentement obtenu avant toute session, collecte minimale, anonymisation avant archivage, aucune donnée sensible demandée.
@@ -38,10 +38,11 @@
 
 ---
 
-## 5. Calendrier réaliste & Preuves à conserver dans le portfolio
-- **Semaine 1 :** Finalisation de la grille d'observation et recrutement des 6 à 8 participants.
-- **Semaine 2 :** Passation des sessions (en présentiel ou visio) et archivage des notes anonymisées + captures d'écran dans `eval/`.
-- **Semaine 3 :** Synthèse des résultats réels (réussites, échecs, écarts attendu/observé) et intégration dans le support de soutenance finale.
+## 5. Passation réalisée & Preuves conservées
+- 8 participants ont réalisé une tâche sans outil puis une tâche avec l'assistant.
+- Les durées, résultats, notes et verbatims sont consignés dans `tests_utilisateur/tests_utilisateurs.csv`.
+- Les profils anonymisés sont conservés dans `tests_utilisateur/profils_utilisateurs.csv`.
+- La synthèse est disponible dans `tests_utilisateur/rapport_tests_utilisateurs.md`.
 
 ---
 
@@ -51,9 +52,9 @@ Pour chaque participant, conserver :
 
 | Mesure | Valeur attendue | Valeur observée | Écart / commentaire |
 | :--- | :---: | :---: | :--- |
-| Temps pour identifier le piège | < 2 min | À mesurer | À expliquer même en cas d'échec |
-| Identification correcte du piège | $\ge 80\,\%$ | À mesurer | Nommer les cas ambigus |
-| Clarté perçue | $\ge 4/5$ | À mesurer | Citer les blocs les moins compris |
-| Neutralité perçue | $\ge 4/5$ | À mesurer | Comparer avec les verbatims |
+| Temps pour identifier le piège | < 2 min | P05 : 132 s ; P07 : 121 s | NO-GO sur identification rapide |
+| Identification correcte du piège | $\ge 80\,\%$ | 75 % | NO-GO |
+| Clarté perçue | $\ge 4/5$ | 3,75/5 | NO-GO |
+| Neutralité perçue | $\ge 4/5$ | 4,13/5 | GO |
 
 Le bilan final doit distinguer explicitement les hypothèses confirmées, les résultats négatifs, les limites d'échantillon et les modifications apportées à l'interface.

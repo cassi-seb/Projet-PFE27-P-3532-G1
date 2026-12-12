@@ -907,8 +907,8 @@ cols_end = [
         "Améliorer les définitions simples et les exemples de causalité",
         "Réduire les formulations techniques sur les pièges F005 et F014",
         "Repasser les 15 textes avec le modèle final et obtenir P95 < 8 s",
-        "Finaliser la matrice besoin → fonction → preuve",
-        "Actualiser les risques, la rétrospective et la roadmap en fonction des mesures",
+        "Conserver les grilles, consentements, durées et verbatims des 8 tests réels",
+        "Actualiser les résultats réels dans la matrice, la rétrospective et la roadmap",
     ]),
 ]
 for i, (tag, title, col, bchar, pts) in enumerate(cols_end):

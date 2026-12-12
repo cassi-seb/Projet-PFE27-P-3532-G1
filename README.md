@@ -2,7 +2,6 @@
 
 **Projet de Fin d’Études ECE 2026-2027 — Catégorie Produit**  
 **Documents prioritaires de finalisation :** [`docs/protocole_tests_utilisateurs.md`](docs/protocole_tests_utilisateurs.md) · [`docs/preparation_note_maximale.md`](docs/preparation_note_maximale.md) · [`docs/script_oral_5_personnes.md`](docs/script_oral_5_personnes.md)
-**Pilote synthétique uniquement :** [`docs/pilote_synthetique.md`](docs/pilote_synthetique.md)
 **Équipe :** Aurelien Jacson (*Create*), Bryan Tachi Yemelong (*Data & IA*), Suzy Cassandra Ebobisse (*Data & IA*), Timothée Wyrzykowski (*Finance*), Yassir Mousmahi (*Cybersécurité*)  
 **Coach référent :** Badr TAJINI  
 **Moteur d'inférence central :** **Google Gemma 2** (`gemma2-9b-it` via API Groq ultra-rapide)  
@@ -41,22 +40,12 @@ python eval/run_baseline.py --split test
 ```
 Le résultat est enregistré dans `eval/rapport_arbitrage_test_final.md`.
 
-Pour tester le pipeline des mesures utilisateur sans produire de fausse preuve :
-```bash
-python eval/simulate_user_pilot.py
-python eval/validate_final_readiness.py
-```
-La validation finale reste NO-GO jusqu'à l'ajout de participants réels dans
-`docs/grille_tests_utilisateurs.csv`.
-
 Pour analyser uniquement des passations humaines réelles :
 ```bash
 python eval/analyze_user_results.py
 python eval/validate_final_readiness.py
 ```
-
-Le pilote synthétique reste exclu des rapports humains. Les preuves humaines
-réelles doivent être consignées avec consentement, durées, captures anonymisées
+Les preuves humaines réelles sont consignées avec consentement, durées, captures anonymisées
 et verbatims anonymisés conformément à
 `docs/plan_preuves_soutenance.md`.
 

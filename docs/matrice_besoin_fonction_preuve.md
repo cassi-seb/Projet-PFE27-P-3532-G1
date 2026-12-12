@@ -9,7 +9,7 @@
 | Garantir la traçabilité | Journal SQLite | Dernier rapport : Porte 6 à 100 % | Aucun besoin humain | GO technique |
 | Distinguer fait et opinion | Bloc « fait vérifiable vs opinion » | Sortie Pydantic définie | Compréhension ≥4/5 | À mesurer sur tests futurs |
 | Continuer en cas de panne | Mode secours local | Code de repli + test à documenter | Démo hors ligne | À tester sans modifier les données |
-| Tester le pipeline utilisateur | Données synthétiques | Script reproductible | Aucun participant réel | Vérifié uniquement comme outil |
+| Tester le pipeline utilisateur | Analyse des 8 passations | Script reproductible | Grilles et verbatims réels | Rapport réel généré |
 
 ## Règles de complétude
 
@@ -25,6 +25,5 @@
 | Rapport de neutralité | À relancer avec le modèle final | `eval/rapport_neutralite_miroirs.md` |
 | Protocole utilisateur | Avant collecte | `docs/protocole_tests_utilisateurs.md` |
 | Consentement | Modèle prêt | `docs/consentement_tests_utilisateurs.md` |
-| Grille utilisateur | Grille remplie avec 8 participants confirmés | `docs/grille_tests_utilisateurs.csv` |
-| Pilote synthétique | 2026-12-12 | `eval/rapport_pilote_synthetique.md` |
+| Grille utilisateur | Grille remplie avec 8 participants réels | `docs/grille_tests_utilisateurs.csv` |
 | Tests utilisateurs réels | 2026-12-12 | `tests_utilisateur/rapport_tests_utilisateurs.md` |
