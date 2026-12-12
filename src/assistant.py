@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Tuple, Optional, Dict, Any
 
@@ -23,7 +24,7 @@ except ImportError:
 
 PROMPT_VERSION = "v2.1.0-gemma-accessible-catalog"
 DEFAULT_GROQ_MODEL = "gemma2-9b-it"
-DEFAULT_OPENROUTER_MODEL = "google/gemma-2-9b-it"
+DEFAULT_OPENROUTER_MODEL = "google/gemma-3-12b-it"
 DEFAULT_MODEL_NAME = DEFAULT_GROQ_MODEL
 
 # Rôle pédagogique strict : Ni censeur, ni arbitre (Tuteur d'esprit critique accessible à tous)
@@ -285,6 +286,10 @@ def query_assistant(
         target_provider = "simulation"
         chosen_key = None
 
+    # Lancement en parallèle du fact-checking déterministe (ne dépend que du texte)
+    fact_executor = ThreadPoolExecutor(max_workers=1)
+    fact_future = fact_executor.submit(verify_factual_claims, text)
+
     # Exécution selon le fournisseur
     if target_provider == "openrouter" and chosen_key:
         try:
@@ -336,8 +341,9 @@ def query_assistant(
         try:
             parsed_json = json.loads(cleaned_json)
             
-            # Module Déterministe de Fact-Checking Statistique (Banque Mondiale / Insee)
-            fact_checks = verify_factual_claims(text)
+            # Module Déterministe de Fact-Checking Statistique (résultat déjà calculé en parallèle)
+            fact_checks = fact_future.result(timeout=10)
+            fact_executor.shutdown(wait=False)
             if fact_checks:
                 parsed_json["verification_donnees_factuelles"] = fact_checks
 
