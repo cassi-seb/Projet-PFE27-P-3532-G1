@@ -899,9 +899,9 @@ cols_end = [
         "Prototype web fonctionnel présenté en démo directe",
         "15 pièges clairs avec citations exactes du texte",
         "Vérification chiffrée reliée à des sources officielles",
-        "Six critères techniques GO sur le dernier rapport disponible",
-        "Porte latence NO-GO identifiée et corrigée en priorité",
-        "Neutralité vérifiée sur 6 paires d'opinions opposées",
+        "Quatre portes techniques GO sur le dernier essai",
+        "Porte latence NO-GO identifiée à 11 742,5 ms",
+        "Neutralité à poursuivre dans le rapport final",
     ]),
     ("AVANT LA SOUTENANCE FINALE", "Plan d'action", BLUE, "→", [
         "Mener les 6 à 8 tests utilisateurs avec de vrais étudiants",
@@ -940,6 +940,6 @@ try:
     prs.save(OUTPUT)
     print(f"Presentation generee avec succes : {OUTPUT}")
 except PermissionError:
-    fallback_output = ROOT / "soutenance_finale_assistant_esprit_critique_v2.pptx"
+    fallback_output = ROOT / "soutenance_finale_assistant_esprit_critique_finale.pptx"
     prs.save(fallback_output)
     print(f"Fichier principal verrouille (ouvert dans PowerPoint). Version generee : {fallback_output}")

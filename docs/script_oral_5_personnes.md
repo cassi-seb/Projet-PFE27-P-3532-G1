@@ -113,6 +113,6 @@
 > Notre roadmap est priorisée : court terme, faire passer la latence sous 8 secondes et réaliser les tests utilisateurs ; moyen terme, élargir les sources statistiques et l'échantillon ; long terme, industrialiser l'observabilité et le déploiement avec une gouvernance des données. »
 
 ### Slide 13 — Conclusion (45 s)
-> « En résumé : notre prototype est fonctionnel, mais nous ne présentons pas un résultat final non démontré. Le dernier rapport prouve six portes GO et identifie clairement la porte latence comme NO-GO.  
-> Avant la soutenance finale, nos priorités sont de repasser l'évaluation complète avec P95 sous 8 secondes, mener les 6 à 8 tests utilisateurs, finaliser la matrice besoins-preuves et documenter les risques, le bilan rétrospectif et la roadmap.  
+> « En résumé : notre prototype est fonctionnel, mais nous ne présentons pas un résultat final non démontré. Le dernier essai observé confirme les portes techniques disponibles à l'exception des éléments explicitement restés NO-GO.  
+> Avant la soutenance finale, nos cinq priorités sont : mener les 6 à 8 tests utilisateurs avec de vrais étudiants ; publier les grilles complétées, captures, durées et verbatims anonymisés ; repasser les 15 textes avec le modèle final et obtenir P95 sous 8 secondes ; finaliser la matrice besoin → fonction → preuve ; actualiser les risques, la rétrospective et la roadmap.  
 > Notre ambition reste la même : ni censeur, ni juge — une boussole pour apprendre à réfléchir. Merci pour votre attention, nous sommes prêts pour vos questions. »
