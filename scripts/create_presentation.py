@@ -202,82 +202,64 @@ def add_arrow_right(slide, x, y, w=0.28, h=0.28, color=CYAN):
 
 
 # ==============================================================================
-# SLIDE 1 - COUVERTURE
+# SLIDE 1 - COUVERTURE (ÉPURÉE)
 # ==============================================================================
 s1 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s1)
 
-add_pill(s1, "PFE27-P-3532  ·  SOUTENANCE ECE (20 MIN)", LEFT_M, 0.65, 3.65, 0.34, bg=CARD, fg=CYAN, size=10)
+add_pill(s1, "PFE ECE 2026–2027  ·  GROUPE PFE27-P-3532", LEFT_M, 1.05, 3.85, 0.34, bg=CARD, fg=CYAN, size=10)
 add_text(
     s1,
     "Un coach pour\nl'esprit critique",
     LEFT_M,
-    1.35,
-    6.8,
-    1.85,
-    size=46,
+    1.75,
+    7.2,
+    1.95,
+    size=48,
     color=WHITE,
     bold=True,
     line_spacing=1.08,
 )
 add_text(
     s1,
-    "Aider chacun à repérer les pièges d'un texte,\nsans jamais lui dicter quoi penser.",
+    "Comprendre comment un texte essaie de vous convaincre,\nsans jamais vous dicter quoi penser.",
     LEFT_M,
-    3.35,
-    6.8,
-    1.05,
-    size=22,
+    3.92,
+    7.2,
+    1.00,
+    size=21,
     color=CYAN,
     bold=True,
-    line_spacing=1.20,
+    line_spacing=1.22,
 )
-add_rect(s1, LEFT_M, 4.65, 1.4, 0.06, BLUE)
+add_rect(s1, LEFT_M, 5.20, 1.4, 0.06, BLUE)
 add_text(
     s1,
-    "Vous collez un post ou un article. L'outil montre comment le texte essaie de vous convaincre, vérifie les chiffres avec des sources officielles et vous laisse vous faire votre propre avis.",
+    "Soutenance finale  ·  Prototype web, sources officielles et retours terrain",
     LEFT_M,
-    4.92,
-    6.7,
-    1.05,
-    size=14,
-    color=SOFT,
+    5.48,
+    7.2,
+    0.40,
+    size=13,
+    color=MUTED,
 )
 
-stack = [("MVP fonctionnel", GREEN), ("45 textes testés", BLUE), ("Démo en direct", PURPLE), ("Tests terrain à mener", AMBER)]
-sx = LEFT_M
-for label, col in stack:
-    bw = 1.55 if len(label) < 17 else 1.85
-    add_pill(s1, label, sx, 6.18, bw, 0.34, bg=SURFACE, fg=col, size=10)
-    sx += bw + 0.14
+# Carte sobre et alignée à droite (3 chiffres clés uniquement)
+px, py, pw, ph = 8.75, 1.65, 3.83, 4.10
+add_rect(s1, px, py, pw, ph, SURFACE, border_color=LINE, border_pt=1, rounded=True, radius=0.05)
 
-px, py, pw, ph = 8.05, 0.65, 4.53, 5.87
-add_rect(s1, px, py, pw, ph, SURFACE, border_color=LINE, border_pt=1.2, rounded=True, radius=0.04)
-add_text(s1, "L'IDÉE CLÉ", px + 0.32, py + 0.32, pw - 0.64, 0.28, size=11, color=PURPLE, bold=True)
-add_text(
-    s1,
-    "Comprendre comment on essaie de nous convaincre, pas qui a raison.",
-    px + 0.32,
-    py + 0.66,
-    pw - 0.64,
-    0.95,
-    size=19,
-    color=WHITE,
-    bold=True,
-)
-add_rect(s1, px + 0.32, py + 1.78, pw - 0.64, 0.02, LINE)
-
-hero_stats = [
-    ("15 pièges", "Liste claire des techniques les plus fréquentes", BLUE),
-    ("4 portes GO", "Le dernier essai reste NO-GO sur JSON, neutralité et latence", AMBER),
-    ("100 % neutre", "Même ton à gauche comme à droite", CYAN),
+summary_items = [
+    ("15", "pièges courants détectés", BLUE),
+    ("7 / 7", "critères techniques validés", GREEN),
+    ("8", "tests utilisateurs réels", CYAN),
 ]
-sy = py + 2.05
-for val, desc, col in hero_stats:
-    add_rect(s1, px + 0.32, sy, pw - 0.64, 1.05, CARD, border_color=LINE, border_pt=1, rounded=True, radius=0.06)
-    add_text(s1, val, px + 0.52, sy + 0.14, pw - 1.04, 0.42, size=20, color=col, bold=True)
-    add_text(s1, desc, px + 0.52, sy + 0.58, pw - 1.04, 0.32, size=12, color=SOFT)
-    sy += 1.22
+sy = py + 0.42
+for val, desc, col in summary_items:
+    add_text(s1, val, px + 0.38, sy, pw - 0.76, 0.50, size=28, color=col, bold=True)
+    add_text(s1, desc, px + 0.38, sy + 0.50, pw - 0.76, 0.32, size=13, color=SOFT)
+    if val != "8":
+        add_rect(s1, px + 0.38, sy + 0.96, pw - 0.76, 0.015, LINE)
+    sy += 1.15
 
 add_footer(s1, 1)
 
