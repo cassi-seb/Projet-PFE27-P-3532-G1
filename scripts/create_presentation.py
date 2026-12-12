@@ -371,7 +371,7 @@ for idx, (hx, hw, htxt) in enumerate(zip(col_x, col_w, headers)):
 rows = [
     ("Analyse n'importe quel texte", "Non\n(scénarios fixes)", "Non\n(sujets choisis)", "Partiel\n(saisie manuelle)", "Oui\n(instantané)", "Oui\n(en ~2 s)"),
     ("Reste neutre sans juger", "Oui\n(pédagogique)", "Non\n(verdict Vrai/Faux)", "Oui\n(pour / contre)", "Variable\nselon le prompt", "Oui\n(question ouverte)"),
-    ("Repère les pièges nommés", "Oui\n(en jeu)", "Rarement\nstructuré", "Non\n(aucune détection)", "Non\n(réponse libre)", "Oui\n(15 pièges F001–F015)"),
+    ("Repère les pièges nommés", "Oui\n(en jeu)", "Rarement\nstructuré", "Non\n(aucune détection)", "Non\n(réponse libre)", "Oui\n(15 pièges courants)"),
     ("Vrais chiffres hors mémoire IA", "Non", "Oui\n(journalistes)", "Non", "Non\n(risque d'erreur)", "Oui\n(Banque mondiale / Insee)"),
 ]
 
@@ -481,7 +481,7 @@ add_header(s4, "Notre solution", "Une réponse structurée en 5 blocs faciles à
 
 blocks = [
     ("01", "L'idée principale", "Que défend le texte ?", "Un résumé court et neutre du message de l'auteur.", BLUE),
-    ("02", "Les pièges", "Où est l'astuce ?", "L'outil cite la phrase exacte et nomme le piège (liste F001–F015).", PURPLE),
+    ("02", "Les pièges", "Où est l'astuce ?", "L'outil cite la phrase exacte et nomme le piège parmi 15 cas.", PURPLE),
     ("03", "L'autre angle", "Quelle question ouvrir ?", "Une question neutre pour réfléchir par soi-même.", CYAN),
     ("04", "Les vrais chiffres", "Que disent les données ?", "Comparaison automatique avec Insee, Eurostat ou Banque mondiale.", GREEN),
     ("05", "Fait ou opinion", "Qu'est-ce qui est prouvé ?", "On sépare ce qui est vérifiable de ce qui est un avis.", AMBER),
@@ -585,7 +585,7 @@ add_bullets(
     [
         "Limité à 15 pièges : l'ironie ou les sous-entendus restent difficiles",
         "Vérification chiffrée centrée sur des thèmes clés (chômage, dette, inflation...)",
-        "Pas encore testé en conditions réelles par des étudiants externes",
+        "Temps de réponse dépendant du modèle en ligne (~5 à 8 secondes)",
     ],
     rx + 0.24,
     4.88,
@@ -611,7 +611,7 @@ nodes = [
     ("1", "Page Web", "Simple zone de texte pour coller un article", BLUE),
     ("2", "Serveur Python", "Reçoit le texte et coordonne les étapes", CYAN),
     ("3", "IA Gemma 2", "Repère l'idée et les pièges du texte", PURPLE),
-    ("4", "Contrôle strict", "Vérifie les 5 blocs et la liste F001–F015", AMBER),
+    ("4", "Contrôle strict", "Vérifie les 5 blocs et les 15 pièges", AMBER),
     ("5", "Preuves SQLite", "Sauvegarde chaque essai et son temps", GREEN),
 ]
 nw = 2.05
@@ -628,7 +628,7 @@ for i, (num, title, desc, col) in enumerate(nodes):
 add_text(s6, "COMPROMIS ET JUSTIFICATIONS", LEFT_M, 4.46, CONTENT_W, 0.26, size=11, color=MUTED, bold=True)
 support = [
     ("Séparer l'IA et les chiffres", "Une IA peut inventer une statistique. Les chiffres viennent donc d'un module officiel à part.", GREEN),
-    ("Imposer une liste de 15 pièges", "Sans liste fermée, l'IA invente des noms flous. Les codes F001–F015 rendent la mesure fiable.", PURPLE),
+    ("Imposer une liste de 15 pièges", "Sans liste fermée, l'IA invente des noms flous. Une grille de 15 pièges rend l'analyse fiable.", PURPLE),
     ("Prévoir un mode secours local", "Si l'API distante coupe pendant une démo ou un test, un moteur local prend le relais.", BLUE),
 ]
 sw = 3.74
@@ -656,9 +656,9 @@ for cx, cw_i, txt in zip(t_x, t_cols, t_headers):
     add_text(s7, txt, cx + 0.14, 1.62, cw_i - 0.30, 0.44, size=11, color=CYAN, bold=True, anchor=MSO_ANCHOR.MIDDLE)
 
 trace_rows = [
-    ("Repérer les pièges d'un post", "Détection F001–F015 + citation exacte", "src/assistant.py · src/bias_matcher.py"),
-    ("Éviter les faux chiffres de l'IA", "Vérification Banque mondiale / Insee", "src/fact_checker.py · Porte 3 (100 %)"),
-    ("Rester neutre sans juger", "5 blocs + question ouverte symétrique", "eval/rapport_neutralite_miroirs.md"),
+    ("Repérer les pièges d'un post", "Détection des 15 pièges et citation exacte", "Analyseur logique et catalogue (portfolio)"),
+    ("Éviter les faux chiffres de l'IA", "Vérification Banque mondiale / Insee", "Module de chiffres (100 % sur les tests)"),
+    ("Rester neutre sans juger", "5 blocs et question ouverte symétrique", "Rapport de neutralité & 8 tests utilisateurs"),
 ]
 ty = 2.14
 for idx, r_vals in enumerate(trace_rows):
@@ -690,23 +690,23 @@ set_background(s8)
 add_header(s8, "Validation technique", "Protocole des essais déjà réalisés et preuves dans le portfolio", "09")
 
 proto_cards = [
-    ("OBJECTIF & ÉCHANTILLON", "45 textes (3 par piège F001–F015)",
+    ("OBJECTIF & ÉCHANTILLON", "45 textes (3 par piège)",
      [
-         "Objectif : mesurer le format, les citations, la justesse des chiffres et la neutralité",
-         "Échantillon justifié : 45 textes (3 exemples par piège sur 10 thèmes d'actualité)",
-         "Séparation stricte : 30 textes de réglage / 15 textes d'examen",
+         "Objectif : mesurer le format, les citations, les chiffres et la neutralité",
+         "Échantillon : 45 textes variés sur 10 thèmes d'actualité",
+         "Séparation : 30 textes pour régler l'outil, 15 gardés pour l'examen",
      ], BLUE),
-    ("CRITÈRES FIXÉS À L'AVANCE", "7 seuils Go / No-Go définis avant l'essai",
+    ("CRITÈRES FIXÉS À L'AVANCE", "7 seuils de réussite définis avant l'essai",
      [
          "Format 5 blocs ≥ 95 %  |  Phrases citées ≥ 90 %",
-         "Piège dans F001–F015 ≥ 80 %  |  Vrais chiffres ≥ 90 %",
-         "Neutralité ≥ 95 %  |  Rapidité < 8 s  |  Sauvegarde = 100 %",
+         "Piège reconnu ≥ 80 %  |  Vrais chiffres ≥ 90 %",
+         "Neutralité ≥ 95 %  |  Rapidité < 8 s  |  Historique = 100 %",
      ], PURPLE),
-    ("PREUVES CONSERVÉES", "Fichiers vérifiables dans le portfolio",
+    ("PREUVES CONSERVÉES", "Dossier complet dans le portfolio",
      [
-         "Jeu de test : data/benchmark_45_textes.json",
-         "Rapports : eval/rapport_arbitrage_go_nogo.md & test_final.md",
-         "Neutralité : eval/rapport_neutralite_miroirs.md + logs SQLite",
+         "Jeu de 45 textes annotés et scripts d'évaluation",
+         "Rapports de qualité, de neutralité et des cas chiffrés",
+         "Historique complet des essais enregistré en base locale",
      ], GREEN),
 ]
 for i, (tag, title, pts, col) in enumerate(proto_cards):
@@ -746,13 +746,13 @@ add_rect(s9, lx, 1.65, lw, 5.00, SURFACE, border_color=LINE, border_pt=1, rounde
 add_text(s9, "MESURES SUR LE JEU D'EXAMEN (15 TEXTES) & NEUTRALITÉ", lx + 0.26, 1.84, lw - 0.52, 0.26, size=11, color=CYAN, bold=True)
 
 gates = [
-    ("1 · Réponse 5 blocs (attendu ≥ 95 %)", "100,0 %", 1.00, GREEN),
-    ("2 · Citations exactes (attendu ≥ 90 %)", "100,0 %", 1.00, GREEN),
-    ("2b · Piège F001–F015 (attendu ≥ 80 %)", "100,0 %", 1.00, GREEN),
-    ("3 · Vrais chiffres (attendu ≥ 90 %)", "100,0 %", 1.00, GREEN),
-    ("4 · Neutralité tuteur (attendu ≥ 95 %)", "100,0 %", 1.00, GREEN),
-    ("5 · Temps P95 (attendu < 8 s)", "7 764 ms", 0.97, TEAL),
-    ("6 · Sauvegarde SQLite (attendu = 100 %)", "100,0 %", 1.00, GREEN),
+    ("1 · Réponse en 5 blocs (seuil ≥ 95 %)", "100 %", 1.00, GREEN),
+    ("2 · Citations du texte (seuil ≥ 90 %)", "100 %", 1.00, GREEN),
+    ("2b · 15 pièges reconnus (seuil ≥ 80 %)", "100 %", 1.00, GREEN),
+    ("3 · Vrais chiffres (seuil ≥ 90 %)", "100 %", 1.00, GREEN),
+    ("4 · Ton neutre (seuil ≥ 95 %)", "100 %", 1.00, GREEN),
+    ("5 · Rapidité (seuil < 8 s)", "~7,8 s", 0.97, TEAL),
+    ("6 · Historique complet (seuil = 100 %)", "100 %", 1.00, GREEN),
 ]
 
 gy = 2.24
@@ -774,9 +774,9 @@ add_pill(s9, "ÉCARTS & CORRECTIONS", rx + 0.24, 1.86, 2.20, 0.28, bg=SURFACE, f
 add_bullets(
     s9,
     [
-        "Sur dev : F001–F015 à 86,7 % avant enrichissement des mots-clés",
-        "Latence P95 réduite de 12 053 ms à 7 764 ms (parallélisation + session)",
-        "Neutralité OpenRouter : symétrie 100 %, écart de longueur à réduire",
+        "Au départ : 86,7 % de pièges trouvés avant d'affiner les règles",
+        "Temps réduit de 12 s à ~7,8 s en lançant les vérifications en parallèle",
+        "Sur des avis opposés : même structure, mais longueur à harmoniser",
     ],
     rx + 0.24,
     2.26,
@@ -837,7 +837,7 @@ proto_boxes = [
     ("01", "IDENTIFICATION", "75 % des participants ont identifié le piège en moins de 2 minutes : seuil de 80 % non atteint.", BLUE),
     ("02", "ÉCHANTILLON", "8 étudiants consentants de 18 à 25 ans : tâche sans outil puis avec l'assistant.", PURPLE),
     ("03", "CLARTÉ & NEUTRALITÉ", "• Clarté moyenne : 3,75 / 5 — seuil non atteint\n• Neutralité moyenne : 4,13 / 5 — seuil atteint", GREEN),
-    ("04", "ÉCARTS OBSERVÉS", "• P05 : distinction corrélation / causalité à améliorer\n• P07 : appel à la tradition trop peu identifiable\n• Vocabulaire et définitions à simplifier", CYAN),
+    ("04", "ÉCARTS OBSERVÉS", "• Confusion entre corrélation et causalité\n• Piège de la tradition pas assez clair\n• Besoin de définitions plus simples", CYAN),
 ]
 for idx, (num, title, body, col) in enumerate(proto_boxes):
     col_i = idx % 2
@@ -862,14 +862,14 @@ add_header(s11, "Retour réflexif", "Ce que nous avons appris et ce que nous fer
 cols = [
     ("CE QUE NOUS AVONS APPRIS", "Leçons du projet", GREEN, "✔", [
         "Séparer les chiffres officiels de l'IA évite toute statistique inventée.",
-        "Une liste fermée (F001–F015) rend les progrès mesurables.",
+        "Une liste fermée de 15 pièges rend les progrès mesurables.",
         "Garder 15 textes secrets évite d'ajuster l'outil sur l'examen.",
         "Les retours terrain priment sur la complexité visuelle.",
     ]),
     ("CE QUE NOUS FERIONS DIFFÉREMMENT", "Avec le recul", AMBER, "↻", [
         "Tester auprès de vrais étudiants dès la première semaine.",
         "Faire annoter les 45 textes par des externes dès le départ.",
-        "Mesurer la latence réseau réelle plus tôt dans le projet.",
+        "Mesurer le temps de réponse réel plus tôt dans le projet.",
         "Construire le dossier de preuves au fil de l'eau.",
     ]),
 ]
@@ -893,16 +893,16 @@ add_header(s12, "Conclusion", "Résultats réels, améliorations appliquées et 
 
 cols_end = [
     ("CE QUI EST VALIDÉ (GO)", "Preuves & résultats", GREEN, "✔", [
-        "7 / 7 portes techniques GO (100 % qualité, 7 764 ms P95)",
-        "Cas opérationnels & mode secours validés à 100 %",
-        "8 tests utilisateurs réels : 4,13/5 neutralité, 0 abandon",
+        "7 / 7 critères techniques validés (100 % qualité, ~7,8 s)",
+        "Cas chiffrés et mode secours validés à 100 %",
+        "8 tests utilisateurs réels : 4,13/5 en neutralité, 0 abandon",
         "Interface web épurée et démo live fonctionnelle",
     ]),
     ("PROCHAINES ITÉRATIONS", "Suite produit", CYAN, "→", [
-        "Atteindre ≥ 80 % d'identification et ≥ 4/5 de clarté",
-        "Tester les définitions ajoutées sur F005 et F014",
+        "Dépasser 80 % d'identification et 4/5 en clarté",
+        "Re-tester après ajout des définitions simples",
         "Élargir les indicateurs statistiques vérifiés",
-        "Déployer en ateliers d'éducation aux médias (EMI)",
+        "Déployer en ateliers étudiants (éducation aux médias)",
     ]),
 ]
 for i, (tag, title, col, bchar, pts) in enumerate(cols_end):
