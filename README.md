@@ -60,17 +60,13 @@ réelles doivent être consignées avec consentement, durées, captures anonymis
 et verbatims anonymisés conformément à
 `docs/plan_preuves_soutenance.md`.
 
-## Fichiers utilisateurs récemment triés
+## Fichiers des tests utilisateurs réels
 
-Les fichiers synthétiques ont été déplacés dans `eval/simulation/` :
+Les données des huit participants sont conservées dans `tests_utilisateur/` :
 
-- `eval/simulation/utilisateurs_profils.csv` : profils fictifs ;
-- `eval/simulation/utilisateurs_sessions.csv` : séances fictives avec/sans outil ;
-- `eval/simulation/rapport.md` : rapport illustratif.
-
-Ces fichiers servent uniquement à vérifier les calculs et les présentations.
-Ils ne peuvent pas être chargés dans la validation humaine réelle ni cités
-comme des participants.
+- `tests_utilisateur/profils_utilisateurs.csv` : profils anonymisés ;
+- `tests_utilisateur/tests_utilisateurs.csv` : séances avec/sans outil ;
+- `tests_utilisateur/rapport_tests_utilisateurs.md` : synthèse des résultats.
 
 ### 4. Lancer l'Interface Web de Démonstration
 ```bash

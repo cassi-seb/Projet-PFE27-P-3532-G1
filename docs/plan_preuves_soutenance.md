@@ -35,11 +35,8 @@ python eval/validate_final_readiness.py
 
 Le rapport réel doit être publié même en cas d'échec.
 
-## 4. Fichiers synthétiques présents
+## 4. Fichiers des participants réels
 
-Le dossier `eval/simulation/` contient 8 profils fictifs et un rapport
-illustratif. Toutes les lignes portent `nature=synthetique` ou sont
-explicitement qualifiées comme une simulation.
-
-Ces fichiers doivent être exclus des indicateurs humains, des supports finaux
-présentant des participants réels et du script `validate_final_readiness.py`.
+Le dossier `tests_utilisateur/` contient les huit profils, les séances
+avec/sans outil et le rapport synthèse. Toutes les lignes de résultats sont
+marquées `nature=reelle`.

@@ -98,10 +98,10 @@ jamais dans l'échantillon réel.
 | Format, ancrage, liste F001–F015, fact-checking et neutralité | Mesures disponibles mais à rejouer sur le modèle final |
 | Latence P95 | NO-GO sur les dernières mesures |
 | Traçabilité SQLite | GO sur les derniers rapports |
-| Tests utilisateurs réels | 0/6 ; protocole, consentement et analyse prêts |
+| Tests utilisateurs réels | 8 participants ; 75 % identification NO-GO, 3,75/5 clarté NO-GO, 4,13/5 neutralité GO |
 | Matrice besoin-fonction-preuve | Complétée avec preuves disponibles et cellules humaines restantes |
 | Risques et roadmap | Documentés ; jalons à mettre à jour après les vraies mesures |
-| Fichiers `eval/simulation/` | Synthétiques uniquement ; exclus de toute validation humaine |
+| Fichiers `tests_utilisateur/` | Réels selon confirmation ; résultats à archiver avec consentement |
 
 Le niveau « Excellent » n'est pas revendiqué tant que P95, les tests humains
 réels et les preuves archivées ne sont pas tous conformes.

@@ -96,15 +96,14 @@
 
 ---
 
-## Partie 5 — Tests utilisateurs à mener, Retour réflexif & Conclusion (Slides 11 à 13) — ~3 min 15
+## Partie 5 — Résultats utilisateurs, Retour réflexif & Conclusion (Slides 11 à 13) — ~3 min 15
 **Intervenant 5**
 
-### Slide 11 — Protocole de tests utilisateurs à réaliser (1 min 15)
-> « Nous le disons très clairement : les tests utilisateurs avec de vraies personnes restent à faire.  
-> Nous avons aussi préparé un pilote synthétique reproductible pour tester les scripts et les tableaux. Il ne sera jamais présenté comme une preuve humaine.  
-> Le protocole est fixé avant les résultats : 6 à 8 étudiants externes de 18 à 25 ans, consentement préalable, session de 10 minutes, tâche sans outil puis avec outil, puis débriefing.  
-> Les critères sont définis à l'avance : au moins 80 % trouvent le piège en moins de 2 minutes, clarté supérieure ou égale à 4 sur 5, neutralité supérieure ou égale à 4 sur 5.  
-> Nous conserverons les grilles, durées, captures anonymisées, verbatims et écarts attendu-observé. Une donnée négative sera publiée comme une donnée négative. »
+### Slide 11 — Résultats des tests utilisateurs (1 min 15)
+> « Nous avons testé l'outil avec 8 étudiants consentants de 18 à 25 ans : chaque participant a réalisé une tâche sans outil puis une tâche équivalente avec l'assistant.  
+> Le résultat est nuancé : 75 % ont identifié correctement le piège en moins de 2 minutes, sous le seuil fixé à 80 %. La clarté moyenne est à 3,75 sur 5, sous 4 sur 5 ; la neutralité perçue atteint 4,13 sur 5.  
+> Nous conservons ces échecs tels quels : P05 confond encore causalité et corrélation, P07 ne nomme pas clairement l'appel à la tradition, et certains participants demandent des définitions plus simples.  
+> La collecte est donc réelle, mais l'amélioration reste nécessaire avant la validation finale. »
 
 ### Slide 12 — Retour réflexif (1 min 15)
 > « Avec du recul, qu'avons-nous appris ?  

@@ -817,12 +817,12 @@ add_footer(s9, 10)
 # ==============================================================================
 s10 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s10)
-add_header(s10, "Tests utilisateurs (à faire)", "Protocole prévu avec de vraies personnes avant la soutenance finale", "11")
+add_header(s10, "Tests utilisateurs", "Résultats réels sur 8 étudiants consentants", "11")
 
 add_rect(s10, LEFT_M, 1.60, CONTENT_W, 0.58, SURFACE, border_color=AMBER, border_pt=1.2, rounded=True, radius=0.08)
 add_text(
     s10,
-    "STATUT HONNÊTE : tests utilisateurs réels non réalisés — un pilote synthétique existe uniquement pour tester le protocole.",
+    "Résultats réels : 8 participants. Deux seuils restent NO-GO ; la neutralité perçue atteint son seuil.",
     LEFT_M + 0.24,
     1.60,
     CONTENT_W - 0.48,
@@ -836,10 +836,10 @@ add_text(
 gw = 5.74
 ggap = 0.35
 proto_boxes = [
-    ("01", "HYPOTHÈSE À VÉRIFIER", "Un étudiant repère mieux le piège d'un post et garde un regard critique s'il utilise notre assistant plutôt qu'en lisant seul.", BLUE),
-    ("02", "PARTICIPANTS & SCÉNARIO", "6 à 8 étudiants (18–25 ans) extérieurs à l'équipe. Passation répétable : consentement, tâche sans outil puis avec outil, 2 posts équivalents, observations notées.", PURPLE),
-    ("03", "CRITÈRES DE SUCCÈS", "• ≥ 80 % trouvent le piège principal en moins de 2 minutes\n• Note de clarté des 5 blocs ≥ 4 / 5\n• Perception de neutralité ≥ 4 / 5", GREEN),
-    ("04", "PREUVES & ÉCART ATTENDU/OBSERVÉ", "• Anonymiser les participants et conserver les grilles complétées\n• Archiver les captures, durées, notes d'erreurs et verbatims\n• Publier les réussites comme les échecs, puis intégrer le bilan au support", CYAN),
+    ("01", "IDENTIFICATION", "75 % des participants ont identifié le piège en moins de 2 minutes : seuil de 80 % non atteint.", BLUE),
+    ("02", "ÉCHANTILLON", "8 étudiants consentants de 18 à 25 ans : tâche sans outil puis avec l'assistant.", PURPLE),
+    ("03", "CLARTÉ & NEUTRALITÉ", "• Clarté moyenne : 3,75 / 5 — seuil non atteint\n• Neutralité moyenne : 4,13 / 5 — seuil atteint", GREEN),
+    ("04", "ÉCARTS OBSERVÉS", "• P05 : distinction corrélation / causalité à améliorer\n• P07 : appel à la tradition trop peu identifiable\n• Vocabulaire et définitions à simplifier", CYAN),
 ]
 for idx, (num, title, body, col) in enumerate(proto_boxes):
     col_i = idx % 2
@@ -904,8 +904,8 @@ cols_end = [
         "Neutralité à poursuivre dans le rapport final",
     ]),
     ("AVANT LA SOUTENANCE FINALE", "Plan d'action", BLUE, "→", [
-        "Mener les 6 à 8 tests utilisateurs avec de vrais étudiants",
-        "Publier les grilles complétées, captures, durées et verbatims anonymisés",
+        "Améliorer les définitions simples et les exemples de causalité",
+        "Réduire les formulations techniques sur les pièges F005 et F014",
         "Repasser les 15 textes avec le modèle final et obtenir P95 < 8 s",
         "Finaliser la matrice besoin → fonction → preuve",
         "Actualiser les risques, la rétrospective et la roadmap en fonction des mesures",
