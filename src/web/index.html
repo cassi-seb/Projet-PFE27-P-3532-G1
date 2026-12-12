@@ -3,25 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assistant d'Esprit Critique & Déconstruction d'Arguments (OpenRouter / Gemma 2)</title>
+    <title>Esprit Critique — Analyse d'arguments</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0b0f19;
-            --surface: #121826;
-            --surface-hover: #1b2234;
-            --border: #232c43;
-            --primary: #3b82f6;
-            --primary-glow: rgba(59, 130, 246, 0.2);
-            --gemma-accent: #8b5cf6;
-            --catalog-accent: #ec4899;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-            --card-quote: #1e293b;
+            --bg: #0c1017;
+            --surface: #131923;
+            --surface-2: #18202d;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --accent: #3b82f6;
+            --accent-soft: rgba(59, 130, 246, 0.12);
+            --success: #34d399;
+            --success-soft: rgba(52, 211, 153, 0.10);
+            --warning: #fbbf24;
+            --warning-soft: rgba(251, 191, 36, 0.10);
+            --danger: #f87171;
+            --danger-soft: rgba(248, 113, 113, 0.10);
+            --text: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #8b98ab;
+            --radius: 12px;
         }
 
         * {
@@ -31,224 +35,269 @@
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg);
-            color: var(--text-main);
+            color: var(--text);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
 
         header {
             border-bottom: 1px solid var(--border);
-            padding: 1rem 2rem;
-            background: rgba(18, 24, 38, 0.85);
-            backdrop-filter: blur(10px);
+            padding: 0.9rem 2rem;
+            background: rgba(12, 16, 23, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: wrap;
             gap: 1rem;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            flex-wrap: wrap;
+            gap: 0.65rem;
         }
 
-        .brand-badge {
-            background: rgba(139, 92, 246, 0.15);
-            color: #c4b5fd;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.25rem 0.6rem;
-            border-radius: 9999px;
-            border: 1px solid rgba(139, 92, 246, 0.4);
+        .brand-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--text);
         }
 
-        .brand-gemma {
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.25rem 0.6rem;
-            border-radius: 9999px;
-            border: 1px solid rgba(59, 130, 246, 0.4);
+        .brand-tag {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
         }
 
-        .brand-openrouter {
-            background: rgba(236, 72, 153, 0.15);
-            color: #f472b6;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.25rem 0.6rem;
-            border-radius: 9999px;
-            border: 1px solid rgba(236, 72, 153, 0.4);
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.42rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .nav-btn:hover {
+            background: var(--surface);
+            border-color: var(--border-strong);
+            color: var(--text);
         }
 
         .container {
-            max-width: 980px;
+            max-width: 820px;
             width: 100%;
             margin: 0 auto;
-            padding: 2rem 1.5rem;
+            padding: 3rem 1.5rem 4rem;
             flex: 1;
         }
 
         .hero {
-            text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: 2.25rem;
         }
 
         .hero h1 {
-            font-size: 2.1rem;
-            font-weight: 800;
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text);
             margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, #60a5fa, #c084fc, #f472b6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
         }
 
         .hero p {
             color: var(--text-muted);
-            font-size: 1rem;
-            max-width: 680px;
-            margin: 0 auto;
+            font-size: 0.96rem;
+            max-width: 600px;
         }
 
         .input-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius);
+            padding: 1.25rem;
             margin-bottom: 2rem;
-        }
-
-        .config-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-            padding-bottom: 0.85rem;
-            border-bottom: 1px solid var(--border);
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-
-        .provider-select {
-            background: #0d131f;
-            border: 1px solid var(--border);
-            color: #f3f4f6;
-            padding: 0.4rem 0.7rem;
-            border-radius: 0.4rem;
-            font-size: 0.8rem;
-            font-family: inherit;
-            cursor: pointer;
-        }
-
-        .key-input {
-            background: #0d131f;
-            border: 1px solid var(--border);
-            color: #fff;
-            padding: 0.4rem 0.75rem;
-            border-radius: 0.4rem;
-            font-size: 0.8rem;
-            width: 250px;
-            font-family: 'JetBrains Mono', monospace;
         }
 
         textarea {
             width: 100%;
-            height: 120px;
-            background: #0d131f;
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            padding: 1rem;
-            color: var(--text-main);
+            min-height: 128px;
+            background: transparent;
+            border: none;
+            color: var(--text);
             font-family: inherit;
-            font-size: 0.95rem;
+            font-size: 0.98rem;
+            line-height: 1.6;
             resize: vertical;
             outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        textarea:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 2px var(--primary-glow);
+        textarea::placeholder {
+            color: #5b677a;
+        }
+
+        .input-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 0.9rem 0;
         }
 
         .btn-group {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 1rem;
             flex-wrap: wrap;
             gap: 0.75rem;
         }
 
         .examples {
             display: flex;
-            gap: 0.5rem;
+            gap: 0.45rem;
             flex-wrap: wrap;
             align-items: center;
         }
 
+        .examples-label {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-right: 0.15rem;
+        }
+
         .chip {
-            background: rgba(255, 255, 255, 0.05);
+            background: transparent;
             border: 1px solid var(--border);
             color: var(--text-muted);
-            padding: 0.35rem 0.65rem;
-            border-radius: 0.375rem;
-            font-size: 0.75rem;
+            padding: 0.32rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-family: inherit;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
         }
 
         .chip:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--text-main);
-            border-color: rgba(255, 255, 255, 0.2);
+            background: var(--surface-2);
+            color: var(--text);
+            border-color: var(--border-strong);
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            background: var(--accent);
             color: #fff;
             border: none;
-            padding: 0.65rem 1.4rem;
-            border-radius: 0.5rem;
+            padding: 0.58rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
             font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            transition: opacity 0.2s, transform 0.1s;
+            gap: 0.45rem;
+            transition: background 0.15s, transform 0.1s;
         }
 
         .btn-primary:hover {
-            opacity: 0.92;
+            background: #2563eb;
         }
 
         .btn-primary:active {
             transform: scale(0.98);
         }
 
+        .btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .api-details {
+            margin-top: 0.85rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .api-details summary {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+            list-style: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .api-details summary:hover {
+            color: var(--text-secondary);
+        }
+
+        .config-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .provider-select, .key-input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.42rem 0.7rem;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .key-input {
+            width: 240px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .provider-select:focus, .key-input:focus {
+            border-color: var(--accent);
+        }
+
         .loader {
             display: none;
             text-align: center;
-            padding: 2.5rem 0;
+            padding: 3rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
         }
 
         .spinner {
-            width: 38px;
-            height: 38px;
-            border: 3px solid rgba(255,255,255,0.1);
+            width: 28px;
+            height: 28px;
+            border: 2.5px solid var(--border);
             border-radius: 50%;
-            border-top-color: #a855f7;
-            animation: spin 0.8s linear infinite;
-            margin: 0 auto 1rem;
+            border-top-color: var(--accent);
+            animation: spin 0.75s linear infinite;
+            margin: 0 auto 0.9rem;
         }
 
         @keyframes spin {
@@ -257,90 +306,185 @@
 
         .response-container {
             display: none;
-            animation: fadeIn 0.3s ease-in-out;
+            animation: fadeIn 0.25s ease-out;
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         .metrics-bar {
             display: flex;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
             flex-wrap: wrap;
             align-items: center;
         }
 
         .badge {
             font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.35rem 0.75rem;
-            border-radius: 9999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
+            font-weight: 500;
+            padding: 0.28rem 0.65rem;
+            border-radius: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
         }
 
-        .badge-success { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .badge-info { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-        .badge-gemma { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
-        .badge-pink { background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.3); }
+        .badge-success {
+            color: var(--success);
+            border-color: rgba(52, 211, 153, 0.25);
+            background: var(--success-soft);
+        }
+
+        .badge-warning {
+            color: var(--warning);
+            border-color: rgba(251, 191, 36, 0.25);
+            background: var(--warning-soft);
+        }
 
         .section-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 0.85rem;
-            padding: 1.3rem 1.4rem;
-            margin-bottom: 1.25rem;
-            position: relative;
+            border-radius: var(--radius);
+            padding: 1.25rem 1.4rem;
+            margin-bottom: 0.85rem;
         }
-
-        .section-card.these { border-left: 4px solid #60a5fa; }
-        .section-card.logique { border-left: 4px solid #f59e0b; }
-        .section-card.catalog { border-left: 4px solid #ec4899; }
-        .section-card.contre { border-left: 4px solid #a855f7; }
-        .section-card.chiffres { border-left: 4px solid #10b981; }
-        .section-card.limites { border-left: 4px solid #94a3b8; }
 
         .section-header {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.85rem;
-            font-size: 0.98rem;
+            gap: 0.6rem;
+            margin-bottom: 0.65rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: #60a5fa;
+            font-size: 0.72rem;
             font-weight: 700;
         }
 
-        .section-card.these .section-header { color: #93c5fd; }
-        .section-card.logique .section-header { color: #fcd34d; }
-        .section-card.catalog .section-header { color: #f472b6; }
-        .section-card.contre .section-header { color: #d8b4fe; }
-        .section-card.chiffres .section-header { color: #6ee7b7; }
-        .section-card.limites .section-header { color: #cbd5e1; }
-
         .content-box {
-            font-size: 0.93rem;
-            color: #e2e8f0;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
             line-height: 1.65;
             white-space: pre-wrap;
         }
 
         .catalog-box {
-            background: linear-gradient(135deg, rgba(236,72,153,0.06), rgba(139,92,246,0.04));
-            border: 1px solid rgba(236, 72, 153, 0.25);
-            border-radius: 0.65rem;
-            padding: 1.1rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.1rem;
+        }
+
+        .sub-note {
+            margin-top: 0.65rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 7px;
+            font-size: 0.86rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 2px solid var(--border-strong);
+            color: var(--text-secondary);
+        }
+
+        .sub-note.warn { border-left-color: var(--warning); }
+        .sub-note.good { border-left-color: var(--success); }
+
+        .fact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .fact-stat {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+        }
+
+        .fact-stat-label {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .fact-stat-val {
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .fact-stat-val.claim { color: var(--danger); }
+        .fact-stat-val.official { color: var(--success); }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .modal-box {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            max-width: 760px;
+            width: 100%;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-head {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            cursor: pointer;
+            padding: 0.2rem 0.4rem;
+        }
+
+        .modal-close:hover {
+            color: var(--text);
         }
 
         footer {
             border-top: 1px solid var(--border);
-            padding: 1.25rem 2rem;
+            padding: 1.1rem 2rem;
             text-align: center;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
-            margin-top: 2rem;
         }
     </style>
 </head>
@@ -348,144 +492,133 @@
 
     <header>
         <div class="brand">
-            <strong>Assistant d'Esprit Critique</strong>
-            <span class="brand-badge">PFE ECE 2026-2027</span>
-            <span class="brand-gemma">Google Gemma 2</span>
-            <span class="brand-openrouter">OpenRouter & Groq</span>
+            <span class="brand-title">Esprit Critique</span>
+            <span class="brand-tag">PFE ECE 2026–2027</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <button class="chip" onclick="openCatalogModal()" style="border-color: #ec4899; color: #f472b6; font-weight: 600;">
-                📚 Base des 15 Pièges Fréquents
-            </button>
-            <button class="chip" onclick="openAuditModal()" style="border-color: #8b5cf6; color: #c4b5fd;">
-                📊 Audit SQLite
-            </button>
+        <div class="nav-actions">
+            <button class="nav-btn" onclick="openCatalogModal()">15 pièges de référence</button>
+            <button class="nav-btn" onclick="openAuditModal()">Journal SQLite</button>
         </div>
     </header>
 
     <div class="container">
         <div class="hero">
-            <h1>Déconstruction d'Arguments & Esprit Critique</h1>
-            <p>Un tuteur d'esprit critique accessible à tous, sans jargon abstrait. L'assistant décompose les arguments, vérifie les pièges fréquents dans sa base de référence et compare les chiffres aux statistiques officielles.</p>
+            <h1>Analyser un argument en clair</h1>
+            <p>Collez un texte ou un chiffre choc. L'outil identifie la thèse, repère les pièges éventuels et compare les données aux sources officielles, sans prendre parti.</p>
         </div>
 
         <div class="input-card">
-            <div class="config-bar">
-                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                    <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 600;">Fournisseur IA :</span>
-                    <select id="providerSelect" class="provider-select" onchange="switchProvider(this.value)">
-                        <option value="openrouter">OpenRouter (Gemma 2)</option>
-                        <option value="groq">Groq (Ultra-rapide)</option>
-                        <option value="simulation">Simulation locale (sans clé)</option>
-                    </select>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                    <input type="password" id="apiKeyInput" class="key-input" placeholder="Clé OpenRouter (sk-or-...) ou Groq (gsk-...)" onchange="saveApiKey(this.value)">
-                    <a id="keyHelperLink" href="https://openrouter.ai/keys" target="_blank" style="font-size: 0.75rem; color: #60a5fa; text-decoration: none;" title="Obtenir une clé API">Clé API ↗</a>
-                </div>
-            </div>
+            <textarea id="textInput" placeholder="Collez ici un texte, un post ou une citation à analyser..."></textarea>
 
-            <textarea id="textInput" placeholder="Collez ici un texte, un discours polémique, un article ou un argument à déconstruire en langage simple..."></textarea>
-            
+            <div class="input-divider"></div>
+
             <div class="btn-group">
                 <div class="examples">
-                    <span style="font-size: 0.75rem; color: var(--text-muted);">Exemples :</span>
-                    <button class="chip" onclick="setExample(4)" style="border: 1px solid #10b981; color: #6ee7b7; font-weight: 600;">🔍 Chômage 25% (Fact-check)</button>
-                    <button class="chip" onclick="setExample(1)">Faux dilemme (Aides vs Faillite)</button>
-                    <button class="chip" onclick="setExample(2)">Pente glissante (Écologie vs Dictature)</button>
-                    <button class="chip" onclick="setExample(5)">Attaque personnelle (Ad hominem)</button>
-                    <button class="chip" onclick="setExample(6)">Appel à la peur (Terrorisme)</button>
+                    <span class="examples-label">Exemples :</span>
+                    <button class="chip" onclick="setExample(4)">Chômage 25 %</button>
+                    <button class="chip" onclick="setExample(1)">Faux choix</button>
+                    <button class="chip" onclick="setExample(2)">Pente glissante</button>
+                    <button class="chip" onclick="setExample(5)">Attaque personnelle</button>
+                    <button class="chip" onclick="setExample(6)">Appel à la peur</button>
                 </div>
                 <button class="btn-primary" id="analyzeBtn" onclick="submitAnalysis()">
-                    <span>Analyser en clair</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    <span>Analyser</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 </button>
             </div>
+
+            <details class="api-details">
+                <summary>Paramètres du modèle (OpenRouter / Groq / Mode local)</summary>
+                <div class="config-bar">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">Moteur :</span>
+                        <select id="providerSelect" class="provider-select" onchange="switchProvider(this.value)">
+                            <option value="openrouter">OpenRouter (Gemma 2)</option>
+                            <option value="groq">Groq (Gemma 2)</option>
+                            <option value="simulation">Mode local (sans clé)</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="password" id="apiKeyInput" class="key-input" placeholder="Clé API (optionnel en mode local)" onchange="saveApiKey(this.value)">
+                        <a id="keyHelperLink" href="https://openrouter.ai/keys" target="_blank" style="font-size: 0.76rem; color: #60a5fa; text-decoration: none;">Obtenir une clé ↗</a>
+                    </div>
+                </div>
+            </details>
         </div>
 
         <div class="loader" id="loader">
             <div class="spinner"></div>
-            <p>Déconstruction en cours avec explications simples et accessibles...</p>
-            <p style="font-size: 0.8rem; color: #64748b; margin-top: 0.4rem;">Vérification du catalogue des 15 pièges et des statistiques officielles</p>
+            <p>Analyse en cours…</p>
         </div>
 
         <div class="response-container" id="responseArea">
             <div class="metrics-bar">
-                <span class="badge badge-success" id="badgeValid">✔ Contrat Validé (Pydantic)</span>
-                <span class="badge badge-gemma" id="badgeModel">🤖 Modèle : Google Gemma 2</span>
-                <span class="badge badge-pink" id="badgeProvider">⚡ Fournisseur : OpenRouter</span>
-                <span class="badge badge-info" id="badgeLatency">⚡ Latence : 0 ms</span>
-                <div style="margin-left: auto; display: flex; gap: 0.5rem;">
-                    <button class="chip" onclick="copyFullReport()" style="background: #1e293b; color: #60a5fa; border: 1px solid #2563eb;">📋 Copier l'analyse complète</button>
+                <span class="badge badge-success" id="badgeValid">Format validé</span>
+                <span class="badge" id="badgeModel">Gemma 2</span>
+                <span class="badge" id="badgeProvider">OpenRouter</span>
+                <span class="badge" id="badgeLatency">0 ms</span>
+                <div style="margin-left: auto;">
+                    <button class="chip" onclick="copyFullReport()">Copier l'analyse</button>
                 </div>
             </div>
 
-            <!-- 1. Thèse principale -->
-            <div class="section-card these">
-                <div class="section-header">🎯 1. En clair : que dit l'auteur ? (Thèse Principale)</div>
+            <div class="section-card">
+                <div class="section-header"><span class="step-num">01</span> Idée principale</div>
                 <div class="content-box" id="theseText"></div>
             </div>
 
-            <!-- 2. Déconstruction logique -->
-            <div class="section-card logique">
-                <div class="section-header">🔍 2. Comment le texte tente de convaincre (Déconstruction Logique)</div>
+            <div class="section-card">
+                <div class="section-header"><span class="step-num">02</span> Comment le texte tente de convaincre</div>
                 <div class="content-box" id="deconstructionText"></div>
             </div>
 
-            <!-- 3. Rapprochement avec la base des pièges fréquents -->
-            <div class="section-card catalog">
-                <div class="section-header">📚 3. Vérification dans la Base des 15 Pièges d'Argumentation Fréquents</div>
+            <div class="section-card">
+                <div class="section-header"><span class="step-num">03</span> Piège identifié (Base F001–F015)</div>
                 <div id="catalogContent"></div>
             </div>
 
-            <!-- 4. Contre-hypothèse pédagogique -->
-            <div class="section-card contre">
-                <div class="section-header">💡 4. La question pour voir les choses sous un autre angle (Contre-Hypothèse)</div>
+            <div class="section-card">
+                <div class="section-header"><span class="step-num">04</span> Question pour prendre du recul</div>
                 <div class="content-box" id="contreHypotheseText"></div>
             </div>
 
-            <!-- 5. Données factuelles (NOUVEAU RENDU CLAIR & VISUEL) -->
-            <div class="section-card chiffres">
-                <div class="section-header">📊 5. Les chiffres sous la loupe (Vérification Banque Mondiale & Insee)</div>
+            <div class="section-card">
+                <div class="section-header"><span class="step-num">05</span> Vérification des chiffres (Banque mondiale & Insee)</div>
                 <div id="donneesContainer"></div>
             </div>
 
-            <!-- 6. Limites de l'analyse -->
-            <div class="section-card limites">
-                <div class="section-header">⚖️ 6. Fait prouvable vs Avis personnel (Limites de l'Analyse)</div>
+            <div class="section-card">
+                <div class="section-header"><span class="step-num">06</span> Fait vérifiable vs opinion</div>
                 <div class="content-box" id="limitesText"></div>
             </div>
         </div>
     </div>
 
     <footer>
-        Projet de Fin d'Études ECE 2026-2027 • Assistant d'Esprit Critique • Modèle Gemma 2 (OpenRouter / Groq) • Banque Mondiale & Insee
+        PFE ECE 2026–2027 · Assistant d'esprit critique · Gemma 2 · Banque mondiale & Insee
     </footer>
 
     <!-- Modal Catalogue des 15 Pièges Fréquents -->
-    <div id="catalogModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem;">
-        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; max-width: 800px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
-            <div style="padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: rgba(236,72,153,0.06);">
-                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <span style="font-size: 1.3rem;">📚</span>
-                    <strong style="color: #f472b6; font-size: 1.05rem;">Base de Référence : Les 15 Pièges d'Argumentation Fréquents</strong>
-                </div>
-                <button onclick="closeCatalogModal()" style="background: none; border: none; color: #94a3b8; font-size: 1.3rem; cursor: pointer;">✕</button>
+    <div id="catalogModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-head">
+                <strong style="font-size: 0.95rem;">Les 15 pièges d'argumentation (F001–F015)</strong>
+                <button class="modal-close" onclick="closeCatalogModal()">✕</button>
             </div>
-            <div id="catalogModalBody" style="padding: 1.5rem; overflow-y: auto; flex: 1;">
-                <p style="color: #94a3b8; text-align: center;">Chargement du catalogue...</p>
+            <div id="catalogModalBody" style="padding: 1.4rem; overflow-y: auto; flex: 1;">
+                <p style="color: var(--text-muted); text-align: center;">Chargement...</p>
             </div>
         </div>
     </div>
 
     <!-- Modal Audit SQLite -->
-    <div id="auditModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem;">
-        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; max-width: 760px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
-            <div style="padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
-                <strong style="color: #a78bfa; font-size: 1rem;">📊 Journal d'Audit & Traçabilité SQLite</strong>
-                <button onclick="closeAuditModal()" style="background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer;">✕</button>
+    <div id="auditModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-head">
+                <strong style="font-size: 0.95rem;">Journal d'audit SQLite</strong>
+                <button class="modal-close" onclick="closeAuditModal()">✕</button>
             </div>
-            <div id="auditModalBody" style="padding: 1.5rem; overflow-y: auto; flex: 1;"></div>
+            <div id="auditModalBody" style="padding: 1.4rem; overflow-y: auto; flex: 1;"></div>
         </div>
     </div>
 
@@ -506,23 +639,21 @@
         function switchProvider(prov) {
             const keyInput = document.getElementById('apiKeyInput');
             const link = document.getElementById('keyHelperLink');
-            
+
             if (prov === 'openrouter') {
                 keyInput.placeholder = "Clé OpenRouter (sk-or-...)";
                 link.href = "https://openrouter.ai/keys";
                 link.textContent = "Clé OpenRouter ↗";
                 link.style.display = "inline";
-                const saved = localStorage.getItem('openrouter_api_key') || "";
-                keyInput.value = saved;
+                keyInput.value = localStorage.getItem('openrouter_api_key') || "";
             } else if (prov === 'groq') {
                 keyInput.placeholder = "Clé Groq (gsk_...)";
                 link.href = "https://console.groq.com/keys";
                 link.textContent = "Clé Groq ↗";
                 link.style.display = "inline";
-                const saved = localStorage.getItem('groq_api_key') || "";
-                keyInput.value = saved;
+                keyInput.value = localStorage.getItem('groq_api_key') || "";
             } else {
-                keyInput.placeholder = "Mode simulation automatique (aucune clé requise)";
+                keyInput.placeholder = "Mode local (aucune clé requise)";
                 link.style.display = "none";
                 keyInput.value = "";
             }
@@ -532,7 +663,7 @@
         function saveApiKey(val) {
             const prov = document.getElementById('providerSelect').value;
             const cleaned = val ? val.trim() : "";
-            
+
             if (cleaned.startsWith('sk-or-') || prov === 'openrouter') {
                 if (cleaned) localStorage.setItem('openrouter_api_key', cleaned);
                 else localStorage.removeItem('openrouter_api_key');
@@ -569,8 +700,8 @@
                 const res = await fetch('/api/ask', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        texte: input, 
+                    body: JSON.stringify({
+                        texte: input,
                         api_key: keyVal,
                         provider: provider
                     })
@@ -597,68 +728,62 @@
                 return;
             }
 
-            // Métriques
-            document.getElementById('badgeLatency').textContent = `⚡ Latence : ${data.latency_ms} ms`;
-            document.getElementById('badgeValid').textContent = data.is_valid ? '✔ Contrat JSON Validé (Pydantic)' : '⚠ Format JSON partiel';
+            document.getElementById('badgeLatency').textContent = `${data.latency_ms} ms`;
+            document.getElementById('badgeValid').textContent = data.is_valid ? 'Format JSON validé' : 'Format JSON partiel';
             document.getElementById('badgeValid').className = data.is_valid ? 'badge badge-success' : 'badge badge-warning';
-            
-            const provLabel = provider === 'openrouter' ? 'OpenRouter (Gemma 2)' : (provider === 'groq' ? 'Groq (Gemma 2)' : 'Simulation Locale');
-            document.getElementById('badgeProvider').textContent = `⚡ ${provLabel}`;
 
-            // 1. Thèse principale
+            const provLabel = provider === 'openrouter' ? 'OpenRouter' : (provider === 'groq' ? 'Groq' : 'Mode local');
+            document.getElementById('badgeProvider').textContent = provLabel;
+
             document.getElementById('theseText').textContent = resp.these_principale || "Non spécifié";
+            const rawDecon = resp.deconstruction_logique || "Aucun piège de raisonnement identifié";
+            const escapedDecon = rawDecon
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--text);">$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>');
+            document.getElementById('deconstructionText').innerHTML = escapedDecon;
 
-            // 2. Déconstruction logique
-            document.getElementById('deconstructionText').textContent = resp.deconstruction_logique || "Aucun piège de raisonnement identifié";
-
-            // 3. Rapprochement avec la base des 15 pièges fréquents
             const cat = resp.verification_catalogue_pieges;
             const catContainer = document.getElementById('catalogContent');
             if (cat && cat.est_dans_catalogue) {
                 catContainer.innerHTML = `
                     <div class="catalog-box">
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
-                            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                <span style="font-size: 1.2rem;">🎯</span>
-                                <strong style="color: #f472b6; font-size: 1.05rem;">${cat.nom_simple}</strong>
-                                <span style="font-size: 0.72rem; color: #a78bfa; background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3); padding: 0.15rem 0.5rem; border-radius: 9999px;">Réf. ${cat.id_reference}</span>
-                            </div>
-                            <span class="badge badge-success">✔ Piège Répertorié dans la Base</span>
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
+                            <strong style="color: var(--text); font-size: 0.98rem;">${cat.nom_simple}</strong>
+                            <span class="badge">${cat.id_reference}</span>
                         </div>
-                        <div style="margin-bottom: 0.6rem; color: #f8fafc; font-size: 0.93rem;">
-                            <strong>En clair :</strong> ${cat.en_clair}
+                        <p style="color: var(--text-secondary); font-size: 0.92rem;">${cat.en_clair}</p>
+                        <div class="sub-note warn">
+                            <strong>Pourquoi c'est trompeur :</strong> ${cat.pourquoi_trompeur}
                         </div>
-                        <div style="margin-bottom: 0.6rem; color: #fcd34d; font-size: 0.88rem; background: rgba(245,158,11,0.08); padding: 0.6rem 0.8rem; border-radius: 0.4rem; border-left: 3px solid #f59e0b;">
-                            ⚠️ <strong>Pourquoi ce piège trompe l'esprit :</strong> ${cat.pourquoi_trompeur}
-                        </div>
-                        <div style="margin-bottom: 0.6rem; color: #6ee7b7; font-size: 0.88rem; background: rgba(16,185,129,0.08); padding: 0.6rem 0.8rem; border-radius: 0.4rem; border-left: 3px solid #10b981;">
-                            💡 <strong>L'astuce pour le repérer :</strong> ${cat.astuce_reconnaitre}
+                        <div class="sub-note good">
+                            <strong>Comment le repérer :</strong> ${cat.astuce_reconnaitre}
                         </div>
                         ${cat.exemple_reference ? `
-                        <div style="margin-top: 0.75rem; font-size: 0.8rem; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.5rem;">
-                            <em>Exemple typique tiré du catalogue :</em> « ${cat.exemple_reference} »
+                        <div style="margin-top: 0.7rem; font-size: 0.8rem; color: var(--text-muted);">
+                            Exemple : « ${cat.exemple_reference} »
                         </div>` : ''}
                     </div>
                 `;
             } else if (cat) {
                 catContainer.innerHTML = `
-                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-                            <strong style="color: #94a3b8;">ℹ️ Hors des 15 pièges les plus fréquents</strong>
-                            <span class="badge" style="background: rgba(148,163,184,0.15); color: #cbd5e1;">Catalogue Standard</span>
+                    <div class="catalog-box">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.45rem;">
+                            <strong style="color: var(--text-secondary); font-size: 0.92rem;">Hors des 15 pièges fréquents</strong>
+                            <span class="badge">Catalogue standard</span>
                         </div>
-                        <p style="font-size: 0.9rem; color: #cbd5e1;">${cat.en_clair}</p>
-                        <p style="font-size: 0.82rem; color: #94a3b8; margin-top: 0.4rem;">${cat.astuce_reconnaitre}</p>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);">${cat.en_clair}</p>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem;">${cat.astuce_reconnaitre}</p>
                     </div>
                 `;
             } else {
-                catContainer.innerHTML = `<p style="color: #94a3b8;">Aucune donnée de catalogue disponible.</p>`;
+                catContainer.innerHTML = `<p style="color: var(--text-muted);">Aucune donnée de catalogue disponible.</p>`;
             }
 
-            // 4. Contre-hypothèse
             document.getElementById('contreHypotheseText').textContent = resp.contre_hypothese_pedagogique || "Non spécifié";
 
-            // 5. Fact-Checking Statistique (NOUVEAU RENDU VISUEL, NET ET CRISTALLIN)
             const factRaw = resp.verification_donnees_factuelles || "";
             const donneesBox = document.getElementById('donneesContainer');
 
@@ -688,62 +813,47 @@
 
                 if (!ch_texte && factRaw) ch_texte = "Chiffre cité dans le texte";
                 if (!ch_officiel) ch_officiel = "7.54 % (France)";
-                if (!constat) constat = "Le chiffre cité s'écarte nettement des séries macroéconomiques officielles.";
+                if (!constat) constat = "Le chiffre cité s'écarte des séries macroéconomiques officielles.";
                 if (!source) source = "Banque Mondiale & Insee";
 
                 donneesBox.innerHTML = `
-                    <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 0.75rem; padding: 1.15rem;">
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 0.9rem;">
-                            <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28); border-radius: 0.55rem; padding: 0.85rem 1rem; text-align: center;">
-                                <div style="font-size: 0.75rem; color: #fca5a5; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">1. Ce que prétend le texte</div>
-                                <div style="font-size: 1.7rem; font-weight: 800; color: #f87171; margin-top: 0.25rem;">${ch_texte}</div>
-                            </div>
-                            <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 0.55rem; padding: 0.85rem 1rem; text-align: center;">
-                                <div style="font-size: 0.75rem; color: #6ee7b7; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">2. La réalité officielle mesurée</div>
-                                <div style="font-size: 1.7rem; font-weight: 800; color: #34d399; margin-top: 0.25rem;">${ch_officiel}</div>
-                            </div>
+                    <div class="fact-grid">
+                        <div class="fact-stat">
+                            <div class="fact-stat-label">Chiffre cité dans le texte</div>
+                            <div class="fact-stat-val claim">${ch_texte}</div>
                         </div>
-                        <div style="background: rgba(255, 255, 255, 0.04); border-left: 3px solid #10b981; padding: 0.85rem 1rem; border-radius: 0.4rem; margin-bottom: 0.65rem; color: #f8fafc; font-size: 0.94rem;">
-                            <strong style="color: #6ee7b7;">⚖️ En clair :</strong> ${constat}
+                        <div class="fact-stat">
+                            <div class="fact-stat-label">Donnée officielle mesurée</div>
+                            <div class="fact-stat-val official">${ch_officiel}</div>
                         </div>
-                        <div style="font-size: 0.8rem; color: #94a3b8; display: flex; align-items: center; gap: 0.4rem;">
-                            📚 <strong>Source officielle vérifiée :</strong> ${source}
-                        </div>
+                    </div>
+                    <div class="sub-note good" style="margin-top: 0;">${constat}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.6rem;">
+                        Source : ${source}
                     </div>
                 `;
             } else if (factRaw.includes("Aucun chiffre") || factRaw.includes("sans chiffre") || factRaw.includes("Aucune donnée chiffrée")) {
                 donneesBox.innerHTML = `
-                    <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 0.6rem; padding: 1rem; color: #cbd5e1;">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-                            <span style="font-size: 1.15rem;">ℹ️</span>
-                            <strong style="color: #60a5fa; font-size: 0.95rem;">Aucun chiffre précis dans ce texte</strong>
-                        </div>
-                        <p style="margin: 0; color: #94a3b8; font-size: 0.88rem;">
-                            L'auteur exprime une opinion, un sentiment ou un jugement général sans donner de statistiques concrètes à vérifier.
+                    <div class="catalog-box">
+                        <strong style="color: var(--text-secondary); font-size: 0.9rem;">Aucun chiffre précis dans ce texte</strong>
+                        <p style="margin-top: 0.3rem; color: var(--text-muted); font-size: 0.86rem;">
+                            L'auteur exprime un avis ou un jugement général sans statistique vérifiable.
                         </p>
                     </div>
                 `;
             } else if (factRaw.includes("Hors périmètre") || factRaw.includes("hors séries") || factRaw.includes("non rattaché") || factRaw.includes("hors_indicateurs")) {
                 donneesBox.innerHTML = `
-                    <div style="background: rgba(245, 158, 11, 0.06); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 0.6rem; padding: 1rem; color: #fde68a;">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-                            <span style="font-size: 1.15rem;">⚠️</span>
-                            <strong style="color: #fcd34d; font-size: 0.95rem;">Chiffre hors statistiques nationales directes</strong>
-                        </div>
-                        <p style="margin: 0; color: #cbd5e1; font-size: 0.88rem;">
-                            Ce chiffre ne fait pas partie des 5 grands indicateurs économiques ouverts suivis automatiquement (chômage, inflation, dette, PIB, population).
+                    <div class="catalog-box">
+                        <strong style="color: var(--warning); font-size: 0.9rem;">Chiffre hors indicateurs suivis</strong>
+                        <p style="margin-top: 0.3rem; color: var(--text-muted); font-size: 0.86rem;">
+                            Ce chiffre ne fait pas partie des 5 indicateurs suivis automatiquement (chômage, inflation, dette, PIB, population).
                         </p>
                     </div>
                 `;
             } else {
-                donneesBox.innerHTML = `
-                    <div style="background: rgba(255, 255, 255, 0.04); border-left: 3px solid #10b981; padding: 0.85rem 1rem; border-radius: 0.4rem; color: #f8fafc; font-size: 0.93rem;">
-                        ${factRaw}
-                    </div>
-                `;
+                donneesBox.innerHTML = `<div class="content-box">${factRaw}</div>`;
             }
 
-            // 6. Limites
             document.getElementById('limitesText').textContent = resp.limites_analyse || "Non spécifié";
 
             document.getElementById('responseArea').style.display = 'block';
@@ -754,40 +864,31 @@
             const modal = document.getElementById('catalogModal');
             modal.style.display = 'flex';
             const body = document.getElementById('catalogModalBody');
-            body.innerHTML = '<p style="color: #94a3b8; text-align: center;">Chargement des 15 pièges d\'argumentation de référence...</p>';
+            body.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Chargement...</p>';
 
             try {
                 const res = await fetch('/api/catalog');
                 const data = await res.json();
                 if (data.error) throw new Error(data.error);
 
-                let html = `
-                    <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 1.25rem;">
-                        Voici les <strong>15 pièges d'argumentation les plus fréquents</strong> répertoriés dans notre base de référence (<code>fallacy_catalog.jsonl</code>), expliqués en langage simple et sans jargon :
-                    </div>
-                    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
-                `;
-
+                let html = '<div style="display: flex; flex-direction: column; gap: 0.75rem;">';
                 data.catalogue.forEach(item => {
                     html += `
-                        <div style="background: #121826; border: 1px solid var(--border); border-radius: 0.65rem; padding: 1rem;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.5rem;">
-                                <strong style="color: #f472b6; font-size: 0.95rem;">${item.id} — ${item.nom_simple}</strong>
-                                <span style="font-size: 0.72rem; color: #94a3b8; background: #1e293b; padding: 0.2rem 0.5rem; border-radius: 0.25rem;">${item.type}</span>
+                        <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.95rem 1rem;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; gap: 0.5rem;">
+                                <strong style="color: var(--text); font-size: 0.92rem;">${item.id} — ${item.nom_simple}</strong>
+                                <span class="badge">${item.type}</span>
                             </div>
-                            <p style="font-size: 0.88rem; color: #e2e8f0; margin-bottom: 0.4rem;"><strong>En clair :</strong> ${item.en_clair}</p>
-                            <p style="font-size: 0.82rem; color: #fcd34d; margin-bottom: 0.35rem;">⚠️ <strong>Piège :</strong> ${item.pourquoi_trompeur}</p>
-                            <div style="font-size: 0.8rem; color: #6ee7b7; background: rgba(16,185,129,0.08); padding: 0.4rem 0.6rem; border-radius: 0.3rem; margin-top: 0.4rem;">
-                                💡 <em>Exemple :</em> « ${item.exemple} »
-                            </div>
+                            <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0.3rem;">${item.en_clair}</p>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Piège : ${item.pourquoi_trompeur}</p>
+                            <p style="font-size: 0.78rem; color: var(--success); margin-top: 0.35rem;">Exemple : « ${item.exemple} »</p>
                         </div>
                     `;
                 });
-
                 html += '</div>';
                 body.innerHTML = html;
             } catch (err) {
-                body.innerHTML = `<p style="color: #f87171;">Erreur lors du chargement : ${err.message}</p>`;
+                body.innerHTML = `<p style="color: var(--danger);">Erreur lors du chargement : ${err.message}</p>`;
             }
         }
 
@@ -799,7 +900,7 @@
             const modal = document.getElementById('auditModal');
             modal.style.display = 'flex';
             const body = document.getElementById('auditModalBody');
-            body.innerHTML = '<p style="color: #94a3b8; text-align: center;">Chargement des enregistrements SQLite...</p>';
+            body.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Chargement...</p>';
 
             try {
                 const res = await fetch('/api/logs');
@@ -807,24 +908,24 @@
                 if (data.error) throw new Error(data.error);
 
                 let html = `
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
-                        <div style="background: #1e293b; padding: 0.85rem; border-radius: 0.5rem; text-align: center;">
-                            <div style="font-size: 1.3rem; font-weight: 700; color: #60a5fa;">${data.total}</div>
-                            <div style="font-size: 0.75rem; color: #94a3b8;">Requêtes tracées</div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem;">
+                        <div class="fact-stat" style="text-align: center;">
+                            <div class="fact-stat-val" style="color: var(--text); font-size: 1.25rem;">${data.total}</div>
+                            <div class="fact-stat-label">Requêtes tracées</div>
                         </div>
-                        <div style="background: #1e293b; padding: 0.85rem; border-radius: 0.5rem; text-align: center;">
-                            <div style="font-size: 1.3rem; font-weight: 700; color: #34d399;">${data.valid_rate}%</div>
-                            <div style="font-size: 0.75rem; color: #94a3b8;">Conformité Pydantic</div>
+                        <div class="fact-stat" style="text-align: center;">
+                            <div class="fact-stat-val" style="color: var(--success); font-size: 1.25rem;">${data.valid_rate}%</div>
+                            <div class="fact-stat-label">Conformité JSON</div>
                         </div>
-                        <div style="background: #1e293b; padding: 0.85rem; border-radius: 0.5rem; text-align: center;">
-                            <div style="font-size: 1.3rem; font-weight: 700; color: #c084fc;">${data.avg_latency_ms} ms</div>
-                            <div style="font-size: 0.75rem; color: #94a3b8;">Latence moyenne</div>
+                        <div class="fact-stat" style="text-align: center;">
+                            <div class="fact-stat-val" style="color: #60a5fa; font-size: 1.25rem;">${data.avg_latency_ms} ms</div>
+                            <div class="fact-stat-label">Latence moyenne</div>
                         </div>
                     </div>
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
                         <thead>
-                            <tr style="border-bottom: 1px solid #334155; color: #94a3b8;">
-                                <th style="padding: 0.5rem;">Horodatage</th>
+                            <tr style="border-bottom: 1px solid var(--border-strong); color: var(--text-muted);">
+                                <th style="padding: 0.5rem;">Heure</th>
                                 <th style="padding: 0.5rem;">Extrait</th>
                                 <th style="padding: 0.5rem;">JSON</th>
                                 <th style="padding: 0.5rem;">Latence</th>
@@ -836,11 +937,11 @@
                 data.logs.forEach(l => {
                     const time = l.timestamp.split('T')[1]?.split('.')[0] || l.timestamp;
                     html += `
-                        <tr style="border-bottom: 1px solid #1e293b;">
-                            <td style="padding: 0.5rem; color: #94a3b8;">${time}</td>
-                            <td style="padding: 0.5rem; color: #e2e8f0;">${l.question}</td>
-                            <td style="padding: 0.5rem;">${l.is_valid ? '<span style="color: #34d399;">✔ Valide</span>' : '<span style="color: #f87171;">✖ Invalide</span>'}</td>
-                            <td style="padding: 0.5rem; color: #93c5fd;">${l.latency_ms} ms</td>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 0.5rem; color: var(--text-muted);">${time}</td>
+                            <td style="padding: 0.5rem; color: var(--text-secondary);">${l.question}</td>
+                            <td style="padding: 0.5rem;">${l.is_valid ? '<span style="color: var(--success);">Valide</span>' : '<span style="color: var(--danger);">Invalide</span>'}</td>
+                            <td style="padding: 0.5rem; color: var(--text-muted);">${l.latency_ms} ms</td>
                         </tr>
                     `;
                 });
@@ -848,7 +949,7 @@
                 html += '</tbody></table>';
                 body.innerHTML = html;
             } catch (err) {
-                body.innerHTML = `<p style="color: #f87171;">Erreur lors de la lecture SQLite : ${err.message}</p>`;
+                body.innerHTML = `<p style="color: var(--danger);">Erreur lors de la lecture SQLite : ${err.message}</p>`;
             }
         }
 
@@ -864,16 +965,16 @@
             const chiffres = document.getElementById('donneesContainer').innerText;
             const limites = document.getElementById('limitesText').textContent;
 
-            const fullText = `### DÉCONSTRUCTION D'ARGUMENTS & ESPRIT CRITIQUE (Gemma 2)\n\n` +
-                `1. THÈSE PRINCIPALE :\n${these}\n\n` +
-                `2. DÉCONSTRUCTION LOGIQUE :\n${deconstruction}\n\n` +
-                `3. RAPPROCHEMENT BASE DES PIÈGES FRÉQUENTS :\n${cat}\n\n` +
-                `4. CONTRE-HYPOTHÈSE BIENVEILLANTE :\n${contre}\n\n` +
-                `5. DONNÉES FACTUELLES :\n${chiffres}\n\n` +
-                `6. LIMITES DE L'ANALYSE (FAIT VS OPINION) :\n${limites}`;
+            const fullText = `### ANALYSE D'ESPRIT CRITIQUE\n\n` +
+                `1. IDÉE PRINCIPALE :\n${these}\n\n` +
+                `2. DÉCONSTRUCTION :\n${deconstruction}\n\n` +
+                `3. PIÈGE IDENTIFIÉ :\n${cat}\n\n` +
+                `4. QUESTION POUR PRENDRE DU RECUL :\n${contre}\n\n` +
+                `5. VÉRIFICATION DES CHIFFRES :\n${chiffres}\n\n` +
+                `6. FAIT VS OPINION :\n${limites}`;
 
             navigator.clipboard.writeText(fullText).then(() => {
-                alert("Rapport complet copié dans le presse-papier !");
+                alert("Analyse copiée dans le presse-papier !");
             });
         }
     </script>

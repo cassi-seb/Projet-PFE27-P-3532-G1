@@ -121,17 +121,93 @@ def query_openai_compatible(text: str, api_key: str, model: str = "gpt-4o-mini",
     )
     return completion.choices[0].message.content or ""
 
+def _detect_topic(text_lower: str) -> str:
+    topics = [
+        ("l'écologie et la transition", ("écolog", "climat", "environnement", "carbone", "éolien", "nucléaire")),
+        ("le chômage et l'emploi", ("chômage", "sans-emploi", "aides sociales", "pôle emploi", "france travail")),
+        ("l'inflation et le pouvoir d'achat", ("inflation", "prix", "pouvoir d'achat", "supermarché", "euro")),
+        ("la dette et les finances publiques", ("dette", "déficit", "impôt", "taxe", "budget", "fiscal")),
+        ("les retraites", ("retraite", "pension", "cotisation")),
+        ("la sécurité", ("sécurité", "terroris", "délinquance", "police", "criminalité")),
+        ("la santé", ("santé", "hôpital", "médecin", "vaccin", "médicament")),
+        ("l'éducation", ("école", "éducation", "université", "élève", "étudiant")),
+    ]
+    for label, kws in topics:
+        if any(kw in text_lower for kw in kws):
+            return label
+    return "le sujet abordé"
+
+
+def _build_contextual_question(fallacy_id: Optional[str], topic: str) -> str:
+    questions_by_id = {
+        "F001": f"Si l'on met de côté la personne visée, quels faits ou arguments concrets permettent d'évaluer le fond du débat sur {topic} ?",
+        "F002": f"L'autorité ou l'expert cité apporte-t-il des preuves vérifiables sur {topic}, et d'autres spécialistes défendent-ils une analyse différente ?",
+        "F003": f"Au-delà de l'émotion suscitée, quelles données mesurées permettent d'apprécier la situation réelle concernant {topic} ?",
+        "F004": f"Qu'est-ce qui montre concrètement qu'une origine « naturelle » garantit une meilleure efficacité sur {topic} ?",
+        "F005": f"En quoi le fait d'avoir toujours procédé ainsi reste-t-il adapté aux contraintes actuelles autour de {topic} ?",
+        "F006": f"Quels arguments indépendants viennent appuyer cette affirmation sur {topic}, sans répéter la conclusion comme preuve ?",
+        "F007": f"Quelles options intermédiaires ou solutions graduées pourraient exister sur {topic}, entre ces deux extrêmes présentés comme seuls choix ?",
+        "F008": f"Sur un échantillon plus large et représentatif, observe-t-on réellement la même tendance générale concernant {topic} ?",
+        "F009": f"Quels garde-fous, étapes ou limites concrètes pourraient empêcher cet enchaînement automatique sur {topic} ?",
+        "F010": f"Comment les partisans de la mesure opposée sur {topic} formulent-ils réellement leur position, sans caricature ?",
+        "F011": f"Même si d'autres acteurs ont des défauts comparables, cela répond-il à la question posée sur {topic} ?",
+        "F012": f"Le fait qu'une idée sur {topic} soit populaire ou majoritaire suffit-il à prouver qu'elle est exacte ou efficace ?",
+        "F013": f"Quel est le niveau de risque réel mesuré par les faits sur {topic}, au-delà du scénario alarmiste présenté ?",
+        "F014": f"Deux phénomènes évoluant en même temps sur {topic} ont-ils forcément un lien de cause à effet direct ?",
+        "F015": f"Quel est le cœur du sujet sur {topic}, si l'on écarte cette diversion secondaire ?",
+    }
+    if fallacy_id and fallacy_id in questions_by_id:
+        return questions_by_id[fallacy_id]
+    return f"Quels autres points de vue ou données complémentaires permettraient de nuancer cette position sur {topic} ?"
+
+
+def _build_contextual_limits(text: str, topic: str, factual_results, fallacy_id: Optional[str]) -> str:
+    fact_list = factual_results if isinstance(factual_results, list) else []
+    fact_text = "\n".join(str(x) for x in fact_list) if fact_list else str(factual_results or "")
+    has_official_data = (
+        any(isinstance(x, dict) and (x.get("valeur_officielle") is not None or x.get("statut") == "verifie") for x in fact_list)
+        or "Réalité officielle mesurée" in fact_text
+        or "Banque Mondiale" in fact_text
+        or "Insee" in fact_text
+    )
+    has_out_of_scope_num = (
+        any(isinstance(x, dict) and x.get("statut") == "hors_perimetre" for x in fact_list)
+        or "Hors périmètre" in fact_text
+        or "hors indicateurs" in fact_text.lower()
+        or "hors séries" in fact_text.lower()
+    )
+
+    if has_official_data:
+        part_fact = f"Vérifiable : les chiffres cités sur {topic} ont été confrontés aux séries publiques (Banque mondiale / Insee)."
+    elif has_out_of_scope_num:
+        part_fact = f"Vérifiable : le texte avance des chiffres sur {topic} qui nécessitent une source spécialisée hors des 5 indicateurs macroéconomiques suivis."
+    else:
+        part_fact = f"Vérifiable : aucun chiffre officiel n'est fourni ici sur {topic} ; seuls d'éventuels faits datés ou citations peuvent être recoupés."
+
+    if fallacy_id in {"F001", "F010", "F011"}:
+        part_opinion = "Opinion / jugement : la valeur morale prêtée aux personnes ou à leurs intentions relève d'un jugement subjectif, pas d'un fait."
+    elif fallacy_id in {"F007", "F009", "F013"}:
+        part_opinion = f"Opinion / jugement : prédire une issue extrême ou choisir quelle priorité adopter sur {topic} relève d'un choix politique et citoyen."
+    else:
+        part_opinion = f"Opinion / jugement : décider si l'orientation défendue sur {topic} est souhaitable ou juste dépend des priorités de chacun."
+
+    return f"{part_fact}\n{part_opinion}"
+
+
 def generate_pedagogical_simulation(text: str) -> str:
     """
-    Simulation pédagogique d'esprit critique haute-fidélité (0 latence, 0 dépendance externe).
-    Fournit des explications simples, concrètes et adaptées au grand public.
+    Simulation pédagogique d'esprit critique contextuelle (0 latence, 0 dépendance externe).
+    Adapte la thèse, la question réflexive et la distinction fait/opinion au texte soumis.
     """
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
+    first_sentence = sentences[0] if sentences else text.strip()
     words = text.split()
-    extrait = " ".join(words[:10]) + ("..." if len(words) > 10 else "")
-    
+    extrait = " ".join(words[:12]) + ("..." if len(words) > 12 else "")
+    topic = _detect_topic(text.lower())
+
     # Appel du module de vérification déterministe des chiffres (Banque Mondiale / Insee)
     factual_results = verify_factual_claims(text)
-    
+
     # Appel du module de rapprochement avec la base des pièges fréquents
     catalog_match = match_fallacy_in_catalog(text)
     nom_piege = catalog_match.get("nom_simple", "Raccourci de raisonnement possible")
@@ -146,12 +222,16 @@ def generate_pedagogical_simulation(text: str) -> str:
     if fallacy_id:
         decon_item["fallacy_id"] = fallacy_id
 
+    these = f"Sur {topic}, l'auteur défend l'idée résumée par « {extrait} »."
+    contre_hypothese = _build_contextual_question(fallacy_id, topic)
+    limites = _build_contextual_limits(text, topic, factual_results, fallacy_id)
+
     mock_data = {
-        "these_principale": f"L'auteur affirme que la position résumée par « {extrait} » constitue la réponse évidente au problème soulevé.",
+        "these_principale": these,
         "deconstruction_logique": [decon_item],
-        "contre_hypothese_pedagogique": "Quelles autres explications ou solutions modérées permettraient de nuancer ce point de vue sans balayer la préoccupation de départ ?",
+        "contre_hypothese_pedagogique": contre_hypothese,
         "verification_donnees_factuelles": factual_results,
-        "limites_analyse": "Les données chiffrées éventuelles peuvent être vérifiées auprès d'organismes officiels, mais juger si cette idée est souhaitable ou juste relève de l'opinion personnelle de chaque citoyen.",
+        "limites_analyse": limites,
         "verification_catalogue_pieges": catalog_match
     }
     return json.dumps(mock_data, ensure_ascii=False)
