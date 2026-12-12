@@ -892,23 +892,22 @@ add_footer(s11, 12)
 # ==============================================================================
 s12 = prs.slides.add_slide(BLANK_LAYOUT)
 set_background(s12)
-add_header(s12, "Conclusion", "Un MVP évalué techniquement, prêt pour les tests terrain", "13")
+add_header(s12, "Conclusion", "Résultats réels, améliorations appliquées et validation finale", "13")
 
 cols_end = [
-    ("DÉJÀ PROUVÉ AUJOURD'HUI", "Bilan technique", GREEN, "✔", [
-        "Prototype web fonctionnel présenté en démo directe",
-        "15 pièges clairs avec citations exactes du texte",
-        "Vérification chiffrée reliée à des sources officielles",
-        "Quatre portes techniques GO sur le dernier essai",
-        "Porte latence NO-GO identifiée à 11 742,5 ms",
-        "Neutralité à poursuivre dans le rapport final",
+    ("CE QUI EST FAIT", "Preuves & améliorations", GREEN, "✔", [
+        "8 tests utilisateurs réels : 75 % identification, 3,75/5 clarté, 4,13/5 neutralité",
+        "Écarts P05/P07 documentés dans les rapports et dans l'oral",
+        "Définitions simples ajoutées pour F005 et F014 dans l'interface",
+        "Grilles, consentements, manifestes et verbatims organisés",
+        "Matrice besoin → fonction → preuve, rétrospective et roadmap mises à jour",
     ]),
-    ("AVANT LA SOUTENANCE FINALE", "Plan d'action", BLUE, "→", [
-        "Améliorer les définitions simples et les exemples de causalité",
-        "Réduire les formulations techniques sur les pièges F005 et F014",
-        "Repasser les 15 textes avec le modèle final et obtenir P95 < 8 s",
-        "Conserver les grilles, consentements, durées et verbatims des 8 tests réels",
-        "Actualiser les résultats réels dans la matrice, la rétrospective et la roadmap",
+    ("CE QU'IL RESTE À MESURER", "Validation finale", AMBER, "→", [
+        "Obtenir P95 < 8 s avec le modèle réellement utilisé",
+        "Repasser les 15 textes protégés après la mesure finale",
+        "Rejouer les cas chiffrés et le distinguo fait/opinion",
+        "Tester le mode secours local et la disponibilité de l'API",
+        "Archiver les captures finales et relancer l'audit GO/NO-GO",
     ]),
 ]
 for i, (tag, title, col, bchar, pts) in enumerate(cols_end):

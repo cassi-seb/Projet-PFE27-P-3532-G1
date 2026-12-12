@@ -115,7 +115,7 @@
 | Tests utilisateurs réels | 8 participants ; 75 % identification NO-GO, 3,75/5 clarté NO-GO, 4,13/5 neutralité GO |
 | Matrice besoin-fonction-preuve | Complétée avec preuves disponibles et cellules humaines restantes |
 | Risques et roadmap | Documentés ; jalons à mettre à jour après les vraies mesures |
-| Fichiers `tests_utilisateur/` | Réels selon confirmation ; résultats à archiver avec consentement |
+| Fichiers `tests_utilisateur/` | Réels : 8 profils, 16 passations et rapports associés |
 
 Le niveau « Excellent » n'est pas revendiqué tant que P95, les tests humains
 réels et les preuves archivées ne sont pas tous conformes.

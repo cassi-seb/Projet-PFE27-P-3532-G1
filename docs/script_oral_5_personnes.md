@@ -112,5 +112,6 @@
 
 ### Slide 13 — Conclusion (45 s)
 > « En résumé : nous avons réalisé 8 tests utilisateurs réels. Ils montrent une bonne neutralité perçue, mais des seuils insuffisants sur l'identification rapide et la clarté.  
-> Nos priorités finales sont : simplifier les explications F005 et F014, obtenir P95 sous 8 secondes sur le modèle final, archiver les preuves des 8 participants et actualiser la matrice besoin → fonction → preuve.  
+> Nous avons déjà simplifié F005 et F014, organisé les grilles et verbatims des 8 participants, complété la matrice besoin → fonction → preuve, et actualisé la rétrospective et la roadmap.  
+> Il reste seulement à mesurer P95 sous 8 secondes, rejouer les 15 textes finaux, vérifier le cas chiffré, faire tourner le mode secours et archiver les captures finales.  
 > Notre ambition reste la même : ni censeur, ni juge — une boussole pour apprendre à réfléchir. Merci pour votre attention, nous sommes prêts pour vos questions. »

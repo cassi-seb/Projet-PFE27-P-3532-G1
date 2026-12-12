@@ -36,9 +36,9 @@ Le rapport réel doit être publié même en cas d'échec.
 
 ## 4. Fichiers des participants réels
 
-Le dossier `tests_utilisateur/` contient les huit profils, les séances
-avec/sans outil et le rapport synthèse. Toutes les lignes de résultats sont
-marquées `nature=reelle`.
+Le dossier `tests_utilisateur/` contient les huit profils réels, les séances
+avec/sans outil et le rapport synthèse. Toutes les lignes sont marquées
+`nature=reelle`.
 
 Le manifeste `eval/evidence/manifeste_preuves.csv` relie chaque participant
 P01 à P08 à sa grille, ses captures éventuelles et ses verbatims anonymisés.
