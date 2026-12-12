@@ -49,6 +49,29 @@ python eval/validate_final_readiness.py
 La validation finale reste NO-GO jusqu'à l'ajout de participants réels dans
 `docs/grille_tests_utilisateurs.csv`.
 
+Pour analyser uniquement des passations humaines réelles :
+```bash
+python eval/analyze_user_results.py
+python eval/validate_final_readiness.py
+```
+
+Le pilote synthétique reste exclu des rapports humains. Les preuves humaines
+réelles doivent être consignées avec consentement, durées, captures anonymisées
+et verbatims anonymisés conformément à
+`docs/plan_preuves_soutenance.md`.
+
+## Fichiers utilisateurs récemment ajoutés
+
+Les fichiers sous `tests_utilisateur/` sont explicitement synthétiques :
+
+- `tests_utilisateur/tests_utilisateurs.csv` : séances fictives avec/sans outil ;
+- `tests_utilisateur/tests_utilisateurs (1).csv` : grille détaillée fictive ;
+- `tests_utilisateur/rapport_simulation_utilisateurs.md` : rapport illustratif.
+
+Ces fichiers servent uniquement à vérifier les calculs et les présentations.
+Ils ne peuvent pas être chargés dans la validation humaine réelle ni cités
+comme des participants.
+
 ### 4. Lancer l'Interface Web de Démonstration
 ```bash
 python src/server.py

@@ -91,7 +91,24 @@ jamais dans l'échantillon réel.
 
 ---
 
-## 6. Questions finales du jury à préparer
+## 6. État vérifiable actuel
+
+| Élément | Etat |
+| :--- | :--- |
+| Format, ancrage, liste F001–F015, fact-checking et neutralité | Mesures disponibles mais à rejouer sur le modèle final |
+| Latence P95 | NO-GO sur les dernières mesures |
+| Traçabilité SQLite | GO sur les derniers rapports |
+| Tests utilisateurs réels | 0/6 ; protocole, consentement et analyse prêts |
+| Matrice besoin-fonction-preuve | Complétée avec preuves disponibles et cellules humaines restantes |
+| Risques et roadmap | Documentés ; jalons à mettre à jour après les vraies mesures |
+| Fichiers `tests_utilisateur/` | Synthétiques uniquement ; exclus de toute validation humaine |
+
+Le niveau « Excellent » n'est pas revendiqué tant que P95, les tests humains
+réels et les preuves archivées ne sont pas tous conformes.
+
+---
+
+## 7. Questions finales du jury à préparer
 
 1. **Pourquoi ce seuil ?**  
    Répondre par l'impact utilisateur, pas seulement par l'arbitraire : format pour l'affichage, citations pour la traçabilité, latence pour l'adoption.
