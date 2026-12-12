@@ -822,7 +822,7 @@ add_header(s10, "Tests utilisateurs (à faire)", "Protocole prévu avec de vraie
 add_rect(s10, LEFT_M, 1.60, CONTENT_W, 0.58, SURFACE, border_color=AMBER, border_pt=1.2, rounded=True, radius=0.08)
 add_text(
     s10,
-    "STATUT HONNÊTE : tests utilisateurs non encore réalisés — aucune donnée simulée n'est présentée.",
+    "STATUT HONNÊTE : tests utilisateurs réels non réalisés — un pilote synthétique existe uniquement pour tester le protocole.",
     LEFT_M + 0.24,
     1.60,
     CONTENT_W - 0.48,

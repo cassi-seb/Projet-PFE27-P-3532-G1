@@ -101,6 +101,7 @@
 
 ### Slide 11 — Protocole de tests utilisateurs à réaliser (1 min 15)
 > « Nous le disons très clairement : les tests utilisateurs avec de vraies personnes restent à faire.  
+> Nous avons aussi préparé un pilote synthétique reproductible pour tester les scripts et les tableaux. Il ne sera jamais présenté comme une preuve humaine.  
 > Le protocole est fixé avant les résultats : 6 à 8 étudiants externes de 18 à 25 ans, consentement préalable, session de 10 minutes, tâche sans outil puis avec outil, puis débriefing.  
 > Les critères sont définis à l'avance : au moins 80 % trouvent le piège en moins de 2 minutes, clarté supérieure ou égale à 4 sur 5, neutralité supérieure ou égale à 4 sur 5.  
 > Nous conserverons les grilles, durées, captures anonymisées, verbatims et écarts attendu-observé. Une donnée négative sera publiée comme une donnée négative. »

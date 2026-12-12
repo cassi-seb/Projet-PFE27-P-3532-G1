@@ -9,6 +9,7 @@
 | Garantir la traçabilité | Journal SQLite | Porte 6 | Aucun besoin humain | À documenter |
 | Distinguer fait et opinion | Bloc « fait vérifiable vs opinion » | Sortie Pydantic | Compréhension ≥4/5 | À mesurer |
 | Continuer en cas de panne | Mode secours local | Test API désactivée | Démo hors ligne | À mesurer |
+| Tester le pipeline utilisateur | Données synthétiques | Script reproductible | Aucun participant réel | Vérifié uniquement comme outil |
 
 ## Règles de complétude
 

@@ -21,6 +21,12 @@
 
 ## 2. Tests prévus avant la soutenance
 
+### Pilote synthétique autorisé
+
+Un pilote fictif peut être utilisé pour tester les scripts, les tableaux et les
+seuils. Ce pilote doit être nommé explicitement « synthétique » et ne compte
+jamais dans l'échantillon réel.
+
 ### Tests techniques
 
 - Relancer les 15 textes protégés avec le fournisseur et le modèle réellement utilisés en soutenance.
