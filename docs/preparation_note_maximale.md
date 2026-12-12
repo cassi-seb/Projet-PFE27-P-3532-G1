@@ -101,7 +101,7 @@ jamais dans l'échantillon réel.
 | Tests utilisateurs réels | 0/6 ; protocole, consentement et analyse prêts |
 | Matrice besoin-fonction-preuve | Complétée avec preuves disponibles et cellules humaines restantes |
 | Risques et roadmap | Documentés ; jalons à mettre à jour après les vraies mesures |
-| Fichiers `tests_utilisateur/` | Synthétiques uniquement ; exclus de toute validation humaine |
+| Fichiers `eval/simulation/` | Synthétiques uniquement ; exclus de toute validation humaine |
 
 Le niveau « Excellent » n'est pas revendiqué tant que P95, les tests humains
 réels et les preuves archivées ne sont pas tous conformes.

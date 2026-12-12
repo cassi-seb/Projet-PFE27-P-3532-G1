@@ -27,4 +27,4 @@
 | Consentement | Modèle prêt | `docs/consentement_tests_utilisateurs.md` |
 | Grille utilisateur | Modèle prêt, aucune donnée réelle | `docs/grille_tests_utilisateurs.csv` |
 | Pilote synthétique | 2026-12-12 | `eval/rapport_pilote_synthetique.md` |
-| Jeu de tests utilisateurs fictifs | 2026-12-12 | `tests_utilisateur/rapport_simulation_utilisateurs.md` |
+| Jeu de tests utilisateurs fictifs | 2026-12-12 | `eval/simulation/rapport.md` |

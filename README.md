@@ -60,13 +60,13 @@ réelles doivent être consignées avec consentement, durées, captures anonymis
 et verbatims anonymisés conformément à
 `docs/plan_preuves_soutenance.md`.
 
-## Fichiers utilisateurs récemment ajoutés
+## Fichiers utilisateurs récemment triés
 
-Les fichiers sous `tests_utilisateur/` sont explicitement synthétiques :
+Les fichiers synthétiques ont été déplacés dans `eval/simulation/` :
 
-- `tests_utilisateur/tests_utilisateurs.csv` : séances fictives avec/sans outil ;
-- `tests_utilisateur/tests_utilisateurs (1).csv` : grille détaillée fictive ;
-- `tests_utilisateur/rapport_simulation_utilisateurs.md` : rapport illustratif.
+- `eval/simulation/utilisateurs_profils.csv` : profils fictifs ;
+- `eval/simulation/utilisateurs_sessions.csv` : séances fictives avec/sans outil ;
+- `eval/simulation/rapport.md` : rapport illustratif.
 
 Ces fichiers servent uniquement à vérifier les calculs et les présentations.
 Ils ne peuvent pas être chargés dans la validation humaine réelle ni cités

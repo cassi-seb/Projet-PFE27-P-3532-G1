@@ -30,7 +30,7 @@ Les catégories de pièges utilisées sont issues du catalogue fermé du projet 
 | SYN-07 | 22 | Étudiante en sciences humaines | faible |
 | SYN-08 | 25 | Étudiant en gestion | moyenne |
 
-Les descriptions détaillées (aisance numérique, habitudes, besoin, comportement attendu et point de vigilance) sont disponibles dans `utilisateurs_profils.csv`.
+Les descriptions détaillées (aisance numérique, habitudes, besoin, comportement attendu et point de vigilance) sont disponibles dans `eval/simulation/utilisateurs_profils.csv`.
 
 ## 3. Résultats illustratifs
 
@@ -55,8 +55,8 @@ Ces éléments sont des hypothèses de conception illustratives, pas des retours
 
 ## 5. Fichiers produits
 
-- `utilisateurs_profils.csv` : 8 profils.
-- `utilisateurs_sessions.csv` : 16 lignes de passation (une ligne « sans » et une ligne « avec » par profil), avec les colonnes de la grille du projet et `nature=synthetique`.
+- `eval/simulation/utilisateurs_profils.csv` : 8 profils.
+- `eval/simulation/utilisateurs_sessions.csv` : 16 lignes de passation (une ligne « sans » et une ligne « avec » par profil), avec les colonnes de la grille du projet et `nature=synthetique`.
 
 Le CSV de sessions reprend les colonnes de `docs/grille_tests_utilisateurs.csv`. Les lignes sont marquées `synthetique` afin de rester exclues de l'analyse des tests humains réels.
 

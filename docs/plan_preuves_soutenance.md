@@ -37,9 +37,9 @@ Le rapport réel doit être publié même en cas d'échec.
 
 ## 4. Fichiers synthétiques présents
 
-Le dossier `tests_utilisateur/` contient 8 profils fictifs et un rapport
-illustratif. Tous portent `nature=synthetique` ou sont explicitement qualifiés
-comme une simulation.
+Le dossier `eval/simulation/` contient 8 profils fictifs et un rapport
+illustratif. Toutes les lignes portent `nature=synthetique` ou sont
+explicitement qualifiées comme une simulation.
 
 Ces fichiers doivent être exclus des indicateurs humains, des supports finaux
 présentant des participants réels et du script `validate_final_readiness.py`.
