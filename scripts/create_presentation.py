@@ -763,7 +763,9 @@ for label, val, ratio, col in gates:
     add_rect(s9, bar_x, gy + 0.14, bar_max_w, 0.16, CARD_ALT, rounded=True, radius=0.4)
     add_rect(s9, bar_x, gy + 0.14, bar_max_w * ratio, 0.16, col, rounded=True, radius=0.4)
     add_text(s9, val, bar_x + bar_max_w + 0.12, gy + 0.06, 0.88, 0.30, size=12, color=col, bold=True, align=PP_ALIGN.RIGHT)
-    add_pill(s9, "OK", lx + lw - 0.64, gy + 0.08, 0.42, 0.26, bg=CARD, fg=GREEN, size=9)
+    gate_status = "NO-GO" if col == RED else "OK"
+    gate_status_col = RED if col == RED else GREEN
+    add_pill(s9, gate_status, lx + lw - 0.78, gy + 0.08, 0.56, 0.26, bg=CARD, fg=gate_status_col, size=9)
     gy += 0.61
 
 rx = lx + lw + 0.30

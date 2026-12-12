@@ -1,0 +1,3 @@
+participant_id,age,date,avec_sans_outil,temps_secondes,piège_attendu,piège_trouve,identification_correcte,clarté_1_a_5,neutralite_1_a_5,abandon,verbatim,amelioration_souhaitee
+P01,,,sans,,a_remplir,a_remplir,, ,,,,"",
+P01,,,avec,,a_remplir,a_remplir,, ,,,,"",
