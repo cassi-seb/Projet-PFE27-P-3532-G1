@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import requests
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Tuple, Optional, Dict, Any
@@ -63,9 +64,11 @@ Tu dois TOUJOURS répondre en FRANÇAIS, sous la forme exclusive d'un objet JSON
 Réponds UNIQUEMENT par l'objet JSON valide, sans balises Markdown autour (pas de ```json), sans texte introductif ni conclusion.
 """
 
+_OPENROUTER_SESSION = requests.Session()
+
+
 def query_openrouter(text: str, api_key: str, model: str = DEFAULT_OPENROUTER_MODEL) -> str:
     """Interroge le modèle via l'API OpenRouter (compatible Gemma 2, Llama, Mistral, etc.)."""
-    import requests
     url = "https://openrouter.ai/api/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {api_key.strip()}",
@@ -83,7 +86,7 @@ def query_openrouter(text: str, api_key: str, model: str = DEFAULT_OPENROUTER_MO
         "max_tokens": 350,
         "response_format": {"type": "json_object"}
     }
-    response = requests.post(url, headers=headers, json=payload, timeout=35)
+    response = _OPENROUTER_SESSION.post(url, headers=headers, json=payload, timeout=35)
     response.raise_for_status()
     res_json = response.json()
     return res_json["choices"][0]["message"]["content"]
