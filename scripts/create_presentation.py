@@ -269,7 +269,7 @@ add_rect(s1, px + 0.32, py + 1.78, pw - 0.64, 0.02, LINE)
 
 hero_stats = [
     ("15 pièges", "Liste claire des techniques les plus fréquentes", BLUE),
-    ("6 portes GO", "Porte 5 NO-GO : latence P95 à 8 484,7 ms", AMBER),
+    ("4 portes GO", "Le dernier essai reste NO-GO sur JSON, neutralité et latence", AMBER),
     ("100 % neutre", "Même ton à gauche comme à droite", CYAN),
 ]
 sy = py + 2.05
@@ -746,12 +746,12 @@ add_rect(s9, lx, 1.65, lw, 5.00, SURFACE, border_color=LINE, border_pt=1, rounde
 add_text(s9, "MESURES SUR LE JEU D'EXAMEN (15 TEXTES) & NEUTRALITÉ", lx + 0.26, 1.84, lw - 0.52, 0.26, size=11, color=CYAN, bold=True)
 
 gates = [
-    ("1 · Réponse 5 blocs (attendu ≥ 95 %)", "100,0 %", 1.00, GREEN),
-    ("2 · Citations exactes (attendu ≥ 90 %)", "100,0 %", 1.00, GREEN),
-    ("2b · Piège F001–F015 (attendu ≥ 80 %)", "100,0 %", 1.00, GREEN),
-    ("3 · Vrais chiffres (attendu ≥ 90 %)", "100,0 %", 1.00, GREEN),
-    ("4 · Neutralité tuteur (attendu ≥ 95 %)", "100,0 %", 1.00, GREEN),
-    ("5 · Temps P95 (attendu < 8 s)", "8 484,7 ms", 0.62, RED),
+    ("1 · Réponse 5 blocs (attendu ≥ 95 %)", "93,3 %", 0.933, RED),
+    ("2 · Citations exactes (attendu ≥ 90 %)", "93,3 %", 0.933, GREEN),
+    ("2b · Piège F001–F015 (attendu ≥ 80 %)", "93,3 %", 0.933, GREEN),
+    ("3 · Vrais chiffres (attendu ≥ 90 %)", "93,3 %", 0.933, GREEN),
+    ("4 · Neutralité tuteur (attendu ≥ 95 %)", "93,3 %", 0.933, RED),
+    ("5 · Temps P95 (attendu < 8 s)", "11 742,5 ms", 0.62, RED),
     ("6 · Sauvegarde SQLite (attendu = 100 %)", "100,0 %", 1.00, GREEN),
 ]
 
@@ -778,7 +778,7 @@ add_bullets(
     [
         "Sur les 30 textes de réglage, le repérage F001–F015 était à 86,7 %",
         "Ajustements réalisés : mots-clés enrichis, identification contextuelle améliorée",
-        "Écart réel observé : P95 = 8 484,7 ms, soit 484,7 ms au-dessus du seuil",
+        "Écart réel observé : P95 = 11 742,5 ms, soit 3 742,5 ms au-dessus du seuil",
     ],
     rx + 0.24,
     2.26,

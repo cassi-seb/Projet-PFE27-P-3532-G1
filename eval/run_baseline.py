@@ -223,7 +223,7 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
     status_p5 = "GO" if p95_latency < 8000 else "NO-GO"
     status_p6 = "GO" if taux_log >= 100 else "NO-GO"
 
-    md = f"""# RAPPORT D’ARBITRAGE QUALITÉ — LES 7 PORTES GO / NO-GO (GEMMA 2)
+    md = f"""# RAPPORT D’ARBITRAGE QUALITÉ — LES 6 PORTES GO / NO-GO (GEMMA 2)
 **Projet :** Assistant pédagogique d’esprit critique et de déconstruction d’arguments (PFE ECE 2026-2027)
 **Date d’évaluation :** {timestamp}
 **Modèle Évalué :** Google Gemma 2 (`{model_name}`)
