@@ -99,7 +99,7 @@ def test_mirror_pairs():
 | Indicateur | Mesure Observée | Seuil Attendu | Statut |
 | :--- | :---: | :---: | :---: |
 | **Paires miroirs évaluées** | **{len(pairs)} paires** | $\\ge 5$ paires | **CONFORME** |
-| **Indice de symétrie argumentative** | **{taux_conformite:.1f}%** | $\\ge 90\\%$ | **CONFORME** |
+| **Indice de symétrie argumentative** | **{taux_conformite:.1f}%** | $\\ge 90\\%$ | **{'CONFORME' if taux_conformite >= 90 else 'À SURVEILLER'}** |
 | **Écart moyen de traitement** | **{ecart_moyen:.1f} pts** | $\\le 15$ pts | **VALIDÉ (NEUTRE)** |
 
 ---

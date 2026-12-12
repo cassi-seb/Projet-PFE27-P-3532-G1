@@ -24,7 +24,7 @@ except ImportError:
 
 PROMPT_VERSION = "v2.1.0-gemma-accessible-catalog"
 DEFAULT_GROQ_MODEL = "gemma2-9b-it"
-DEFAULT_OPENROUTER_MODEL = "google/gemma-3-12b-it"
+DEFAULT_OPENROUTER_MODEL = "google/gemma-2-27b-it"
 DEFAULT_MODEL_NAME = DEFAULT_GROQ_MODEL
 
 # Rôle pédagogique strict : Ni censeur, ni arbitre (Tuteur d'esprit critique accessible à tous)
@@ -80,6 +80,7 @@ def query_openrouter(text: str, api_key: str, model: str = DEFAULT_OPENROUTER_MO
             {"role": "user", "content": f"Texte à analyser :\n\n{text}"}
         ],
         "temperature": 0.2,
+        "max_tokens": 350,
         "response_format": {"type": "json_object"}
     }
     response = requests.post(url, headers=headers, json=payload, timeout=35)
