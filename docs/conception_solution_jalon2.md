@@ -77,7 +77,7 @@ flowchart TD
    * Base `logs_interactions.db` enregistrant chaque requête, réponse brute, validité du schéma, horodatage UTC et latence.
 5. **Banc d'Évaluation Scientifique (`eval/run_baseline.py`) :**
    * Évaluation systématique sur 30 textes de dev et 15 textes de test.
-   * Calcul automatisé des 5 Portes Go / No-Go avec génération du rapport Markdown.
+   * Calcul automatisé des 6 Portes Go / No-Go, complétées par la Porte 2b, avec génération du rapport Markdown.
 
 ---
 

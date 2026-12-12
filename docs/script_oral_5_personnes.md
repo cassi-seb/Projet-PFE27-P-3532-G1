@@ -3,7 +3,7 @@
 **Support :** `soutenance_finale_assistant_esprit_critique.pptx` (13 slides)  
 **Format :** 5 intervenants (~4 minutes chacun) · Total = **20 minutes** (dont ~3 min de démo en direct)
 
-> **Règle d'or pour le jury :** Parler simple, ne jamais réciter des slides mot à mot, et toujours dire **pourquoi** on a fait chaque choix (sans cacher les limites ni les tests utilisateurs qui restent à mener).
+> **Règle d'or pour le jury :** Parler simple, ne jamais réciter des slides mot à mot, et toujours dire **pourquoi** on a fait chaque choix. Dire honnêtement les limites, les tests à réaliser et les mesures qui restent NO-GO.
 
 ---
 
@@ -13,7 +13,7 @@
 ### Slide 1 — Couverture (40 s)
 > « Bonjour à toutes et à tous. Nous sommes l'équipe **PFE27-P-3532** et nous présentons notre **coach pour l'esprit critique**.  
 > Notre idée est simple : aider chacun à repérer les pièges d'un texte, sans jamais lui dicter quoi penser.  
-> Aujourd'hui, notre MVP fonctionne, nous l'avons évalué techniquement sur 45 textes, et nous allons vous montrer ce qui marche, ses limites, et les tests utilisateurs qu'il nous reste à mener avant la soutenance finale. »
+> Aujourd'hui, notre MVP fonctionne, nous l'avons évalué sur 45 textes, et nous allons distinguer clairement ce qui est validé, ce qui reste NO-GO et les tests utilisateurs qu'il reste à mener. »
 
 ### Slide 2 — Problématique & Besoin (1 min 15)
 > « Pour partir d'un besoin concret, prenons **Lucas, 20 ans, étudiant**. Chaque jour sur les réseaux sociaux, il voit passer des posts avec des chiffres chocs ou des raisonnements tranchés.  
@@ -71,12 +71,12 @@
 > - Enfin, **un mode secours local** : si l'API distante coupe pendant un test ou une démo, un moteur local prend le relais pour garantir la continuité. »
 
 ### Slide 8 — Traçabilité & Risques (2 min)
-> « Pour prouver que chaque fonction répond bien au besoin de départ, voici notre tableau de traçabilité, avec les fichiers exacts dans notre portfolio :  
+> « Pour prouver que chaque fonction répond bien au besoin de départ, voici la matrice besoin → fonction → preuve, avec les fichiers exacts dans notre portfolio :  
 > - Repérer les pièges → `src/assistant.py` et `src/bias_matcher.py` ;  
 > - Éviter les faux chiffres → `src/fact_checker.py` (100 % sur la Porte 3) ;  
 > - Rester neutre → vérifié dans `eval/rapport_neutralite_miroirs.md`.  
 >  
-> Nous avons aussi identifié **3 risques majeurs** et leurs parades : le risque de chiffre inventé (paré par l'API séparée), le risque de biais politique (contrôlé par des paires gauche/droite) et le risque de panne API en démo (paré par le mode secours). »
+> Nous avons aussi identifié les risques majeurs : chiffre inventé, biais politique, panne API, confidentialité et disponibilité. Chaque risque est relié à une parade vérifiable. »
 
 ---
 
@@ -89,10 +89,10 @@
 > Nous avons fixé **7 seuils de réussite à l'avance** : format à 95 %, citations à 90 %, liste F001–F015 à 80 %, vrais chiffres à 90 %, neutralité à 95 %, temps sous 8 secondes et sauvegarde à 100 %. Toutes les preuves sont dans `eval/` et la base SQLite. »
 
 ### Slide 10 — Attendu vs Observé, Échecs & Limites (2 min 15)
-> « Que s'est-il passé quand nous avons comparé ce que nous attendions à ce que nous avons réellement observé ?  
-> Sur les **15 textes d'examen**, les 7 critères sont passés à **100 %**, avec une symétrie de **100 %** sur 6 paires d'opinions opposées (écart de ton moyen de 7,8 points, sous le seuil de 15).  
-> Mais tout n'a pas réussi du premier coup : sur les **30 textes de réglage**, le repérage F001–F015 n'était qu'à **86,7 %** (4 échecs comme `DEV-18`), car certaines formulations n'étaient pas prévues dans nos mots-clés.  
-> Et nous restons lucides sur **3 limites** : le temps mesuré (1 996 ms au P95) inclut l'API de chiffres mais le texte reste en mode local sans clé LLM distante, 45 textes restent un petit échantillon écrit par l'équipe, et surtout les vrais retours humains manquent encore. »
+> « Que s'est-il passé quand nous avons comparé les attentes aux observations ? Sur les 15 textes d'examen, les portes format, citations, catalogue, chiffres, neutralité et traçabilité sont GO à 100 %.  
+> En revanche, la latence P95 mesurée avec le modèle réel est à 8 484,7 ms : le rapport global reste donc NO-GO jusqu'à repasser sous 8 secondes.  
+> Nous expliquons aussi l'écart observé sur les 30 textes de réglage : le repérage F001–F015 était initialement à 86,7 %, puis nous avons corrigé les mots-clés et les questions contextuelles.  
+> Ces mesures restent limitées par un échantillon de 45 textes, en grande partie construit par l'équipe, et surtout par l'absence actuelle de tests utilisateurs externes. »
 
 ---
 
@@ -100,20 +100,18 @@
 **Intervenant 5**
 
 ### Slide 11 — Protocole de tests utilisateurs à réaliser (1 min 15)
-> « Nous le disons très clairement : **les tests utilisateurs avec de vraies personnes restent à faire** avant la soutenance finale, et aucune donnée n'a été simulée.  
-> Voici le protocole précis que nous allons exécuter :  
-> - **Hypothèse** : un étudiant repère mieux le piège d'un post avec l'assistant qu'en lisant seul ;  
-> - **Participants** : 6 à 8 étudiants de 18 à 25 ans extérieurs à l'équipe ;  
-> - **Scénario (10 min)** : lire 2 posts (un sans outil, un avec), puis répondre à 3 questions ;  
-> - **Critères de succès** : au moins 80 % trouvent le piège en moins de 2 minutes, et donnent une note de clarté et de neutralité d'au moins 4 sur 5 ;  
-> - **Calendrier** : Semaine 1 recrutement, Semaine 2 passation et captures dans le portfolio, Semaine 3 analyse finale. »
+> « Nous le disons très clairement : les tests utilisateurs avec de vraies personnes restent à faire.  
+> Le protocole est fixé avant les résultats : 6 à 8 étudiants externes de 18 à 25 ans, consentement préalable, session de 10 minutes, tâche sans outil puis avec outil, puis débriefing.  
+> Les critères sont définis à l'avance : au moins 80 % trouvent le piège en moins de 2 minutes, clarté supérieure ou égale à 4 sur 5, neutralité supérieure ou égale à 4 sur 5.  
+> Nous conserverons les grilles, durées, captures anonymisées, verbatims et écarts attendu-observé. Une donnée négative sera publiée comme une donnée négative. »
 
 ### Slide 12 — Retour réflexif (1 min 15)
 > « Avec du recul, qu'avons-nous appris ?  
 > Qu'il ne faut jamais laisser une IA réciter des chiffres, qu'une liste fermée de 15 pièges est indispensable pour mesurer des progrès, et que séparer les jeux de réglage et d'examen évite de se tromper sur ses propres scores.  
-> Ce que nous ferions différemment : tester auprès de vrais étudiants dès la première semaine au lieu d'attendre que la technique soit prête, et faire relire nos 45 textes par des personnes externes dès le départ. »
+> Ce que nous ferions différemment : tester auprès de vrais étudiants dès la première semaine, faire annoter le corpus avec plusieurs relecteurs externes, et associer dès le début chaque besoin à une preuve mesurable.  
+> Notre roadmap est priorisée : court terme, faire passer la latence sous 8 secondes et réaliser les tests utilisateurs ; moyen terme, élargir les sources statistiques et l'échantillon ; long terme, industrialiser l'observabilité et le déploiement avec une gouvernance des données. »
 
 ### Slide 13 — Conclusion (45 s)
-> « En résumé : notre prototype est fonctionnel, évalué techniquement sur 7 critères et prêt pour les tests terrain.  
-> D'ici la soutenance finale, notre priorité est de mener ces 6 à 8 tests utilisateurs, de mesurer la latence réelle avec l'API en ligne et d'ajouter tous les retours au portfolio.  
+> « En résumé : notre prototype est fonctionnel, mais nous ne présentons pas un résultat final non démontré. Le dernier rapport prouve six portes GO et identifie clairement la porte latence comme NO-GO.  
+> Avant la soutenance finale, nos priorités sont de repasser l'évaluation complète avec P95 sous 8 secondes, mener les 6 à 8 tests utilisateurs, finaliser la matrice besoins-preuves et documenter les risques, le bilan rétrospectif et la roadmap.  
 > Notre ambition reste la même : ni censeur, ni juge — une boussole pour apprendre à réfléchir. Merci pour votre attention, nous sommes prêts pour vos questions. »

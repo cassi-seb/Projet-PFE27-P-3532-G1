@@ -1,0 +1,103 @@
+# Dossier de préparation — niveau Excellent
+
+**Projet :** Assistant pédagogique d'esprit critique  
+**État :** prototype démontrable, mais validation finale incomplète  
+**Principe :** aucune donnée positive ne doit être présentée avant d'avoir été mesurée.
+
+---
+
+## 1. Matrice besoin → fonction → preuve
+
+| Besoin initial | Fonction du système | Preuve actuelle | Preuve finale attendue |
+| :--- | :--- | :--- | :--- |
+| Comprendre rapidement un texte | Interface web et décomposition en 5 blocs | Démo locale | Temps utilisateur moyen + retour de clarté |
+| Nommer les pièges argumentatifs | Catalogue F001–F015 et citation exacte | `src/bias_matcher.py`, benchmark | Résultats test humains + 15 textes de test |
+| Vérifier les chiffres | Sources déterministes Banque mondiale / Insee | `src/fact_checker.py`, Porte 3 | Rejeu reproductible des 15 textes |
+| Éviter les opinions partisanes | Prompt neutre + paires miroirs | Rapport de neutralité | Résultats reproduits sur le modèle final |
+| Conserver une preuve vérifiable | Journalisation SQLite | `logs_interactions.db` | Rapport horodaté et export des logs |
+| Maintenir une démonstration disponible | Mode secours local | Simulation locale | Test réel API + test hors ligne documenté |
+
+---
+
+## 2. Tests prévus avant la soutenance
+
+### Tests techniques
+
+- Relancer les 15 textes protégés avec le fournisseur et le modèle réellement utilisés en soutenance.
+- Obtenir P95 strictement inférieur à 8 000 ms.
+- Conserver les sorties brutes, les versions de prompt, les modèles, les horaires et les journaux.
+- Vérifier chaque porte avec le même script et publier GO / NO-GO global.
+
+### Tests utilisateurs
+
+- 6 à 8 participants externes de 18 à 25 ans.
+- Consentement, tâche sans assistant puis tâche équivalente avec assistant.
+- Hypothèse, critères de réussite, durée et grille définis avant les passations.
+- Résultats individuels anonymisés, puis synthèse groupée des réussites et échecs.
+
+---
+
+## 3. Gestion des risques
+
+| Risque | Indicateur | Mitigation | Preuve attendue |
+| :--- | :--- | :--- | :--- |
+| Hallucination chiffrée | Valeur absente ou différente d'une série officielle | Module déterministe séparé | Cas positif et cas hors périmètre |
+| Biais partisan | Écart entre textes miroirs | Prompt contraignant + test de symétrie | Rapport neutre reproductible |
+| Faux positif de piège | Piège non justifié par une citation | Liste fermée + citation exacte | Résultats du split test |
+| Panne API | Échec fournisseur distant | Mode secours local | Test sans clé API |
+| Confidentialité | Texte utilisateur transmis à un fournisseur | Prévenir l'utilisateur, aucun compte obligatoire | Politique d'usage et confidentialité |
+| Disponibilité | Indisponibilité du site ou du fournisseur | Mode local, supervision et redémarrage | Fiche d'exploitation |
+| Mauvaise compréhension | Baisse de note de clarté | Reformulation des blocs et test humain | Notes avant/après |
+
+---
+
+## 4. Rétrospective chiffrée
+
+- Comparer les objectifs fixés aux mesures obtenues.
+- Documenter les écarts comme des écarts, sans les masquer.
+- Indiquer les décisions prises après un échec : correction du catalogue, amélioration des citations, parallélisation du fact-checking, réduction de la latence.
+- Conserver les données négatives : pannes API, erreurs initiales, faux positifs, latence au-dessus du seuil.
+
+---
+
+## 5. Roadmap priorisée
+
+### Court terme
+
+1. Obtenir P95 < 8 s avec le modèle final.
+2. Repasser les 15 textes de test.
+3. Réaliser les 6 à 8 tests utilisateurs.
+4. Finaliser la matrice besoins → fonctions → preuves.
+
+### Moyen terme
+
+1. Élargir les sources statistiques à davantage de séries officielles.
+2. Faire relire le corpus par plusieurs annotateurs externes.
+3. Mesurer l'accord inter-annotateurs.
+4. Ajouter des cas hors périmètre pour éviter les réponses abusives.
+
+### Long terme
+
+1. Remplacer SQLite local par PostgreSQL dans un déploiement partagé.
+2. Ajouter observabilité, gestion des secrets, rate limiting et consentement explicite.
+3. Évaluer un modèle auto-hébergé, un cache sémantique et des budgets GPU.
+4. Préparer un déploiement institutionnel avec partenaires de l'éducation aux médias.
+
+---
+
+## 6. Questions finales du jury à préparer
+
+1. **Pourquoi ce seuil ?**  
+   Répondre par l'impact utilisateur, pas seulement par l'arbitraire : format pour l'affichage, citations pour la traçabilité, latence pour l'adoption.
+
+2. **Pourquoi 45 textes ?**  
+   Expliquer que l'échantillon mesure une baseline limitée et que les tests externes humains sont nécessaires pour valider l'utilité réelle.
+
+3. **Que se passe-t-il hors périmètre ?**  
+   Le système indique qu'une donnée n'est pas vérifiable automatiquement au lieu de l'inventer.
+
+4. **Pourquoi pas simplement ChatGPT ?**  
+   La différence vient du catalogue fermé, du fait séparé du jugement, du contrôle Pydantic, de la traçabilité et du test de neutralité.
+
+5. **Que feriez-vous après une panne ou une dérive ?**  
+   Décrire mode secours, journalisation, seuils d'alerte, mise en quarantaine des sorties invalides et recalibration.

@@ -268,8 +268,8 @@ add_text(
 add_rect(s1, px + 0.32, py + 1.78, pw - 0.64, 0.02, LINE)
 
 hero_stats = [
-    ("15 pièges", "Liste claire des astuces les plus fréquentes", BLUE),
-    ("7 / 7 critères OK", "Mesures techniques validées sur 15 textes d'examen", GREEN),
+    ("15 pièges", "Liste claire des techniques les plus fréquentes", BLUE),
+    ("6 portes GO", "Porte 5 NO-GO : latence P95 à 8 484,7 ms", AMBER),
     ("100 % neutre", "Même ton à gauche comme à droite", CYAN),
 ]
 sy = py + 2.05
@@ -748,10 +748,10 @@ add_text(s9, "MESURES SUR LE JEU D'EXAMEN (15 TEXTES) & NEUTRALITÉ", lx + 0.26,
 gates = [
     ("1 · Réponse 5 blocs (attendu ≥ 95 %)", "100,0 %", 1.00, GREEN),
     ("2 · Citations exactes (attendu ≥ 90 %)", "100,0 %", 1.00, GREEN),
-    ("2b · Piège F001–F015 (86,7 % sur dev → test)", "100,0 %", 1.00, GREEN),
+    ("2b · Piège F001–F015 (attendu ≥ 80 %)", "100,0 %", 1.00, GREEN),
     ("3 · Vrais chiffres (attendu ≥ 90 %)", "100,0 %", 1.00, GREEN),
     ("4 · Neutralité tuteur (attendu ≥ 95 %)", "100,0 %", 1.00, GREEN),
-    ("5 · Temps P95 (API et mode local, attendu < 8 s)", "1 996 ms", 0.92, TEAL),
+    ("5 · Temps P95 (attendu < 8 s)", "8 484,7 ms", 0.62, RED),
     ("6 · Sauvegarde SQLite (attendu = 100 %)", "100,0 %", 1.00, GREEN),
 ]
 
@@ -774,9 +774,9 @@ add_pill(s9, "ÉCHECS & ÉCARTS OBSERVÉS", rx + 0.24, 1.86, 2.35, 0.28, bg=SURF
 add_bullets(
     s9,
     [
-        "Sur les 30 textes de réglage (dev), le repérage F001–F015 a chuté à 86,7 % (4 échecs, ex. DEV-18)",
-        "Cause : formulations nouvelles non prévues dans nos mots-clés",
-        "Neutralité : 100 % de symétrie sur 6 paires (écart de ton 7,8 pts)",
+        "Sur les 30 textes de réglage, le repérage F001–F015 était à 86,7 %",
+        "Ajustements réalisés : mots-clés enrichis, identification contextuelle améliorée",
+        "Écart réel observé : P95 = 8 484,7 ms, soit 484,7 ms au-dessus du seuil",
     ],
     rx + 0.24,
     2.26,
@@ -793,9 +793,9 @@ add_pill(s9, "LIMITES DE CES MESURES", rx + 0.24, 4.50, 2.25, 0.28, bg=SURFACE, 
 add_bullets(
     s9,
     [
-        "Le temps mesuré (1 996 ms) inclut l'API de chiffres ; le texte reste en mode local",
-        "45 textes restent un petit échantillon écrit par l'équipe",
-        "Les vrais retours humains manquent encore",
+        "Le rapport final reste NO-GO tant que P95 n'est pas sous 8 000 ms",
+        "45 textes restent un échantillon limité, même avec dev/test séparés",
+        "Les tests utilisateurs externes ne sont pas encore réalisés",
     ],
     rx + 0.24,
     4.90,
@@ -835,9 +835,9 @@ gw = 5.74
 ggap = 0.35
 proto_boxes = [
     ("01", "HYPOTHÈSE À VÉRIFIER", "Un étudiant repère mieux le piège d'un post et garde un regard critique s'il utilise notre assistant plutôt qu'en lisant seul.", BLUE),
-    ("02", "PARTICIPANTS & SCÉNARIO", "6 à 8 étudiants (18–25 ans) extérieurs à l'équipe. Session de 10 min : lire 2 posts (un sans outil, un avec l'outil), répondre à 3 questions courtes.", PURPLE),
+    ("02", "PARTICIPANTS & SCÉNARIO", "6 à 8 étudiants (18–25 ans) extérieurs à l'équipe. Passation répétable : consentement, tâche sans outil puis avec outil, 2 posts équivalents, observations notées.", PURPLE),
     ("03", "CRITÈRES DE SUCCÈS", "• ≥ 80 % trouvent le piège principal en moins de 2 minutes\n• Note de clarté des 5 blocs ≥ 4 / 5\n• Perception de neutralité ≥ 4 / 5", GREEN),
-    ("04", "CALENDRIER RÉALISTE", "• Semaine 1 : recrutement et grille d'observation\n• Semaine 2 : passage des 6 à 8 tests + notes/captures\n• Semaine 3 : bilan ajouté au portfolio pour la finale", CYAN),
+    ("04", "PREUVES & ÉCART ATTENDU/OBSERVÉ", "• Anonymiser les participants et conserver les grilles complétées\n• Archiver les captures, durées, notes d'erreurs et verbatims\n• Publier les réussites comme les échecs, puis intégrer le bilan au support", CYAN),
 ]
 for idx, (num, title, body, col) in enumerate(proto_boxes):
     col_i = idx % 2
@@ -863,14 +863,15 @@ cols = [
     ("CE QUE NOUS AVONS APPRIS", "Leçons du projet", GREEN, "✔", [
         "Il ne faut jamais laisser une IA inventer ou réciter des chiffres : les sources officielles doivent être séparées.",
         "Une liste fermée de 15 pièges évite les réponses floues et permet de mesurer si l'outil progresse.",
-        "Garder 15 textes secrets pour l'examen final nous a évité de tricher sur nos propres scores.",
+        "Garder 15 textes secrets protège l'évaluation contre l'ajustement sur les mêmes exemples.",
         "Un design trop complexe ne sert à rien si les blocs ne sont pas lisibles en 3 secondes.",
+        "Le NO-GO de latence est une preuve utile : la qualité ne suffit pas sans maîtrise du temps.",
     ]),
     ("CE QUE NOUS FERIONS DIFFÉREMMENT", "Avec le recul", AMBER, "↻", [
         "Tester le prototype auprès de vrais étudiants dès le début, avant de peaufiner la technique.",
         "Faire annoter les 45 textes par plusieurs personnes externes pour éviter nos propres biais.",
-        "Préparer dès le premier jour un dossier de preuves clair pour le portfolio.",
-        "Concentrer nos efforts sur 2 ou 3 cas d'usage très simples avant d'élargir le catalogue.",
+        "Préparer dès le premier jour une matrice besoin → fonction → preuve.",
+        "Traiter les risques, données, confidentialité et disponibilité comme des exigences testables.",
     ]),
 ]
 for i, (tag, title, col, bchar, pts) in enumerate(cols):
@@ -896,15 +897,16 @@ cols_end = [
         "Prototype web fonctionnel présenté en démo directe",
         "15 pièges clairs avec citations exactes du texte",
         "Vérification chiffrée reliée à des sources officielles",
-        "7 / 7 critères techniques validés sur les 15 textes d'examen",
+        "Six critères techniques GO sur le dernier rapport disponible",
+        "Porte latence NO-GO identifiée et corrigée en priorité",
         "Neutralité vérifiée sur 6 paires d'opinions opposées",
     ]),
     ("AVANT LA SOUTENANCE FINALE", "Plan d'action", BLUE, "→", [
         "Mener les 6 à 8 tests utilisateurs avec de vrais étudiants",
-        "Recueillir leurs retours réels et ajuster l'interface",
-        "Mesurer le temps réel avec l'API Gemma 2 en ligne",
-        "Enrichir le portfolio avec les comptes-rendus des essais",
-        "Préparer l'analyse finale des retours utilisateurs",
+        "Publier les grilles complétées, captures, durées et verbatims anonymisés",
+        "Repasser les 15 textes avec le modèle final et obtenir P95 < 8 s",
+        "Finaliser la matrice besoin → fonction → preuve",
+        "Actualiser les risques, la rétrospective et la roadmap en fonction des mesures",
     ]),
 ]
 for i, (tag, title, col, bchar, pts) in enumerate(cols_end):

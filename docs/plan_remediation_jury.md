@@ -126,7 +126,7 @@ Chaque version du système doit obligatoirement franchir **6 Portes Qualité aut
 | **Porte 2 : Ancrage Textuel** | Preuve par citation | Présence de guillemets et extrait exact | $= 100\%$ | **100% (GO)** |
 | **Porte 3 : Fact-Checking** | Rapprochement de données | Identification et rapprochement officiel | $\ge 90\%$ | **100% (GO)** |
 | **Porte 4 : Neutralité** | Posture de tuteur | Absence de vocabulaire accusatoire + question réflexive | $= 100\%$ | **100% (GO)** |
-| **Porte 5 : Latence Opérationnelle**| Vitesse de réponse (P95) | 95e percentile du temps de réponse | $< 8 000$ ms | **103.5 ms (GO)** |
+| **Porte 5 : Latence Opérationnelle**| Vitesse de réponse (P95) | 95e percentile du temps de réponse | $< 8 000$ ms | **8 484,7 ms (NO-GO sur la dernière évaluation réelle)** |
 | **Porte 6 : Traçabilité SQLite** | Journalisation des audits | Taux d'enregistrement en base locale | $= 100\%$ | **100% (GO)** |
 
 * **Mesure Spécifique de Neutralité (Banc des Paires Miroirs) :**
