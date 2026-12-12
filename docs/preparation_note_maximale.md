@@ -61,6 +61,23 @@
 - Indiquer les décisions prises après un échec : correction du catalogue, amélioration des citations, parallélisation du fact-checking, réduction de la latence.
 - Conserver les données négatives : pannes API, erreurs initiales, faux positifs, latence au-dessus du seuil.
 
+### Résultats humains réels du 12 décembre 2026
+
+- Participants complets : 8.
+- Identification correcte en moins de 2 minutes : 75 %, seuil 80 %.
+- Clarté moyenne : 3,75/5, seuil 4/5.
+- Neutralité moyenne : 4,13/5, seuil 4/5.
+- Abandons : 0.
+- Écarts importants : P05 confond corrélation et causalité ; P07 ne nomme pas clairement l'appel à la tradition.
+
+### Décisions prises après les résultats
+
+- Ajouter une définition simple au pied de chaque piège concerné.
+- Donner une question explicite pour distinguer succession, causalité et facteur commun sur F014.
+- Donner une question de vérification sur l'efficacité actuelle pour F005.
+- Simplifier les termes techniques de F005 et F014 dans l'interface.
+- Conserver les verbatims anonymisés et les mesures négatives dans les preuves finales.
+
 ---
 
 ## 5. Roadmap priorisée

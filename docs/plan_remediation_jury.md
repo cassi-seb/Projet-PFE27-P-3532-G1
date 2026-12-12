@@ -135,7 +135,47 @@ Chaque version du système doit obligatoirement franchir **6 Portes Qualité aut
 
 ---
 
-## 4. Structure Idéale des Slides pour la Prochaine Soutenance (10 Slides Max)
+## 4. Résultats réels des tests utilisateurs
+
+Huit passations ont été réalisées avec des participants consentants de 18 à 25 ans.
+
+| Indicateur | Résultat réel | Seuil | Verdict |
+| :--- | :---: | :---: | :---: |
+| Identification en moins de 2 minutes | 75 % | >= 80 % | NO-GO |
+| Clarté moyenne | 3,75/5 | >= 4/5 | NO-GO |
+| Neutralité moyenne | 4,13/5 | >= 4/5 | GO |
+| Abandons | 0 | 0 souhaité | GO |
+
+Les écarts sont documentés sans les masquer : P05 confond corrélation et causalité ; P07 ne nomme pas clairement l'appel à la tradition ; certains participants demandent des définitions plus simples.
+
+---
+
+## 5. Roadmap finale issue des mesures
+
+### Court terme
+
+1. Ajouter les définitions simples F005 et F014 dans l'interface.
+2. Obtenir P95 < 8 secondes sur le modèle final.
+3. Relancer les 15 textes du split test.
+4. Conserver les grilles, consentements, durées et verbatims anonymisés.
+
+### Moyen terme
+
+1. Proposer une mini-définition avant chaque nom technique.
+2. Mesurer à nouveau l'identification et la clarté après correction.
+3. Élargir les sources officielles hors du périmètre à 5 indicateurs.
+4. Faire annoter le corpus par plusieurs relecteurs externes.
+
+### Long terme
+
+1. Remplacer SQLite par PostgreSQL en déploiement partagé.
+2. Ajouter observabilité, journalisation, confidentialité et rate limiting.
+3. Évaluer un moteur auto-hébergé ou un fournisseur plus rapide.
+4. Préparer un déploiement institutionnel avec un partenaire EMI.
+
+---
+
+## 6. Structure Idéale des Slides pour la Prochaine Soutenance (10 Slides Max)
 
 * **Slide 1 — Titre & Vision :** *« Pédagogie de l'Esprit Critique : outiller le citoyen face aux discours sans devenir un censeur »*.
 * **Slide 2 — Le Problème & La Persona :** Lucas, 20 ans, submergé par les tribunes virales anxiogènes.

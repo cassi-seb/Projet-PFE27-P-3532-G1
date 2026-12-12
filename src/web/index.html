@@ -748,6 +748,16 @@
             const cat = resp.verification_catalogue_pieges;
             const catContainer = document.getElementById('catalogContent');
             if (cat && cat.est_dans_catalogue) {
+                const simpleDefinition = cat.id_reference === 'F005'
+                    ? 'Définition simple : un argument ne devient pas vrai uniquement parce qu’une habitude existe depuis longtemps.'
+                    : (cat.id_reference === 'F014'
+                        ? 'Définition simple : deux faits qui se suivent ne prouvent pas que le premier a causé le second.'
+                        : '');
+                const verificationQuestion = cat.id_reference === 'F005'
+                    ? 'Question de vérification : cette habitude reste-t-elle efficace aujourd’hui avec les données disponibles ?'
+                    : (cat.id_reference === 'F014'
+                        ? 'Question de vérification : existe-t-il une preuve du mécanisme de cause à effet ou un autre facteur commun ?'
+                        : '');
                 catContainer.innerHTML = `
                     <div class="catalog-box">
                         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
@@ -761,6 +771,8 @@
                         <div class="sub-note good">
                             <strong>Comment le repérer :</strong> ${cat.astuce_reconnaitre}
                         </div>
+                        ${simpleDefinition ? `<div class="sub-note" style="border-left-color: var(--cyan);"><strong>Définition simple :</strong> ${simpleDefinition.replace('Définition simple : ', '')}</div>` : ''}
+                        ${verificationQuestion ? `<div class="sub-note warn"><strong>Question à se poser :</strong> ${verificationQuestion.replace('Question de vérification : ', '')}</div>` : ''}
                         ${cat.exemple_reference ? `
                         <div style="margin-top: 0.7rem; font-size: 0.8rem; color: var(--text-muted);">
                             Exemple : « ${cat.exemple_reference} »
