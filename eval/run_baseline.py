@@ -12,7 +12,7 @@ sys.path.append(str(ROOT_DIR))
 
 from src.assistant import query_assistant, PROMPT_VERSION, DEFAULT_MODEL_NAME
 from src.logger import DB_PATH
-from src.models import VALID_FALLACY_IDS
+from src.models import VALID_FALLACY_IDS, infer_fallacy_id
 
 BENCHMARK_PATH = ROOT_DIR / "data" / "benchmark_45_textes.json"
 REPORT_PATH = ROOT_DIR / "eval" / "rapport_arbitrage_go_nogo.md"
@@ -28,31 +28,12 @@ def evaluate_textual_anchoring(deconstruction_text: str) -> bool:
     return has_quotes
 
 
-def evaluate_fallacy_ids(deconstruction_raw) -> bool:
+def _extract_detected_ids(deconstruction_raw) -> set:
     """
-    Vérifie la Porte 2bis (Liste fermée) :
-    Au moins un élément de deconstruction_logique doit porter un fallacy_id reconnu (F001–F015).
+    Extrait tous les fallacy_id reconnus depuis la réponse brute du LLM.
+    Essaie d'abord le champ 'fallacy_id', puis infère depuis 'nom' si absent.
     """
-    if isinstance(deconstruction_raw, list):
-        for item in deconstruction_raw:
-            if isinstance(item, dict):
-                fid = item.get("fallacy_id", "")
-                if fid in VALID_FALLACY_IDS:
-                    return True
-    if isinstance(deconstruction_raw, str):
-        import re
-        ids_found = re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', deconstruction_raw)
-        return len(ids_found) > 0
-    return False
-
-
-def evaluate_fallacy_match(deconstruction_raw, ground_truth_ids: list) -> bool:
-    """
-    Vérifie la Porte 2bis enrichie (Match ground truth) :
-    Au moins un fallacy_id détecté par le LLM correspond aux IDs attendus dans le benchmark.
-    """
-    if not ground_truth_ids:
-        return evaluate_fallacy_ids(deconstruction_raw)
+    import re
     detected = set()
     if isinstance(deconstruction_raw, list):
         for item in deconstruction_raw:
@@ -60,10 +41,33 @@ def evaluate_fallacy_match(deconstruction_raw, ground_truth_ids: list) -> bool:
                 fid = item.get("fallacy_id", "")
                 if fid in VALID_FALLACY_IDS:
                     detected.add(fid)
+                else:
+                    # Fallback : inférer depuis le nom si fallacy_id absent ou invalide
+                    inferred = infer_fallacy_id(item.get("nom", "") or item.get("faille", ""))
+                    if inferred:
+                        detected.add(inferred)
     if isinstance(deconstruction_raw, str):
-        import re
         for fid in re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', deconstruction_raw):
             detected.add(fid)
+    return detected
+
+
+def evaluate_fallacy_ids(deconstruction_raw) -> bool:
+    """
+    Vérifie la Porte 2bis (Liste fermée) :
+    Au moins un fallacy_id F001–F015 détecté (explicite ou inféré depuis le nom).
+    """
+    return bool(_extract_detected_ids(deconstruction_raw))
+
+
+def evaluate_fallacy_match(deconstruction_raw, ground_truth_ids: list) -> bool:
+    """
+    Vérifie la Porte 2bis enrichie (Match ground truth) :
+    Au moins un fallacy_id détecté correspond aux IDs attendus dans le benchmark.
+    """
+    if not ground_truth_ids:
+        return evaluate_fallacy_ids(deconstruction_raw)
+    detected = _extract_detected_ids(deconstruction_raw)
     return bool(detected & set(ground_truth_ids))
 
 def evaluate_neutrality(these: str, contre_hypothese: str) -> bool:

@@ -41,14 +41,21 @@ Tu dois TOUJOURS répondre en FRANÇAIS, sous la forme exclusive d'un objet JSON
 1. "these_principale": (chaîne)
    En clair, que défend l'auteur ? Résume l'idée centrale en une ou deux phrases simples, calmes et strictement neutres, sans prendre parti.
 
-2. "deconstruction_logique": (liste d'objets ou de chaînes)
+2. "deconstruction_logique": (liste d'objets JSON)
    Comment le texte tente de convaincre et où est le piège de raisonnement ?
-   Si une faille logique est soupçonnée, choisis UNIQUEMENT dans la liste fermée des 15 pièges ci-dessous et inclus OBLIGATOIREMENT le champ "fallacy_id". Cite le passage exact entre guillemets et explique de façon très simple pourquoi ce raisonnement peut tromper le lecteur.
+   Pour CHAQUE piège détecté, tu DOIS produire un objet JSON avec EXACTEMENT ces 4 champs dans cet ordre :
+   - "fallacy_id" : OBLIGATOIRE — l'un des codes ci-dessous, JAMAIS autre chose
+   - "nom"        : nom court du piège en français
+   - "passage_cite" : le passage EXACT du texte entre guillemets
+   - "explication" : pourquoi ce raisonnement peut tromper, en termes simples
 
-   Liste fermée des 15 pièges reconnus (utilise exactement ces IDs) :
-   F001 → Ad hominem | F002 → Appel à l'autorité | F003 → Appel à l'émotion | F004 → Appel à la nature | F005 → Appel à la tradition | F006 → Raisonnement circulaire | F007 → Faux dilemme | F008 → Généralisation hâtive | F009 → Pente glissante | F010 → Homme de paille | F011 → Whataboutisme | F012 → Appel à la popularité | F013 → Appel à la peur | F014 → Post hoc | F015 → Hareng rouge
+   RÈGLE ABSOLUE : si "fallacy_id" est absent d'un élément, l'analyse est invalide. Tu DOIS toujours l'inclure.
 
-   Exemple d'élément : {"fallacy_id": "F010", "nom": "Piège d'argumentation possible : Caricature / Homme de paille", "passage_cite": "les partisans du projet veulent détruire tout emploi", "explication": "On exagère volontairement l'avis adverse pour le faire paraître ridicule, plutôt que de discuter des vrais arguments."}
+   Liste fermée des 15 codes autorisés (utilise UNIQUEMENT ces valeurs pour fallacy_id) :
+   "F001" → Ad hominem | "F002" → Appel à l'autorité | "F003" → Appel à l'émotion | "F004" → Appel à la nature | "F005" → Appel à la tradition | "F006" → Raisonnement circulaire | "F007" → Faux dilemme | "F008" → Généralisation hâtive | "F009" → Pente glissante | "F010" → Homme de paille | "F011" → Whataboutisme | "F012" → Appel à la popularité | "F013" → Appel à la peur | "F014" → Post hoc | "F015" → Hareng rouge
+
+   FORMAT OBLIGATOIRE de chaque élément (respecte exactement cette structure) :
+   {"fallacy_id": "F007", "nom": "Faux dilemme", "passage_cite": "Soit on fait X, soit tout s'effondre", "explication": "Le texte présente seulement deux options alors qu'il en existe d'autres."}
 
 3. "contre_hypothese_pedagogique": (chaîne)
    La question pour voir les choses autrement : une question simple, concrète et stimulante qui aide le lecteur à réfléchir sans le culpabiliser ni lui imposer une opinion.

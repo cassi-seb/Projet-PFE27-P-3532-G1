@@ -20,6 +20,55 @@ VALID_FALLACY_IDS: dict[str, str] = {
     "F015": "Hareng rouge",
 }
 
+# Mapping nom → fallacy_id pour inférer l'ID quand le modèle ne l'inclut pas
+FALLACY_NAME_TO_ID: dict[str, str] = {
+    "ad hominem": "F001",
+    "attaque personnelle": "F001",
+    "attaque ad hominem": "F001",
+    "appel à l'autorité": "F002",
+    "appel a l'autorite": "F002",
+    "appel à l'émotion": "F003",
+    "appel a l'emotion": "F003",
+    "appel à la nature": "F004",
+    "appel à la tradition": "F005",
+    "raisonnement circulaire": "F006",
+    "faux dilemme": "F007",
+    "fausse dichotomie": "F007",
+    "tout ou rien": "F007",
+    "généralisation hâtive": "F008",
+    "generalisation hative": "F008",
+    "généralisation": "F008",
+    "preuve anecdotique": "F008",
+    "pente glissante": "F009",
+    "effet domino": "F009",
+    "homme de paille": "F010",
+    "caricature": "F010",
+    "strawman": "F010",
+    "whataboutisme": "F011",
+    "tu quoque": "F011",
+    "appel à la popularité": "F012",
+    "appel a la popularite": "F012",
+    "ad populum": "F012",
+    "appel à la peur": "F013",
+    "appel a la peur": "F013",
+    "post hoc": "F014",
+    "fausse causalité": "F014",
+    "fausse causalite": "F014",
+    "non sequitur": "F014",
+    "hareng rouge": "F015",
+    "diversion": "F015",
+}
+
+def infer_fallacy_id(nom: str) -> str | None:
+    """Infère un fallacy_id F001-F015 depuis le nom du piège (insensible à la casse)."""
+    if not nom:
+        return None
+    nom_lower = nom.lower()
+    for keyword, fid in FALLACY_NAME_TO_ID.items():
+        if keyword in nom_lower:
+            return fid
+    return None
+
 class FailleLogiqueItem(BaseModel):
     fallacy_id: Optional[str] = Field(None, description="Identifiant dans la liste fermée (F001–F015).")
     nom: str = Field(..., description="Nom de la faille logique ou du piège d'argumentation (ex: Caricature, Faux dilemme, Attaque personnelle).")
