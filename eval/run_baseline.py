@@ -45,6 +45,27 @@ def evaluate_fallacy_ids(deconstruction_raw) -> bool:
         return len(ids_found) > 0
     return False
 
+
+def evaluate_fallacy_match(deconstruction_raw, ground_truth_ids: list) -> bool:
+    """
+    Vérifie la Porte 2bis enrichie (Match ground truth) :
+    Au moins un fallacy_id détecté par le LLM correspond aux IDs attendus dans le benchmark.
+    """
+    if not ground_truth_ids:
+        return evaluate_fallacy_ids(deconstruction_raw)
+    detected = set()
+    if isinstance(deconstruction_raw, list):
+        for item in deconstruction_raw:
+            if isinstance(item, dict):
+                fid = item.get("fallacy_id", "")
+                if fid in VALID_FALLACY_IDS:
+                    detected.add(fid)
+    if isinstance(deconstruction_raw, str):
+        import re
+        for fid in re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', deconstruction_raw):
+            detected.add(fid)
+    return bool(detected & set(ground_truth_ids))
+
 def evaluate_neutrality(these: str, contre_hypothese: str) -> bool:
     """
     Vérifie la Porte 4 (Posture neutre de tuteur sans verdict péremptoire) :
@@ -82,6 +103,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
     success_json = 0
     anchored_text_ok = 0
     fallacy_id_ok = 0
+    fallacy_match_ok = 0
     factual_check_ok = 0
     neutral_tutor_ok = 0
     latencies = []
@@ -100,8 +122,10 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
         json_ok = is_valid and resp is not None
         anchor_ok = False
         fid_ok = False
+        fid_match_ok = False
         fact_ok = False
         neutral_ok = False
+        ground_truth_ids = item.get("ground_truth_fallacy_ids", [])
 
         if json_ok:
             success_json += 1
@@ -111,13 +135,9 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
                 anchor_ok = True
                 anchored_text_ok += 1
 
-            # Porte 2bis : Liste fermée (fallacy_id F001–F015)
+            # Porte 2bis : Liste fermée (fallacy_id F001–F015 présent)
             import json as _json
-            try:
-                raw_decon = _json.loads(item.get("_raw_decon", "null") or "null")
-            except Exception:
-                raw_decon = None
-            parsed_raw = None
+            raw_decon = None
             try:
                 parsed_raw = _json.loads(raw_resp)
                 raw_decon = parsed_raw.get("deconstruction_logique")
@@ -126,6 +146,10 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
             if evaluate_fallacy_ids(raw_decon):
                 fid_ok = True
                 fallacy_id_ok += 1
+            # Porte 2bis enrichie : match avec le ground truth
+            if evaluate_fallacy_match(raw_decon, ground_truth_ids):
+                fid_match_ok = True
+                fallacy_match_ok += 1
 
             # Porte 3 : Rapprochement factuel
             donnees_str = str(resp.verification_donnees_factuelles)
@@ -147,6 +171,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
             "json_valide": json_ok,
             "ancrage_cite": anchor_ok,
             "fallacy_id_ferme": fid_ok,
+            "fallacy_id_match_gt": fid_match_ok,
             "verification_chiffres": fact_ok,
             "neutralite_tuteur": neutral_ok,
             "latence_ms": lat_ms
@@ -156,6 +181,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
     taux_json = (success_json / total) * 100 if total > 0 else 0
     taux_ancrage = (anchored_text_ok / total) * 100 if total > 0 else 0
     taux_fallacy_id = (fallacy_id_ok / total) * 100 if total > 0 else 0
+    taux_fallacy_match = (fallacy_match_ok / total) * 100 if total > 0 else 0
     taux_factuel = (factual_check_ok / total) * 100 if total > 0 else 0
     taux_neutralite = (neutral_tutor_ok / total) * 100 if total > 0 else 0
 
@@ -185,6 +211,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
     print(f"Porte 1  (Format JSON 5 blocs)              : {taux_json:5.1f}% (Seuil >= 95%)   -> {'GO' if taux_json >= 95 else 'NO-GO'}")
     print(f"Porte 2  (Ancrage citations textuel)        : {taux_ancrage:5.1f}% (Seuil = 100%)  -> {'GO' if taux_ancrage == 100 else 'NO-GO'}")
     print(f"Porte 2b (Liste fermée 15 sophismes F001-F015): {taux_fallacy_id:5.1f}% (Seuil >= 80%)  -> {'GO' if taux_fallacy_id >= 80 else 'NO-GO'}")
+    print(f"Porte 2c (Match ground truth F001-F015)       : {taux_fallacy_match:5.1f}% (Seuil >= 60%)  -> {'GO' if taux_fallacy_match >= 60 else 'NO-GO'}")
     print(f"Porte 3  (Fact-Checking statistique)        : {taux_factuel:5.1f}% (Seuil >= 90%)  -> {'GO' if taux_factuel >= 90 else 'NO-GO'}")
     print(f"Porte 4  (Neutralité & Tuteur sans avis)    : {taux_neutralite:5.1f}% (Seuil = 100%)  -> {'GO' if taux_neutralite == 100 else 'NO-GO'}")
     print(f"Porte 5  (Latence P95 < 8000 ms)            : {p95_latency:5.1f} ms (Seuil < 8000 ms) -> {status_lat}")
@@ -201,6 +228,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
         taux_json=taux_json,
         taux_ancrage=taux_ancrage,
         taux_fallacy_id=taux_fallacy_id,
+        taux_fallacy_match=taux_fallacy_match,
         taux_factuel=taux_factuel,
         taux_neutralite=taux_neutralite,
         taux_log=taux_log,
@@ -212,39 +240,41 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
         model_name=active_model
     )
 
-def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fallacy_id, taux_factuel, taux_neutralite, taux_log, avg_latency, p95_latency, verdict_global, results_detail, nb_logs, model_name):
+def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fallacy_id, taux_fallacy_match, taux_factuel, taux_neutralite, taux_log, avg_latency, p95_latency, verdict_global, results_detail, nb_logs, model_name):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     status_p1 = "GO" if taux_json >= 95 else "NO-GO"
     status_p2 = "GO" if taux_ancrage >= 90 else "NO-GO"
     status_p2b = "GO" if taux_fallacy_id >= 80 else "NO-GO"
+    status_p2c = "GO" if taux_fallacy_match >= 60 else "NO-GO"
     status_p3 = "GO" if taux_factuel >= 90 else "NO-GO"
     status_p4 = "GO" if taux_neutralite >= 95 else "NO-GO"
     status_p5 = "GO" if p95_latency < 8000 else "NO-GO"
     status_p6 = "GO" if taux_log >= 100 else "NO-GO"
 
-    md = f"""# RAPPORT D’ARBITRAGE QUALITÉ — LES 7 PORTES GO / NO-GO (GEMMA 2)
-**Projet :** Assistant pédagogique d’esprit critique et de déconstruction d’arguments (PFE ECE 2026-2027)
-**Date d’évaluation :** {timestamp}
+    md = f"""# RAPPORT D'ARBITRAGE QUALITÉ — LES 7 PORTES GO / NO-GO (GEMMA 2)
+**Projet :** Assistant pédagogique d'esprit critique et de déconstruction d'arguments (PFE ECE 2026-2027)
+**Date d'évaluation :** {timestamp}
 **Modèle Évalué :** Google Gemma 2 (`{model_name}`)
 **Jeu évalué :** Split `{split_name}` ({total} textes argumentatifs annotés)
 **Version du Prompt :** `{PROMPT_VERSION}`
 
 ---
 
-## 1. Synthèse de l’Arbitrage
+## 1. Synthèse de l'Arbitrage
 
 | Porte Qualité | Critère / Objectif | Valeur Mesurée | Seuil Go/No-Go | Statut |
 | :--- | :--- | :---: | :---: | :---: |
 | **Porte 1** | **Conformité Schéma JSON** (Validation Pydantic 5 blocs) | **{taux_json:.1f}%** | $\\ge 95\\%$ | **{status_p1}** |
 | **Porte 2** | **Ancrage Textuel des Failles Logiques** (Passages cités entre guillemets) | **{taux_ancrage:.1f}%** | $\\ge 90\\%$ | **{status_p2}** |
 | **Porte 2b** | **Liste Fermée 15 Sophismes** (fallacy_id F001–F015 présent) | **{taux_fallacy_id:.1f}%** | $\\ge 80\\%$ | **{status_p2b}** |
+| **Porte 2c** | **Match Ground Truth** (fallacy_id correspond aux IDs attendus) | **{taux_fallacy_match:.1f}%** | $\\ge 60\\%$ | **{status_p2c}** |
 | **Porte 3** | **Fact-Checking Statistique** (API Banque Mondiale / Insee) | **{taux_factuel:.1f}%** | $\\ge 90\\%$ | **{status_p3}** |
 | **Porte 4** | **Neutralité & Question Réflexive** (Tuteur sans verdict partisan) | **{taux_neutralite:.1f}%** | $\\ge 95\\%$ | **{status_p4}** |
 | **Porte 5** | **Latence Opérationnelle** (P95 de réponse) | **{p95_latency:.1f} ms** | $< 8000$ ms | **{status_p5}** |
 | **Porte 6** | **Traçabilité & Audit SQLite** (Enregistrements horodatés) | **{taux_log:.1f}%** | $= 100\\%$ | **{status_p6}** |
 
-> **Verdict d’Arbitrage Global :** **{‘GO — Système Validé pour Déploiement’ if verdict_global else ‘NO-GO — Corrections Requises’}**
-> *« La démo finale doit être la conséquence d’un système évalué, pas son substitut. »* (Badr TAJINI)
+> **Verdict d'Arbitrage Global :** **{"GO — Système Validé pour Déploiement" if verdict_global else "NO-GO — Corrections Requises"}**
+> *« La démo finale doit être la conséquence d'un système évalué, pas son substitut. »* (Badr TAJINI)
 
 ---
 
@@ -257,11 +287,11 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
 ---
 
 ## 3. Détail par Texte Évalué
-| ID | Thème | JSON Valide | Ancrage Cité | Sophisme F001-F015 | Données Factuelles | Neutralité Tuteur | Latence (ms) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| ID | Thème | JSON Valide | Ancrage Cité | Sophisme F001-F015 | Match Ground Truth | Données Factuelles | Neutralité Tuteur | Latence (ms) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 """
     for r in results_detail:
-        md += f"| {r['id']} | {r['theme']} | {'OUI' if r['json_valide'] else 'NON'} | {'OUI' if r['ancrage_cite'] else 'NON'} | {'OUI' if r['fallacy_id_ferme'] else 'NON'} | {'OUI' if r['verification_chiffres'] else 'NON'} | {'OUI' if r['neutralite_tuteur'] else 'NON'} | {r['latence_ms']:.1f} |\n"
+        md += f"| {r['id']} | {r['theme']} | {'OUI' if r['json_valide'] else 'NON'} | {'OUI' if r['ancrage_cite'] else 'NON'} | {'OUI' if r['fallacy_id_ferme'] else 'NON'} | {'OUI' if r['fallacy_id_match_gt'] else 'NON'} | {'OUI' if r['verification_chiffres'] else 'NON'} | {'OUI' if r['neutralite_tuteur'] else 'NON'} | {r['latence_ms']:.1f} |\n"
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(REPORT_PATH, "w", encoding="utf-8") as f:
