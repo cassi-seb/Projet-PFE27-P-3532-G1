@@ -801,49 +801,62 @@
 
             if (factRaw.includes("Chiffre avancé dans le texte") || factRaw.includes("Réalité officielle mesurée") || factRaw.includes("Donnée :")) {
                 const lines = factRaw.split('\n');
-                let ch_texte = "";
-                let ch_officiel = "";
-                let constat = "";
-                let source = "";
+                const factItems = [];
+                let current = {};
 
                 lines.forEach(l => {
                     const tr = l.trim();
                     if (tr.includes("Chiffre avancé dans le texte :")) {
-                        ch_texte = tr.split("Chiffre avancé dans le texte :")[1]?.trim() || "";
+                        if (current.ch_texte || current.ch_officiel) {
+                            factItems.push(current);
+                            current = {};
+                        }
+                        current.ch_texte = tr.split("Chiffre avancé dans le texte :")[1]?.trim() || "";
                     } else if (tr.includes("Réalité officielle mesurée :")) {
-                        ch_officiel = tr.split("Réalité officielle mesurée :")[1]?.trim() || "";
+                        current.ch_officiel = tr.split("Réalité officielle mesurée :")[1]?.trim() || "";
                     } else if (tr.includes("Constat :")) {
-                        constat = tr.split("Constat :")[1]?.trim() || "";
+                        current.constat = tr.split("Constat :")[1]?.trim() || "";
                     } else if (tr.includes("Source :")) {
-                        source = tr.split("Source :")[1]?.trim() || "";
+                        current.source = tr.split("Source :")[1]?.trim() || "";
                     } else if (tr.startsWith("• Donnée :")) {
-                        ch_texte = tr.replace("• Donnée :", "").trim();
+                        if (current.ch_texte || current.ch_officiel) {
+                            factItems.push(current);
+                            current = {};
+                        }
+                        current.ch_texte = tr.replace("• Donnée :", "").trim();
                     } else if (tr.includes("Rapprochement :")) {
-                        constat = tr.replace(/👉|Rapprochement :|⚖️/g, "").trim();
+                        current.constat = tr.replace(/👉|Rapprochement :|⚖️/g, "").trim();
                     }
                 });
+                if (current.ch_texte || current.ch_officiel || current.constat) {
+                    factItems.push(current);
+                }
 
-                if (!ch_texte && factRaw) ch_texte = "Chiffre cité dans le texte";
-                if (!ch_officiel) ch_officiel = "7.54 % (France)";
-                if (!constat) constat = "Le chiffre cité s'écarte des séries macroéconomiques officielles.";
-                if (!source) source = "Banque Mondiale & Insee";
-
-                donneesBox.innerHTML = `
-                    <div class="fact-grid">
-                        <div class="fact-stat">
-                            <div class="fact-stat-label">Chiffre cité dans le texte</div>
-                            <div class="fact-stat-val claim">${ch_texte}</div>
+                donneesBox.innerHTML = factItems.map((item, idx) => {
+                    const chTexte = item.ch_texte || "Chiffre non précisé";
+                    const chOfficiel = item.ch_officiel || "Donnée officielle indisponible";
+                    const constat = item.constat || "Comparaison avec les séries macroéconomiques officielles.";
+                    const source = item.source || "Banque Mondiale & Insee";
+                    const marginTop = idx > 0 ? "margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--border);" : "";
+                    return `
+                        <div style="${marginTop}">
+                            <div class="fact-grid">
+                                <div class="fact-stat">
+                                    <div class="fact-stat-label">Chiffre cité dans le texte</div>
+                                    <div class="fact-stat-val claim">${chTexte}</div>
+                                </div>
+                                <div class="fact-stat">
+                                    <div class="fact-stat-label">Donnée officielle mesurée</div>
+                                    <div class="fact-stat-val official">${chOfficiel}</div>
+                                </div>
+                            </div>
+                            <div class="sub-note good" style="margin-top: 0;">${constat}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.6rem;">
+                                Source : ${source}
+                            </div>
                         </div>
-                        <div class="fact-stat">
-                            <div class="fact-stat-label">Donnée officielle mesurée</div>
-                            <div class="fact-stat-val official">${ch_officiel}</div>
-                        </div>
-                    </div>
-                    <div class="sub-note good" style="margin-top: 0;">${constat}</div>
-                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.6rem;">
-                        Source : ${source}
-                    </div>
-                `;
+                    `;
+                }).join('');
             } else if (factRaw.includes("Aucun chiffre") || factRaw.includes("sans chiffre") || factRaw.includes("Aucune donnée chiffrée")) {
                 donneesBox.innerHTML = `
                     <div class="catalog-box">
