@@ -166,6 +166,7 @@ class AssistantHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(response_bytes)
 
 class ReusableTCPServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
     daemon_threads = True
 
 def run_server():

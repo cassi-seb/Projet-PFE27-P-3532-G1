@@ -11,6 +11,11 @@ import sys
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT_DIR))
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 from src.assistant import query_assistant, PROMPT_VERSION, DEFAULT_MODEL_NAME
 from src.logger import DB_PATH
 from src.models import VALID_FALLACY_IDS, infer_fallacy_id
@@ -18,6 +23,7 @@ from src.judge import judge_fallacy_detection, judge_ground_truth_match
 
 BENCHMARK_PATH = ROOT_DIR / "data" / "benchmark_45_textes.json"
 REPORT_PATH = ROOT_DIR / "eval" / "rapport_arbitrage_go_nogo.md"
+TEST_REPORT_PATH = ROOT_DIR / "eval" / "rapport_arbitrage_test_final.md"
 
 def evaluate_textual_anchoring(deconstruction_text: str) -> bool:
     """
@@ -287,9 +293,9 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
     status_p5 = "GO" if p95_latency < 8000 else "NO-GO"
     status_p6 = "GO" if taux_log >= 100 else "NO-GO"
 
-    md = f"""# RAPPORT D'ARBITRAGE QUALITÉ — LES 7 PORTES GO / NO-GO (GEMMA 2)
-**Projet :** Assistant pédagogique d'esprit critique et de déconstruction d'arguments (PFE ECE 2026-2027)
-**Date d'évaluation :** {timestamp}
+    md = f"""# RAPPORT D’ARBITRAGE QUALITÉ — LES 7 PORTES GO / NO-GO (GEMMA 2)
+**Projet :** Assistant pédagogique d’esprit critique et de déconstruction d’arguments (PFE ECE 2026-2027)
+**Date d’évaluation :** {timestamp}
 **Modèle Évalué :** Google Gemma 2 (`{model_name}`)
 **Jeu évalué :** Split `{split_name}` ({total} textes argumentatifs annotés)
 **Version du Prompt :** `{PROMPT_VERSION}`
@@ -309,8 +315,8 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
 | **Porte 5** | **Latence Opérationnelle** (P95 de réponse) | **{p95_latency:.1f} ms** | $< 8000$ ms | **{status_p5}** |
 | **Porte 6** | **Traçabilité & Audit SQLite** (Enregistrements horodatés) | **{taux_log:.1f}%** | $= 100\\%$ | **{status_p6}** |
 
-> **Verdict d'Arbitrage Global :** **{"GO — Système Validé pour Déploiement" if verdict_global else "NO-GO — Corrections Requises"}**
-> *« La démo finale doit être la conséquence d'un système évalué, pas son substitut. »* (Badr TAJINI)
+> **Verdict d’Arbitrage Global :** **{"GO — Système Validé pour Déploiement" if verdict_global else "NO-GO — Corrections Requises"}**
+> *« La démo finale doit être la conséquence d’un système évalué, pas son substitut. »* (Badr TAJINI)
 
 ---
 
@@ -329,10 +335,11 @@ def generate_markdown_report(total, split_name, taux_json, taux_ancrage, taux_fa
     for r in results_detail:
         md += f"| {r['id']} | {r['theme']} | {'OUI' if r['json_valide'] else 'NON'} | {'OUI' if r['ancrage_cite'] else 'NON'} | {'OUI' if r['fallacy_id_ferme'] else 'NON'} | {'OUI' if r['fallacy_id_match_gt'] else 'NON'} | {'OUI' if r['verification_chiffres'] else 'NON'} | {'OUI' if r['neutralite_tuteur'] else 'NON'} | {r['latence_ms']:.1f} |\n"
 
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(REPORT_PATH, "w", encoding="utf-8") as f:
+    output_path = TEST_REPORT_PATH if split_name == "test" else REPORT_PATH
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write(md)
-    print(f"📄 Rapport d'arbitrage généré avec succès : {REPORT_PATH}")
+    print(f"📄 Rapport d'arbitrage généré avec succès : {output_path}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Évaluation scientifique de la baseline Gemma 2")

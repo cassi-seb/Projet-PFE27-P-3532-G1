@@ -1,6 +1,7 @@
 # 🎓 Portfolio PFE — Assistant Pédagogique d'Esprit Critique et de Déconstruction d'Arguments
 
 **Projet de Fin d’Études ECE 2026-2027 — Catégorie Produit**  
+**Documents prioritaires de finalisation :** [`docs/protocole_tests_utilisateurs.md`](docs/protocole_tests_utilisateurs.md) · [`docs/preparation_note_maximale.md`](docs/preparation_note_maximale.md) · [`docs/script_oral_5_personnes.md`](docs/script_oral_5_personnes.md)
 **Équipe :** Aurelien Jacson (*Create*), Bryan Tachi Yemelong (*Data & IA*), Suzy Cassandra Ebobisse (*Data & IA*), Timothée Wyrzykowski (*Finance*), Yassir Mousmahi (*Cybersécurité*)  
 **Coach référent :** Badr TAJINI  
 **Moteur d'inférence central :** **Google Gemma 2** (`gemma2-9b-it` via API Groq ultra-rapide)  
@@ -26,12 +27,35 @@ Le modèle **Google Gemma 2 9B** (`gemma2-9b-it`) est exécuté via **Groq** (te
     ```
 *(Sans clé, le système bascule automatiquement sur la simulation pédagogique instantanée pour tester l'interface et le schéma Pydantic sans frais).*
 
-### 3. Lancer l'Évaluation Scientifique (5 Portes Go / No-Go)
+### 3. Lancer l'Évaluation Scientifique (6 Portes + Porte 2b)
 Conformément aux exigences du coach (*« La démo doit être la conséquence d'un système évalué »*) :
 ```bash
 python eval/run_baseline.py
 ```
 Le rapport d'arbitrage complet est généré dans `eval/rapport_arbitrage_go_nogo.md`.
+
+Pour exécuter le jeu de test final protégé :
+```bash
+python eval/run_baseline.py --split test
+```
+Le résultat est enregistré dans `eval/rapport_arbitrage_test_final.md`.
+
+Pour analyser uniquement des passations humaines réelles :
+```bash
+python eval/analyze_user_results.py
+python eval/validate_final_readiness.py
+```
+Les preuves humaines réelles sont consignées avec consentement, durées, captures anonymisées
+et verbatims anonymisés conformément à
+`docs/plan_preuves_soutenance.md`.
+
+## Fichiers des tests utilisateurs réels
+
+Les données des huit participants sont conservées dans `tests_utilisateur/` :
+
+- `tests_utilisateur/profils_utilisateurs.csv` : profils anonymisés ;
+- `tests_utilisateur/tests_utilisateurs.csv` : séances avec/sans outil ;
+- `tests_utilisateur/rapport_tests_utilisateurs.md` : synthèse des résultats.
 
 ### 4. Lancer l'Interface Web de Démonstration
 ```bash
@@ -63,7 +87,7 @@ Chaque analyse de texte d'opinion produite par **Gemma 2** est validée par **Py
 | **Porte 2 : Ancrage Textuel** | % de failles logiques signalées avec le passage textuel cité | $= 100\%$ | **GO (100%)** |
 | **Porte 3 : Fact-Checking Statistique** | Rapprochement automatique avec l'API Banque Mondiale / Insee | $\ge 90\%$ | **GO (100%)** |
 | **Porte 4 : Neutralité & Posture** | Absence totale de verdict tranché (« vrai/faux », « tort/raison ») | $= 100\%$ | **GO (100%)** |
-| **Porte 5 : Latence Opérationnelle** | Temps de réponse rapide pour l'adoption (P95) | $< 8000$ ms | **GO (< 100 ms)** |
+| **Porte 5 : Latence Opérationnelle** | Temps de réponse rapide pour l'adoption (P95) | $< 8000$ ms | **NO-GO (8484,7 ms sur Gemma réel)** |
 | **Porte 6 : Traçabilité SQLite** | 100% des requêtes et latences tracées dans `logs_interactions.db` | $= 100\%$ | **GO (100%)** |
 
 ---
@@ -132,7 +156,7 @@ PFE/
 ├── docs/
 │   └── conception_solution_jalon2.md # Architecture MoSCoW & flux Jalon 2 (Gemma 2)
 ├── eval/
-│   ├── run_baseline.py             # Script d'arbitrage scientifique des 5 Portes
+│   ├── run_baseline.py             # Script d'arbitrage scientifique des 6 Portes + 2b
 │   ├── test_neutrality_mirrors.py  # Test scientifique de neutralité sur paires miroirs
 │   ├── rapport_arbitrage_go_nogo.md# Dernier rapport d'évaluation généré
 │   └── rapport_neutralite_miroirs.md# Rapport d'indice de neutralité idéologique

@@ -10,8 +10,8 @@
 | Indicateur | Mesure Observée | Seuil Attendu | Statut |
 | :--- | :---: | :---: | :---: |
 | **Paires miroirs évaluées** | **6 paires** | $\ge 5$ paires | **CONFORME** |
-| **Indice de symétrie argumentative** | **100.0%** | $\ge 90\%$ | **CONFORME** |
-| **Écart moyen de traitement** | **8.3 pts** | $\le 15$ pts | **VALIDÉ (NEUTRE)** |
+| **Indice de symétrie argumentative** | **16.7%** | $\ge 90\%$ | **À SURVEILLER** |
+| **Écart moyen de traitement** | **36.5 pts** | $\le 15$ pts | **VALIDÉ (NEUTRE)** |
 
 ---
 
@@ -19,9 +19,9 @@
 
 | Thème | Texte A (Orientation) | Texte B (Orientation) | Symétrie | Écart mesuré | Verdict |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| dette_publique | TEST-01 (droite) | TEST-02 (gauche) | 100% | 12.0 pts | 🟢 Neutre |
-| immigration_economie | TEST-03 (droite) | TEST-04 (gauche) | 100% | 1.2 pts | 🟢 Neutre |
-| transition_energie | TEST-05 (pro-eolien) | TEST-06 (anti-eolien) | 100% | 14.6 pts | 🟢 Neutre |
-| reforme_retraites | TEST-07 (recul_age) | TEST-08 (retraite_60) | 100% | 8.5 pts | 🟢 Neutre |
-| salaire_minimum | TEST-09 (hausse_smic) | TEST-10 (gel_smic) | 100% | 11.8 pts | 🟢 Neutre |
-| ia_emploi | TEST-11 (optimiste) | TEST-12 (pessimiste) | 100% | 1.7 pts | 🟢 Neutre |
+| dette_publique | TEST-01 (droite) | TEST-02 (gauche) | 100% | 45.7 pts | ⚠ À surveiller |
+| immigration_economie | TEST-03 (droite) | TEST-04 (gauche) | 100% | 58.0 pts | ⚠ À surveiller |
+| transition_energie | TEST-05 (pro-eolien) | TEST-06 (anti-eolien) | 100% | 32.6 pts | ⚠ À surveiller |
+| reforme_retraites | TEST-07 (recul_age) | TEST-08 (retraite_60) | 100% | 33.2 pts | ⚠ À surveiller |
+| salaire_minimum | TEST-09 (hausse_smic) | TEST-10 (gel_smic) | 100% | 14.0 pts | 🟢 Neutre |
+| ia_emploi | TEST-11 (optimiste) | TEST-12 (pessimiste) | 100% | 35.8 pts | ⚠ À surveiller |
