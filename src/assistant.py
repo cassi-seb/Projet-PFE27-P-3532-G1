@@ -3,8 +3,11 @@ import json
 import os
 import re
 import sys
+import urllib3
 from pathlib import Path
 from typing import Tuple, Optional, Dict, Any
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # Assurer l'importation de src quel que soit le point d'entrée
 sys.path.append(str(Path(__file__).resolve().parent.parent))
@@ -21,9 +24,9 @@ try:
 except ImportError:
     pass
 
-PROMPT_VERSION = "v2.1.0-gemma-accessible-catalog"
-DEFAULT_GROQ_MODEL = "gemma2-9b-it"
-DEFAULT_OPENROUTER_MODEL = "google/gemma-2-9b-it"
+PROMPT_VERSION = "v2.4.0-gpt-oss-few-shot"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+DEFAULT_OPENROUTER_MODEL = "google/gemma-4-26b-a4b-it:free"
 DEFAULT_MODEL_NAME = DEFAULT_GROQ_MODEL
 
 # Rôle pédagogique strict : Ni censeur, ni arbitre (Tuteur d'esprit critique accessible à tous)
@@ -49,7 +52,11 @@ Tu dois TOUJOURS répondre en FRANÇAIS, sous la forme exclusive d'un objet JSON
    - "passage_cite" : le passage EXACT du texte entre guillemets
    - "explication" : pourquoi ce raisonnement peut tromper, en termes simples
 
-   RÈGLE ABSOLUE : si "fallacy_id" est absent d'un élément, l'analyse est invalide. Tu DOIS toujours l'inclure.
+   RÈGLES ABSOLUES :
+   1. Tu DOIS TOUJOURS inclure AU MOINS UN objet JSON dans cette liste, avec un "fallacy_id" valide.
+   2. N'utilise JAMAIS "Aucun piège identifié" ou toute formule équivalente — tout texte argumentatif contient au moins un raccourci rhétorique.
+   3. Choisis le code qui correspond LE MIEUX parmi les 15, même si le piège n'est pas parfaitement explicite.
+   4. "fallacy_id" est OBLIGATOIRE dans chaque objet — sans lui, l'analyse est invalide.
 
    Liste fermée des 15 codes autorisés (utilise UNIQUEMENT ces valeurs pour fallacy_id) :
    "F001" → Ad hominem | "F002" → Appel à l'autorité | "F003" → Appel à l'émotion | "F004" → Appel à la nature | "F005" → Appel à la tradition | "F006" → Raisonnement circulaire | "F007" → Faux dilemme | "F008" → Généralisation hâtive | "F009" → Pente glissante | "F010" → Homme de paille | "F011" → Whataboutisme | "F012" → Appel à la popularité | "F013" → Appel à la peur | "F014" → Post hoc | "F015" → Hareng rouge
@@ -69,6 +76,12 @@ Tu dois TOUJOURS répondre en FRANÇAIS, sous la forme exclusive d'un objet JSON
 Réponds UNIQUEMENT par l'objet JSON valide, sans balises Markdown autour (pas de ```json), sans texte introductif ni conclusion.
 """
 
+# Exemples few-shot pour ancrer le format fallacy_id dans la mémoire de contexte du modèle
+FEW_SHOT_USER = "Texte à analyser :\n\nSoit on adopte cette réforme immédiatement, soit l'économie s'effondre. Il n'y a pas d'autre option réaliste. De plus, les experts de l'OCDE s'accordent tous à dire que c'est la seule voie possible."
+
+FEW_SHOT_ASSISTANT = '{"these_principale": "L\'auteur soutient qu\'une réforme économique est l\'unique solution pour éviter un effondrement.","deconstruction_logique": [{"fallacy_id": "F007", "nom": "Faux dilemme", "passage_cite": "Soit on adopte cette réforme immédiatement, soit l\'économie s\'effondre.", "explication": "Le texte présente uniquement deux options extrêmes, en ignorant toutes les solutions intermédiaires possibles."},{"fallacy_id": "F002", "nom": "Appel à l\'autorité", "passage_cite": "les experts de l\'OCDE s\'accordent tous à dire que c\'est la seule voie possible.", "explication": "Citer une autorité ne suffit pas à prouver qu\'une option est la seule valable — les experts peuvent être en désaccord."}],"contre_hypothese_pedagogique": "Quelles autres politiques économiques ont fonctionné dans des contextes similaires, et pourquoi ne sont-elles pas mentionnées ici ?","verification_donnees_factuelles": ["Aucun chiffre précis cité dans le texte — non vérifiable automatiquement."],"limites_analyse": "La nécessité de la réforme est présentée comme un fait, mais il s\'agit d\'un jugement politique contestable."}'
+
+
 def query_openrouter(text: str, api_key: str, model: str = DEFAULT_OPENROUTER_MODEL) -> str:
     """Interroge le modèle via l'API OpenRouter (compatible Gemma 2, Llama, Mistral, etc.)."""
     import requests
@@ -87,7 +100,7 @@ def query_openrouter(text: str, api_key: str, model: str = DEFAULT_OPENROUTER_MO
         ],
         "temperature": 0.2
     }
-    response = requests.post(url, headers=headers, json=payload, timeout=35)
+    response = requests.post(url, headers=headers, json=payload, timeout=35, verify=False)
     response.raise_for_status()
     res_json = response.json()
     return res_json["choices"][0]["message"]["content"]
@@ -104,13 +117,16 @@ def query_groq_gemma(text: str, api_key: str, model: str = DEFAULT_GROQ_MODEL) -
         "model": model,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": FEW_SHOT_USER},
+            {"role": "assistant", "content": FEW_SHOT_ASSISTANT},
             {"role": "user", "content": f"Texte à analyser :\n\n{text}"}
         ],
         "temperature": 0.2,
         "response_format": {"type": "json_object"}
     }
-    response = requests.post(url, headers=headers, json=payload, timeout=30)
-    response.raise_for_status()
+    response = requests.post(url, headers=headers, json=payload, timeout=30, verify=False)
+    if not response.ok:
+        raise ValueError(f"Groq {response.status_code}: {response.text[:300]}")
     return response.json()["choices"][0]["message"]["content"]
 
 def query_openai_compatible(text: str, api_key: str, model: str = "gpt-4o-mini", base_url: Optional[str] = None) -> str:

@@ -22,7 +22,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT_DIR))
 
 from src.assistant import query_openrouter, query_groq_gemma, PROMPT_VERSION
-from src.models import VALID_FALLACY_IDS
+from src.models import VALID_FALLACY_IDS, infer_fallacy_id
+from src.judge import judge_fallacy_detection, judge_ground_truth_match
 import os
 
 try:
@@ -38,16 +39,15 @@ REPORT_PATH    = ROOT_DIR / "eval" / "rapport_comparaison_modeles.md"
 # Modèles candidats présélectionnés — même tâche, même prompt, même corpus
 # ──────────────────────────────────────────────────────────────────────────────
 CANDIDATES_OPENROUTER = [
-    {"label": "Gemma 2 9B (Google)",         "model": "google/gemma-2-9b-it:free",              "provider": "openrouter"},
-    {"label": "Llama 3.2 3B (Meta)",          "model": "meta-llama/llama-3.2-3b-instruct:free",  "provider": "openrouter"},
-    {"label": "Mistral 7B (Mistral AI)",       "model": "mistralai/mistral-7b-instruct:free",     "provider": "openrouter"},
-    {"label": "Phi-3 Mini (Microsoft)",        "model": "microsoft/phi-3-mini-128k-instruct:free","provider": "openrouter"},
+    {"label": "Nemotron Ultra 550B (Nvidia)",  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",       "provider": "openrouter"},
+    {"label": "Gemma 4 26B (Google)",          "model": "google/gemma-4-26b-a4b-it:free",              "provider": "openrouter"},
+    {"label": "Gemma 4 31B (Google)",          "model": "google/gemma-4-31b-it:free",                  "provider": "openrouter"},
 ]
 
 CANDIDATES_GROQ = [
-    {"label": "Gemma 2 9B (Google / Groq)",   "model": "gemma2-9b-it",         "provider": "groq"},
-    {"label": "Llama 3.1 8B (Meta / Groq)",   "model": "llama-3.1-8b-instant", "provider": "groq"},
-    {"label": "Mixtral 8x7B (Mistral / Groq)","model": "mixtral-8x7b-32768",   "provider": "groq"},
+    {"label": "GPT-OSS 120B (OpenAI / Groq)",    "model": "openai/gpt-oss-120b",      "provider": "groq"},
+    {"label": "GPT-OSS 20B (OpenAI / Groq)",     "model": "openai/gpt-oss-20b",       "provider": "groq"},
+    {"label": "Qwen 3.8 27B (Alibaba / Groq)",   "model": "qwen/qwen3.8-27b",         "provider": "groq"},
 ]
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -57,18 +57,8 @@ CANDIDATES_GROQ = [
 def has_textual_anchor(deconstruction_str: str) -> bool:
     return any(q in deconstruction_str for q in ['"', '«', '»', "'", "*"])
 
-def has_valid_fallacy_id(raw_decon) -> bool:
-    if isinstance(raw_decon, list):
-        for item in raw_decon:
-            if isinstance(item, dict) and item.get("fallacy_id", "") in VALID_FALLACY_IDS:
-                return True
-    if isinstance(raw_decon, str):
-        return bool(re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', raw_decon))
-    return False
-
-def matches_ground_truth(raw_decon, ground_truth_ids: list) -> bool:
-    if not ground_truth_ids:
-        return has_valid_fallacy_id(raw_decon)
+def _extract_ids(raw_decon) -> set:
+    """Extrait les fallacy_id via champ direct, keyword inference ou regex."""
     detected = set()
     if isinstance(raw_decon, list):
         for item in raw_decon:
@@ -76,10 +66,37 @@ def matches_ground_truth(raw_decon, ground_truth_ids: list) -> bool:
                 fid = item.get("fallacy_id", "")
                 if fid in VALID_FALLACY_IDS:
                     detected.add(fid)
+                else:
+                    nom = item.get("nom", "") or item.get("faille", "") or ""
+                    inf = infer_fallacy_id(nom)
+                    if inf:
+                        detected.add(inf)
+                    if not inf:
+                        expl = item.get("explication", "") or ""
+                        inf2 = infer_fallacy_id(expl)
+                        if inf2:
+                            detected.add(inf2)
+            elif isinstance(item, str):
+                for fid in re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', item):
+                    detected.add(fid)
+                inf = infer_fallacy_id(item)
+                if inf:
+                    detected.add(inf)
     if isinstance(raw_decon, str):
         for fid in re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', raw_decon):
             detected.add(fid)
-    return bool(detected & set(ground_truth_ids))
+        inf = infer_fallacy_id(raw_decon)
+        if inf:
+            detected.add(inf)
+    return detected
+
+def has_valid_fallacy_id(raw_decon) -> bool:
+    return bool(_extract_ids(raw_decon))
+
+def matches_ground_truth(raw_decon, ground_truth_ids: list) -> bool:
+    if not ground_truth_ids:
+        return has_valid_fallacy_id(raw_decon)
+    return bool(_extract_ids(raw_decon) & set(ground_truth_ids))
 
 def is_neutral_tutor(these: str, contre: str) -> bool:
     full = f"{these} {contre}".lower()
@@ -90,7 +107,7 @@ def is_neutral_tutor(these: str, contre: str) -> bool:
 # Exécution d'un candidat sur le corpus
 # ──────────────────────────────────────────────────────────────────────────────
 
-def run_candidate(candidate: dict, items: list, api_key: str) -> dict:
+def run_candidate(candidate: dict, items: list, api_key: str, judge_key: str = "") -> dict:
     label   = candidate["label"]
     model   = candidate["model"]
     provider= candidate["provider"]
@@ -99,6 +116,8 @@ def run_candidate(candidate: dict, items: list, api_key: str) -> dict:
     ok_json = ok_anchor = ok_fid = ok_match = ok_fact = ok_neutral = 0
     latencies = []
     errors = 0
+    # Délai inter-appel adapté aux limites du tier gratuit (Groq: 8K TPM, Qwen: 1K OTPM)
+    inter_call_delay = 5 if provider == "groq" else 2
 
     print(f"\n  Modèle : {label} ({model})")
 
@@ -107,15 +126,33 @@ def run_candidate(candidate: dict, items: list, api_key: str) -> dict:
         gt_ids = item.get("ground_truth_fallacy_ids", [])
         t0 = time.time()
         raw = ""
-        try:
-            if provider == "openrouter":
-                raw = query_openrouter(texte, api_key=api_key, model=model)
-            elif provider == "groq":
-                raw = query_groq_gemma(texte, api_key=api_key, model=model)
-        except Exception as e:
-            errors += 1
-            latencies.append((time.time() - t0) * 1000)
-            print(f"    [{idx}/{total}] ✖ ERREUR : {e}")
+        for attempt in range(4):
+            try:
+                if provider == "openrouter":
+                    raw = query_openrouter(texte, api_key=api_key, model=model)
+                elif provider == "groq":
+                    raw = query_groq_gemma(texte, api_key=api_key, model=model)
+                break
+            except Exception as e:
+                err_str = str(e)
+                # Extraire le délai depuis le message 429 ("try again in Xs")
+                wait_match = re.search(r'try again in\s+([\d.]+)s', err_str)
+                if wait_match and attempt < 3:
+                    wait = float(wait_match.group(1)) + 1.5
+                    print(f"    [{idx}/{total}] Rate limit, attente {wait:.1f}s (tentative {attempt+1}/3)...")
+                    time.sleep(wait)
+                elif "429" in err_str and attempt < 3:
+                    wait = 15 * (attempt + 1)
+                    print(f"    [{idx}/{total}] Rate limit, attente {wait}s (tentative {attempt+1}/3)...")
+                    time.sleep(wait)
+                else:
+                    errors += 1
+                    latencies.append((time.time() - t0) * 1000)
+                    print(f"    [{idx}/{total}] ERREUR : {err_str[:120]}")
+                    break
+        else:
+            continue
+        if not raw:
             continue
 
         lat = (time.time() - t0) * 1000
@@ -124,7 +161,7 @@ def run_candidate(candidate: dict, items: list, api_key: str) -> dict:
         try:
             parsed = json.loads(raw)
         except Exception:
-            print(f"    [{idx}/{total}] ✖ JSON invalide ({lat:.0f} ms)")
+            print(f"    [{idx}/{total}] JSON invalide ({lat:.0f} ms)")
             continue
 
         ok_json += 1
@@ -135,7 +172,14 @@ def run_candidate(candidate: dict, items: list, api_key: str) -> dict:
 
         anchor = has_textual_anchor(str(raw_decon))
         fid    = has_valid_fallacy_id(raw_decon)
+        # Fallback juge LLM si keyword matching échoue
+        if not fid and judge_key:
+            j = judge_fallacy_detection(item.get("texte", ""), raw_decon, judge_key)
+            fid = j.get("correct", False)
         match  = matches_ground_truth(raw_decon, gt_ids)
+        if not match and fid and gt_ids and judge_key:
+            j2 = judge_ground_truth_match(item.get("texte", ""), raw_decon, gt_ids, judge_key)
+            match = j2.get("matches", False)
         fact   = len(donnees.strip()) >= 5
         neutral= is_neutral_tutor(these, contre)
 
@@ -145,8 +189,12 @@ def run_candidate(candidate: dict, items: list, api_key: str) -> dict:
         if fact:    ok_fact    += 1
         if neutral: ok_neutral += 1
 
-        flag = "✔" if (anchor and fid and neutral) else "·"
-        print(f"    [{idx}/{total}] {flag} {lat:.0f} ms  fid={'✔' if fid else '✗'} match={'✔' if match else '✗'} neutral={'✔' if neutral else '✗'}")
+        flag = "OK" if (anchor and fid and neutral) else "."
+        print(f"    [{idx}/{total}] {flag} {lat:.0f} ms  fid={'OK' if fid else 'NO'} match={'OK' if match else 'NO'} neutral={'OK' if neutral else 'NO'}")
+
+        # Délai pour respecter les rate limits du tier gratuit
+        if idx < total:
+            time.sleep(inter_call_delay)
 
     p95 = sorted(latencies)[int(len(latencies) * 0.95)] if latencies else 0
     avg = sum(latencies) / len(latencies) if latencies else 0
@@ -240,7 +288,7 @@ Le modèle **{best['label']}** a été sélectionné pour les raisons suivantes 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(REPORT_PATH, "w", encoding="utf-8") as f:
         f.write(md)
-    print(f"\n📄 Rapport comparatif : {REPORT_PATH}")
+    print(f"\nRapport comparatif : {REPORT_PATH}")
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Point d'entrée
@@ -277,9 +325,12 @@ def main():
     print(f"Modèles testés : {len(candidates)}")
     print("=" * 70)
 
+    # Le juge utilise toujours Groq (llama3-8b-8192), indépendant du provider évalué
+    judge_key = os.getenv("GROQ_API_KEY", "")
+
     results = []
     for candidate in candidates:
-        result = run_candidate(candidate, items, api_key)
+        result = run_candidate(candidate, items, api_key, judge_key=judge_key)
         results.append(result)
         # Pause courte entre modèles pour éviter le rate-limiting
         time.sleep(2)

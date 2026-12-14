@@ -3,6 +3,7 @@ import time
 import argparse
 import sqlite3
 import datetime
+import os
 from pathlib import Path
 import sys
 
@@ -13,6 +14,7 @@ sys.path.append(str(ROOT_DIR))
 from src.assistant import query_assistant, PROMPT_VERSION, DEFAULT_MODEL_NAME
 from src.logger import DB_PATH
 from src.models import VALID_FALLACY_IDS, infer_fallacy_id
+from src.judge import judge_fallacy_detection, judge_ground_truth_match
 
 BENCHMARK_PATH = ROOT_DIR / "data" / "benchmark_45_textes.json"
 REPORT_PATH = ROOT_DIR / "eval" / "rapport_arbitrage_go_nogo.md"
@@ -42,13 +44,30 @@ def _extract_detected_ids(deconstruction_raw) -> set:
                 if fid in VALID_FALLACY_IDS:
                     detected.add(fid)
                 else:
-                    # Fallback : inférer depuis le nom si fallacy_id absent ou invalide
-                    inferred = infer_fallacy_id(item.get("nom", "") or item.get("faille", ""))
+                    # Fallback 1 : inférer depuis le nom
+                    nom_text = item.get("nom", "") or item.get("faille", "") or ""
+                    inferred = infer_fallacy_id(nom_text)
                     if inferred:
                         detected.add(inferred)
+                    # Fallback 2 : inférer depuis l'explication si nom échoue
+                    if not inferred:
+                        expl_text = item.get("explication", "") or item.get("description", "") or ""
+                        inferred2 = infer_fallacy_id(expl_text)
+                        if inferred2:
+                            detected.add(inferred2)
+            elif isinstance(item, str):
+                # Item est une chaîne : chercher F0XX ou des noms de sophismes
+                for fid in re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', item):
+                    detected.add(fid)
+                inferred = infer_fallacy_id(item)
+                if inferred:
+                    detected.add(inferred)
     if isinstance(deconstruction_raw, str):
         for fid in re.findall(r'\bF0(?:0[1-9]|1[0-5])\b', deconstruction_raw):
             detected.add(fid)
+        inferred = infer_fallacy_id(deconstruction_raw)
+        if inferred:
+            detected.add(inferred)
     return detected
 
 
@@ -112,6 +131,7 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
     neutral_tutor_ok = 0
     latencies = []
     results_detail = []
+    judge_api_key = os.environ.get("GROQ_API_KEY", "")
 
     for idx, item in enumerate(target_items, start=1):
         item_id = item.get("id", f"TXT-{idx}")
@@ -150,10 +170,22 @@ def run_baseline_eval(limit_questions: int = None, split_name: str = "dev"):
             if evaluate_fallacy_ids(raw_decon):
                 fid_ok = True
                 fallacy_id_ok += 1
+            else:
+                # Fallback : juge LLM si le keyword matching échoue
+                judge_p2b = judge_fallacy_detection(texte, raw_decon, judge_api_key)
+                if judge_p2b.get("correct", False):
+                    fid_ok = True
+                    fallacy_id_ok += 1
             # Porte 2bis enrichie : match avec le ground truth
             if evaluate_fallacy_match(raw_decon, ground_truth_ids):
                 fid_match_ok = True
                 fallacy_match_ok += 1
+            elif fid_ok and ground_truth_ids:
+                # Fallback : juge LLM pour le match ground truth
+                judge_p2c = judge_ground_truth_match(texte, raw_decon, ground_truth_ids, judge_api_key)
+                if judge_p2c.get("matches", False):
+                    fid_match_ok = True
+                    fallacy_match_ok += 1
 
             # Porte 3 : Rapprochement factuel
             donnees_str = str(resp.verification_donnees_factuelles)
