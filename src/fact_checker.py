@@ -120,17 +120,22 @@ def _is_percentage_str(num: str) -> bool:
     return "%" in low or "pour cent" in low or "pourcent" in low
 
 
+def _is_year_or_duration(num: str) -> bool:
+    low = num.lower()
+    if any(u in low for u in ("ans", "an", "mois", "km/h")):
+        return True
+    m = re.match(r'^(\d+)$', low.replace(" ", ""))
+    if m and 1900 <= int(m.group(1)) <= 2099:
+        return True
+    return False
+
+
 def _is_non_rate_number(num: str) -> bool:
     """Détecte les années, durées ou montants absolus qui ne sont pas des taux (%)."""
     low = num.lower()
-    if any(u in low for u in ("milliard", "million", "euro", "€", "ans", "an", "mois", "km/h")):
+    if any(u in low for u in ("milliard", "million", "euro", "€")):
         return True
-    m = re.match(r'^(\d+)$', low.replace(" ", ""))
-    if m:
-        val = int(m.group(1))
-        if 1900 <= val <= 2099:
-            return True
-    return False
+    return _is_year_or_duration(num)
 
 
 def _parse_numeric_value(num: str, unit: str) -> Optional[float]:
@@ -180,7 +185,7 @@ def verify_factual_claims(text: str) -> List[Dict[str, Any]]:
             if "%" in unit:
                 pool = pct_numbers or rate_candidates
             else:
-                pool = [n for n in numbers_found if not _is_percentage_str(n)]
+                pool = [n for n in numbers_found if not _is_percentage_str(n) and not _is_year_or_duration(n)]
 
             if len(indicator_keys) > 1 and pool:
                 avail = [n for n in pool if n not in used_numbers] or pool
