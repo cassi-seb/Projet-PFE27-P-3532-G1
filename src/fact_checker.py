@@ -45,7 +45,7 @@ INDICATORS_MAP = {
         "label": "Population totale en France",
         "unite": "millions d'habitants",
         "source": "Banque Mondiale & Insee",
-        "keywords": ["population", "habitants", "français", "démographie"]
+        "keywords": ["population", "habitants", "démographie", "nombre d'habitants"]
     }
 }
 
