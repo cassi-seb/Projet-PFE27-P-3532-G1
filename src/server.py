@@ -2,20 +2,112 @@ import http.server
 import socketserver
 import json
 import os
+import sqlite3
+import hashlib
+import secrets
+import re
 from pathlib import Path
+from datetime import datetime, timedelta
 import sys
 
-# Ajout du chemin parent
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from src.assistant import query_assistant, DEFAULT_MODEL_NAME
 
 PORT = 8000
 WEB_DIR = Path(__file__).resolve().parent / "web"
+AUTH_DB = Path(__file__).resolve().parent.parent / "users.db"
+PROF_SECRET = os.environ.get('PROF_SECRET', 'prof2026')
+
+# ── Auth DB init ──────────────────────────────────────────────────────────────
+def _init_auth_db():
+    conn = sqlite3.connect(AUTH_DB)
+    conn.execute("""CREATE TABLE IF NOT EXISTS users (
+        id               INTEGER PRIMARY KEY AUTOINCREMENT,
+        username         TEXT    UNIQUE NOT NULL,
+        password_hash    TEXT    NOT NULL,
+        salt             TEXT    NOT NULL,
+        xp               INTEGER DEFAULT 0,
+        total_analyses   INTEGER DEFAULT 0,
+        streak           INTEGER DEFAULT 0,
+        last_analysis_date TEXT,
+        quota_date       TEXT,
+        quota_used       INTEGER DEFAULT 0,
+        weekly_done      TEXT    DEFAULT '[]',
+        daily_challenge_date TEXT,
+        daily_challenge_done INTEGER DEFAULT 0,
+        history          TEXT    DEFAULT '[]',
+        created_at       TEXT    DEFAULT (datetime('now'))
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS sessions (
+        token      TEXT    PRIMARY KEY,
+        user_id    INTEGER NOT NULL,
+        expires_at TEXT    NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )""")
+    conn.commit()
+    conn.close()
+
+_init_auth_db()
+
+# ── Schema migration: add promo_code column if not present ────────────────────
+try:
+    conn = sqlite3.connect(AUTH_DB)
+    conn.execute("ALTER TABLE users ADD COLUMN promo_code TEXT DEFAULT ''")
+    conn.commit(); conn.close()
+except Exception:
+    pass  # column already exists
+
+# ── Auth helpers ──────────────────────────────────────────────────────────────
+def _hash_password(password: str, salt: str) -> str:
+    return hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 100_000).hex()
+
+def _create_session(user_id: int) -> str:
+    token = secrets.token_hex(32)
+    expires = (datetime.utcnow() + timedelta(days=30)).isoformat()
+    conn = sqlite3.connect(AUTH_DB)
+    conn.execute("INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?,?)",
+                 (token, user_id, expires))
+    conn.commit(); conn.close()
+    return token
+
+def _get_user_from_token(token: str):
+    if not token:
+        return None
+    conn = sqlite3.connect(AUTH_DB)
+    row = conn.execute(
+        "SELECT u.* FROM users u JOIN sessions s ON u.id=s.user_id "
+        "WHERE s.token=? AND s.expires_at > datetime('now')", (token,)
+    ).fetchone()
+    conn.close()
+    return row
+
+def _user_row_to_dict(row) -> dict:
+    keys = ['id','username','password_hash','salt','xp','total_analyses','streak',
+            'last_analysis_date','quota_date','quota_used','weekly_done',
+            'daily_challenge_date','daily_challenge_done','history','created_at','promo_code']
+    d = dict(zip(keys, row))
+    d.pop('password_hash', None); d.pop('salt', None)
+    try: d['weekly_done'] = json.loads(d['weekly_done'] or '[]')
+    except: d['weekly_done'] = []
+    try: d['history'] = json.loads(d['history'] or '[]')
+    except: d['history'] = []
+    return d
 
 class AssistantHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB_DIR), **kwargs)
+
+    def _token(self):
+        auth = self.headers.get('Authorization', '')
+        return auth.replace('Bearer ', '').strip() or None
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+        self.end_headers()
 
     def do_GET(self):
         if self.path == "/api/neutrality":
@@ -74,6 +166,15 @@ class AssistantHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json({"error": str(e)}, status=500)
             return
 
+        # ── GET /api/me ──────────────────────────────────────────────────────
+        if self.path == "/api/me":
+            user = _get_user_from_token(self._token())
+            if not user:
+                self._send_json({"error": "Non authentifié"}, status=401)
+            else:
+                self._send_json({"user": _user_row_to_dict(user)})
+            return
+
         if self.path == "/api/logs":
             try:
                 import sqlite3
@@ -117,15 +218,211 @@ class AssistantHandler(http.server.SimpleHTTPRequestHandler):
                 })
             except Exception as e:
                 self._send_json({"error": str(e)}, status=500)
+        elif self.path.startswith('/api/prof/stats'):
+            from urllib.parse import urlparse, parse_qs
+            params = parse_qs(urlparse(self.path).query)
+            promo = params.get('promo', [''])[0].strip()
+            key   = params.get('key',   [''])[0].strip()
+            if key != PROF_SECRET:
+                self._send_json({"error": "Clé incorrecte"}, status=401)
+                return
+            if not promo:
+                self._send_json({"error": "Code promo manquant"}, status=400)
+                return
+            conn = sqlite3.connect(AUTH_DB)
+            rows = conn.execute(
+                "SELECT username, xp, total_analyses, streak, history, weekly_done "
+                "FROM users WHERE promo_code=?", (promo,)
+            ).fetchall()
+            conn.close()
+            students = []
+            global_fallacies = {}
+            for username, xp, total_analyses, streak, history_json, weekly_json in rows:
+                try: history = json.loads(history_json or '[]')
+                except: history = []
+                try: weekly = json.loads(weekly_json or '[]')
+                except: weekly = []
+                fallacy_counts = {}
+                for entry in history:
+                    code = entry.get('code', '—')
+                    if code and code != '—':
+                        fallacy_counts[code] = fallacy_counts.get(code, 0) + 1
+                        global_fallacies[code] = global_fallacies.get(code, 0) + 1
+                students.append({
+                    'username': username,
+                    'xp': xp,
+                    'total_analyses': total_analyses,
+                    'streak': streak,
+                    'weekly_done': len(weekly),
+                })
+            if not students:
+                self._send_json({'promo': promo, 'count': 0, 'students': [], 'fallacy_distribution': {}})
+                return
+            count = len(students)
+            avg_xp       = round(sum(s['xp']              for s in students) / count)
+            avg_analyses = round(sum(s['total_analyses']   for s in students) / count, 1)
+            avg_weekly   = round(sum(s['weekly_done']      for s in students) / count, 1)
+            self._send_json({
+                'promo': promo,
+                'count': count,
+                'avg_xp': avg_xp,
+                'avg_analyses': avg_analyses,
+                'avg_weekly': avg_weekly,
+                'fallacy_distribution': global_fallacies,
+                'students': students
+            })
         else:
             super().do_GET()
 
     def do_POST(self):
-        if self.path == "/api/ask":
-            content_length = int(self.headers.get("Content-Length", 0))
-            body = self.rfile.read(content_length)
+        # ── POST /api/auth/register ───────────────────────────────────────────
+        if self.path == "/api/auth/register":
+            data = self._read_json()
+            if not data:
+                return
+            username = (data.get('username') or '').strip()
+            password = (data.get('password') or '').strip()
+            if not username or not password:
+                self._send_json({"error": "Nom d'utilisateur et mot de passe requis."}, status=400)
+                return
+            if len(username) < 3 or len(username) > 30:
+                self._send_json({"error": "Le nom d'utilisateur doit faire entre 3 et 30 caractères."}, status=400)
+                return
+            if not re.match(r'^[a-zA-Z0-9_\-]+$', username):
+                self._send_json({"error": "Caractères autorisés : lettres, chiffres, _ et -"}, status=400)
+                return
+            if len(password) < 6:
+                self._send_json({"error": "Le mot de passe doit faire au moins 6 caractères."}, status=400)
+                return
+            salt = secrets.token_hex(16)
+            pw_hash = _hash_password(password, salt)
+            promo_code = (data.get('promo_code') or '').strip()[:30]
             try:
-                data = json.loads(body.decode("utf-8"))
+                conn = sqlite3.connect(AUTH_DB)
+                conn.execute("INSERT INTO users (username, password_hash, salt, promo_code) VALUES (?,?,?,?)",
+                             (username, pw_hash, salt, promo_code))
+                conn.commit()
+                user_id = conn.execute("SELECT id FROM users WHERE username=?", (username,)).fetchone()[0]
+                conn.close()
+                token = _create_session(user_id)
+                self._send_json({"token": token, "username": username}, status=201)
+            except sqlite3.IntegrityError:
+                self._send_json({"error": "Ce nom d'utilisateur est déjà pris."}, status=409)
+            return
+
+        # ── POST /api/auth/login ──────────────────────────────────────────────
+        if self.path == "/api/auth/login":
+            data = self._read_json()
+            if not data:
+                return
+            username = (data.get('username') or '').strip()
+            password = (data.get('password') or '').strip()
+            conn = sqlite3.connect(AUTH_DB)
+            row = conn.execute(
+                "SELECT id, password_hash, salt FROM users WHERE username=?", (username,)
+            ).fetchone()
+            conn.close()
+            if not row or _hash_password(password, row[2]) != row[1]:
+                self._send_json({"error": "Identifiants incorrects."}, status=401)
+                return
+            token = _create_session(row[0])
+            self._send_json({"token": token, "username": username})
+            return
+
+        # ── POST /api/auth/logout ─────────────────────────────────────────────
+        if self.path == "/api/auth/logout":
+            token = self._token()
+            if token:
+                conn = sqlite3.connect(AUTH_DB)
+                conn.execute("DELETE FROM sessions WHERE token=?", (token,))
+                conn.commit(); conn.close()
+            self._send_json({"ok": True})
+            return
+
+        # ── POST /api/progress ────────────────────────────────────────────────
+        if self.path == "/api/progress":
+            user = _get_user_from_token(self._token())
+            if not user:
+                self._send_json({"error": "Non authentifié"}, status=401)
+                return
+            data = self._read_json()
+            if not data:
+                return
+            user_dict = _user_row_to_dict(user)
+            user_id = user_dict['id']
+
+            today = datetime.utcnow().date().isoformat()
+            xp_gain = int(data.get('xp_gain', 0))
+            fallacy_code = data.get('fallacy_code', '—')
+            text_excerpt = str(data.get('text_excerpt', ''))[:60]
+            is_daily = bool(data.get('is_daily', False))
+            weekly_id = data.get('weekly_id')
+
+            # Quota
+            quota_date = user_dict.get('quota_date')
+            quota_used = user_dict.get('quota_used', 0) if quota_date == today else 0
+            if quota_used >= 7:
+                self._send_json({"error": "Quota journalier atteint."}, status=429)
+                return
+            quota_used += 1
+
+            # Streak
+            last = user_dict.get('last_analysis_date')
+            yesterday = (datetime.utcnow().date() - timedelta(days=1)).isoformat()
+            streak = user_dict.get('streak', 0)
+            if last != today:
+                streak = (streak + 1) if last == yesterday else 1
+
+            # XP
+            new_xp = user_dict.get('xp', 0) + xp_gain
+
+            # History
+            history = user_dict.get('history', [])
+            history.insert(0, {
+                "code": fallacy_code,
+                "text": text_excerpt,
+                "time": datetime.utcnow().strftime("%H:%M")
+            })
+            if len(history) > 20:
+                history = history[:20]
+
+            # Daily challenge
+            daily_done = user_dict.get('daily_challenge_done', 0)
+            daily_date = user_dict.get('daily_challenge_date')
+            if is_daily and daily_date != today:
+                daily_done = 1
+                daily_date = today
+
+            # Weekly
+            week_key = datetime.utcnow().strftime('%GW%V')
+            weekly = user_dict.get('weekly_done', [])
+            if weekly_id:
+                key = f"{week_key}:{weekly_id}"
+                if key not in weekly:
+                    weekly.append(key)
+
+            conn = sqlite3.connect(AUTH_DB)
+            conn.execute("""UPDATE users SET
+                xp=?, total_analyses=total_analyses+1, streak=?,
+                last_analysis_date=?, quota_date=?, quota_used=?,
+                weekly_done=?, daily_challenge_date=?, daily_challenge_done=?,
+                history=?
+                WHERE id=?""",
+                (new_xp, streak, today, today, quota_used,
+                 json.dumps(weekly), daily_date, daily_done,
+                 json.dumps(history), user_id))
+            conn.commit()
+            # Return updated user
+            row = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+            conn.close()
+            self._send_json({"user": _user_row_to_dict(row)})
+            return
+
+        if self.path == "/api/ask":
+            try:
+                data = self._read_json()
+                if data is None:
+                    return
                 # Support rétro-compatible question, texte et text
                 user_text = data.get("texte") or data.get("text") or data.get("question") or ""
                 user_text = user_text.strip()
@@ -155,6 +452,15 @@ class AssistantHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json({"error": str(e)}, status=500)
         else:
             self.send_error(404, "Route introuvable")
+
+    def _read_json(self):
+        try:
+            length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(length)
+            return json.loads(body.decode('utf-8'))
+        except Exception as e:
+            self._send_json({"error": f"Corps de requête invalide : {e}"}, status=400)
+            return None
 
     def _send_json(self, data, status=200):
         response_bytes = json.dumps(data, ensure_ascii=False).encode("utf-8")

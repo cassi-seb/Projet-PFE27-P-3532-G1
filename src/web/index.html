@@ -3,992 +3,1202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Esprit Critique — Analyse d'arguments</title>
+    <title>Falax : Entraînement à l'esprit critique</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0c1017;
-            --surface: #131923;
-            --surface-2: #18202d;
-            --border: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.14);
-            --accent: #3b82f6;
-            --accent-soft: rgba(59, 130, 246, 0.12);
-            --success: #34d399;
-            --success-soft: rgba(52, 211, 153, 0.10);
-            --warning: #fbbf24;
-            --warning-soft: rgba(251, 191, 36, 0.10);
-            --danger: #f87171;
-            --danger-soft: rgba(248, 113, 113, 0.10);
-            --text: #f1f5f9;
-            --text-secondary: #cbd5e1;
-            --text-muted: #8b98ab;
-            --radius: 12px;
+            --bg:   #07080c;
+            --bg1:  #0d0f15;
+            --bg2:  #12151e;
+            --bg3:  #171b26;
+            --brd:  rgba(255,255,255,0.07);
+            --brdh: rgba(255,255,255,0.13);
+            --cyan:   #38bdf8;
+            --cyan-d: rgba(56,189,248,0.1);
+            --amber:  #f59e0b;
+            --ambd:   rgba(245,158,11,0.1);
+            --red:    #ef4444;
+            --redd:   rgba(239,68,68,0.1);
+            --purple: #a78bfa;
+            --purpd:  rgba(167,139,250,0.1);
+            --tx:  #e2e8f0;
+            --tx2: #94a3b8;
+            --tx3: #4b5563;
+            --mono: 'JetBrains Mono', monospace;
+            --sans: 'Inter', system-ui, sans-serif;
+            --r: 10px;
         }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--sans); background: var(--bg); color: var(--tx); min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        /* ── HEADER ── */
+        header { border-bottom: 1px solid var(--brd); background: rgba(7,8,12,0.95); backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 100; padding: 0 2rem; height: 60px; display: flex; align-items: center; gap: 0; }
+        .brand-mark { display: flex; align-items: center; gap: 0; text-decoration: none; cursor: pointer; flex-shrink: 0; margin-right: 2.25rem; }
+        .brand-word { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; font-style: italic; color: var(--tx); letter-spacing: -.03em; line-height: 1; }
+        .hd-nav { display: flex; align-items: center; gap: 1.75rem; flex: 1; }
+        .nav-link { font-size: .875rem; color: var(--tx2); text-decoration: none; font-family: var(--sans); font-weight: 500; transition: color .15s; white-space: nowrap; letter-spacing: -.01em; }
+        .nav-link:hover { color: var(--tx); }
+        .nav-link.active { color: var(--cyan); }
+        .hd-right { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+        .hd-btn { background: transparent; border: 1px solid var(--brd); color: var(--tx2); padding: .42rem .95rem; border-radius: 7px; font-size: .84rem; font-family: var(--sans); font-weight: 500; cursor: pointer; transition: all .15s; text-decoration: none; display: inline-flex; align-items: center; }
+        .hd-btn:hover { background: var(--bg2); border-color: var(--brdh); color: var(--tx); }
+        .hd-btn.primary { background: var(--cyan); border-color: var(--cyan); color: #07080c; font-weight: 700; font-family: var(--mono); }
+        .hd-btn.primary:hover { opacity: .85; }
+        .hd-btn.dashboard { background: rgba(14,165,233,0.1); border-color: rgba(14,165,233,0.28); color: var(--cyan); font-weight: 600; font-family: var(--mono); }
+        .hd-btn.dashboard:hover { background: rgba(14,165,233,0.18); border-color: rgba(14,165,233,0.45); }
+        .xp-pill { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; padding: 0.28rem 0.65rem; border-radius: 999px; border: 1px solid rgba(56,189,248,.25); background: var(--cyan-d); color: var(--cyan); cursor: pointer; white-space: nowrap; }
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-        }
+        /* ── HERO (anonymous) ── */
+        .hero { border-bottom: 1px solid var(--brd); background: linear-gradient(180deg,rgba(56,189,248,.04) 0%,transparent 100%); padding: 3.5rem 1.5rem 2.75rem; text-align: center; }
+        .hero-tag { font-family: var(--mono); font-size: 0.7rem; font-weight: 500; color: var(--cyan); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .75rem; }
+        .hero-h1  { font-size: clamp(2.4rem,7vw,4.5rem); font-weight: 700; font-style: italic; letter-spacing: -.04em; line-height: 1.08; margin-bottom: .75rem; }
+        .hero-h1 em { font-style: normal; color: var(--cyan); }
+        .hero-sub { color: var(--tx2); font-size: .95rem; max-width: 520px; margin: 0 auto; line-height: 1.6; }
 
-        header {
-            border-bottom: 1px solid var(--border);
-            padding: 0.9rem 2rem;
-            background: rgba(12, 16, 23, 0.85);
-            backdrop-filter: blur(12px);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-        }
+        /* ── HERO (logged-in) ── */
+        .hero-auth { border-bottom: 1px solid var(--brd); background: linear-gradient(180deg,rgba(56,189,248,.03) 0%,transparent 100%); padding: 1.75rem 1.5rem; }
+        .hero-auth-inner { max-width: 820px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+        .hero-auth-welcome { }
+        .hw-name  { font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; }
+        .hw-name span { color: var(--cyan); }
+        .hw-sub   { font-size: .84rem; color: var(--tx2); margin-top: .2rem; }
+        .hero-stats { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+        .hs-item  { text-align: center; }
+        .hs-val   { font-family: var(--mono); font-size: 1.4rem; font-weight: 700; letter-spacing: -.03em; }
+        .hs-lbl   { font-size: .68rem; color: var(--tx3); text-transform: uppercase; letter-spacing: .06em; margin-top: .1rem; }
+        .hs-div   { width: 1px; height: 28px; background: var(--brd); }
+        .level-wrap { max-width: 820px; margin: .9rem auto 0; }
+        .lv-row   { display: flex; justify-content: space-between; margin-bottom: .35rem; font-family: var(--mono); font-size: .72rem; color: var(--tx3); }
+        .lv-row .c { color: var(--cyan); font-weight: 700; }
+        .xpbar    { height: 4px; background: var(--bg3); border-radius: 999px; overflow: hidden; }
+        .xpfill   { height: 100%; background: linear-gradient(90deg,var(--cyan),#0284c7); border-radius: 999px; transition: width .5s ease; }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-        }
+        /* ── DAILY CHALLENGE banner ── */
+        .daily-wrap { max-width: 820px; margin: 1.25rem auto 0; padding: 0 1.5rem; }
+        .daily-card { border: 1px solid rgba(245,158,11,.3); background: var(--ambd); border-radius: var(--r); padding: .9rem 1.1rem; display: flex; align-items: center; gap: .9rem; cursor: pointer; transition: all .15s; }
+        .daily-card:hover:not(.done) { border-color: rgba(245,158,11,.55); }
+        .daily-card.done { border-color: rgba(56,189,248,.2); background: var(--cyan-d); cursor: default; }
+        .daily-icon { font-size: 1.3rem; flex-shrink: 0; }
+        .daily-body { flex: 1; }
+        .daily-title { font-family: var(--mono); font-size: .72rem; font-weight: 600; color: var(--amber); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .15rem; }
+        .daily-card.done .daily-title { color: var(--cyan); }
+        .daily-text  { font-size: .84rem; color: var(--tx2); }
+        .daily-xp    { font-family: var(--mono); font-size: .74rem; font-weight: 700; color: var(--amber); white-space: nowrap; }
+        .daily-card.done .daily-xp { color: var(--cyan); }
 
-        .brand-title {
-            font-size: 0.95rem;
-            font-weight: 600;
-            letter-spacing: -0.01em;
-            color: var(--text);
-        }
+        /* ── MAIN CONTAINER ── */
+        .container { max-width: 820px; width: 100%; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; flex: 1; }
 
-        .brand-tag {
-            font-size: 0.72rem;
-            font-weight: 500;
-            color: var(--text-muted);
-            padding: 0.15rem 0.5rem;
-            border-radius: 6px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-        }
+        /* ── SECTION TITLE ── */
+        .sec-title { font-family: var(--mono); font-size: .7rem; font-weight: 600; color: var(--tx3); text-transform: uppercase; letter-spacing: .1em; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem; }
+        .sec-title::after { content: ''; flex: 1; height: 1px; background: var(--brd); }
 
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+        /* ── WEEKLY GRID ── */
+        .weekly-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: .6rem; margin-bottom: 1.5rem; }
+        .wk-item { border: 1px solid var(--brd); background: var(--bg1); border-radius: 8px; padding: .75rem .9rem; cursor: pointer; transition: all .15s; position: relative; overflow: hidden; }
+        .wk-item:hover:not(.done) { border-color: var(--brdh); background: var(--bg2); }
+        .wk-item.done { border-color: rgba(56,189,248,.2); background: var(--cyan-d); opacity: .75; }
+        .wk-item.done::after { content: '✓'; position: absolute; top: .45rem; right: .6rem; font-size: .68rem; color: var(--cyan); font-weight: 700; }
+        .wi-lbl  { font-size: .68rem; color: var(--tx3); font-family: var(--mono); margin-bottom: .2rem; }
+        .wi-name { font-size: .82rem; color: var(--tx); font-weight: 500; margin-bottom: .15rem; }
+        .wi-hint { font-size: .73rem; color: var(--tx3); font-style: italic; margin-bottom: .3rem; line-height: 1.4; }
+        .wi-xp   { font-family: var(--mono); font-size: .68rem; color: var(--purple); font-weight: 600; }
 
-        .nav-btn {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-secondary);
-            padding: 0.42rem 0.8rem;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background 0.15s, border-color 0.15s, color 0.15s;
-        }
+        /* ── INPUT CARD ── */
+        .input-card { border: 1px solid var(--brd); background: var(--bg1); border-radius: var(--r); padding: 1.1rem 1.2rem; margin-bottom: 1.4rem; transition: border-color .15s; }
+        .input-card:focus-within { border-color: rgba(56,189,248,.22); }
+        .quota-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: .65rem; }
+        .quota-lbl  { font-family: var(--mono); font-size: .7rem; color: var(--tx3); }
+        .quota-dots { display: flex; gap: 4px; }
+        .qdot       { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); transition: background .2s; }
+        .qdot.used  { background: var(--bg3); }
+        textarea    { width: 100%; min-height: 120px; background: transparent; border: none; color: var(--tx); font-family: var(--sans); font-size: .95rem; line-height: 1.65; resize: vertical; outline: none; }
+        textarea::placeholder { color: #252c3a; }
+        .div1  { height: 1px; background: var(--brd); margin: .8rem 0; }
+        .btn-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
+        .examples { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+        .ex-lbl { font-size: .7rem; color: var(--tx3); font-family: var(--mono); }
+        .chip   { background: transparent; border: 1px solid var(--brd); color: var(--tx2); padding: .26rem .58rem; border-radius: 999px; font-size: .73rem; font-family: inherit; cursor: pointer; transition: all .15s; }
+        .chip:hover { background: var(--bg3); border-color: var(--brdh); color: var(--tx); }
+        .btn-primary { background: var(--cyan); color: #07080c; border: none; padding: .52rem 1.15rem; border-radius: 8px; font-size: .84rem; font-weight: 700; font-family: var(--mono); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; transition: opacity .15s, transform .1s; letter-spacing: -.01em; }
+        .btn-primary:hover { opacity: .86; }
+        .btn-primary:active { transform: scale(.97); }
+        .btn-primary:disabled { opacity: .32; cursor: not-allowed; }
+        .api-det { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--brd); }
+        .api-det summary { font-size: .72rem; color: var(--tx3); cursor: pointer; user-select: none; list-style: none; font-family: var(--mono); }
+        .api-det summary:hover { color: var(--tx2); }
+        .cfg-bar { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; flex-wrap: wrap; }
+        .prov-sel, .key-in { background: var(--bg); border: 1px solid var(--brd); color: var(--tx); padding: .36rem .62rem; border-radius: 6px; font-size: .77rem; font-family: var(--mono); outline: none; }
+        .key-in { width: 220px; }
+        .prov-sel:focus, .key-in:focus { border-color: var(--cyan); }
 
-        .nav-btn:hover {
-            background: var(--surface);
-            border-color: var(--border-strong);
-            color: var(--text);
-        }
+        /* ── LOADER ── */
+        .loader { display: none; text-align: center; padding: 2.25rem 0; color: var(--tx3); }
+        .spinner { width: 24px; height: 24px; border: 2px solid var(--bg3); border-radius: 50%; border-top-color: var(--cyan); animation: spin .7s linear infinite; margin: 0 auto .65rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loader-lbl { font-family: var(--mono); font-size: .76rem; letter-spacing: .06em; }
 
-        .container {
-            max-width: 820px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 3rem 1.5rem 4rem;
-            flex: 1;
-        }
+        /* ── RESULTS ── */
+        .resp-wrap { display: none; animation: fadeUp .22s ease-out; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+        .xp-flash { display: none; font-family: var(--mono); font-size: .78rem; font-weight: 700; color: var(--cyan); background: var(--cyan-d); border: 1px solid rgba(56,189,248,.18); border-radius: 8px; padding: .6rem .95rem; margin-bottom: .9rem; text-align: center; animation: fadeUp .3s ease; }
+        .meta-bar { display: flex; align-items: center; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; }
+        .badge { font-family: var(--mono); font-size: .68rem; padding: .22rem .58rem; border-radius: 5px; background: var(--bg2); border: 1px solid var(--brd); color: var(--tx2); }
+        .badge.ok  { color: var(--cyan);   border-color: rgba(56,189,248,.2);  background: var(--cyan-d); }
+        .badge.wrn { color: var(--amber);  border-color: rgba(245,158,11,.2); background: var(--ambd); }
+        .badge.id  { color: var(--purple); border-color: rgba(167,139,250,.2); background: var(--purpd); }
+        .s-card { border: 1px solid var(--brd); background: var(--bg1); border-radius: var(--r); padding: 1rem 1.2rem; margin-bottom: .6rem; transition: border-color .15s; }
+        .s-card:hover { border-color: var(--brdh); }
+        .s-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .55rem; }
+        .s-num  { font-family: var(--mono); font-size: .62rem; font-weight: 700; color: #07080c; background: var(--cyan); width: 19px; height: 19px; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .s-lbl  { font-family: var(--mono); font-size: .7rem; font-weight: 600; color: var(--tx3); text-transform: uppercase; letter-spacing: .07em; }
+        .s-body { font-size: .92rem; color: var(--tx2); line-height: 1.65; }
+        .fcard  { background: var(--bg2); border: 1px solid var(--brd); border-radius: 8px; padding: .9rem 1rem; }
+        .ftop   { display: flex; align-items: center; justify-content: space-between; margin-bottom: .45rem; flex-wrap: wrap; gap: .4rem; }
+        .fname  { font-weight: 600; color: var(--tx); font-size: .92rem; }
+        .subnote { margin-top: .55rem; padding: .5rem .75rem; border-radius: 6px; font-size: .82rem; background: rgba(255,255,255,.025); border-left: 2px solid var(--brdh); color: var(--tx2); }
+        .subnote.w { border-left-color: #c4b5fd; }
+        .subnote.g { border-left-color: var(--cyan); }
+        .fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: .6rem; }
+        .fact-cell { background: var(--bg2); border: 1px solid var(--brd); border-radius: 8px; padding: .75rem .9rem; }
+        .fc-lbl { font-family: var(--mono); font-size: .66rem; color: var(--tx3); margin-bottom: .28rem; text-transform: uppercase; letter-spacing: .05em; }
+        .fc-val { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; }
+        .fc-val.red { color: var(--red); }
+        .fc-val.grn { color: var(--cyan); }
 
-        .hero {
-            margin-bottom: 2.25rem;
-        }
+        /* ── MODALS ── */
+        .modal-bd { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.78); backdrop-filter: blur(6px); z-index: 200; align-items: center; justify-content: center; padding: 1.5rem; }
+        .modal-box { background: var(--bg1); border: 1px solid var(--brdh); border-radius: 14px; max-width: 500px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-box.wide { max-width: 700px; }
+        .modal-hd { padding: .9rem 1.2rem; border-bottom: 1px solid var(--brd); display: flex; align-items: center; justify-content: space-between; }
+        .modal-title { font-family: var(--mono); font-size: .82rem; font-weight: 600; }
+        .modal-close { background: none; border: none; color: var(--tx3); font-size: .95rem; cursor: pointer; padding: .2rem .35rem; }
+        .modal-close:hover { color: var(--tx); }
+        .modal-body { padding: 1.2rem; overflow-y: auto; flex: 1; }
 
-        .hero h1 {
-            font-size: 1.85rem;
-            font-weight: 700;
-            letter-spacing: -0.025em;
-            color: var(--text);
-            margin-bottom: 0.5rem;
-        }
+        /* ── AUTH MODAL ── */
+        .auth-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--brd); margin-bottom: 1.2rem; }
+        .auth-tab  { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: var(--tx2); font-family: var(--mono); font-size: .78rem; font-weight: 600; padding: .65rem; cursor: pointer; transition: all .15s; text-transform: uppercase; letter-spacing: .07em; }
+        .auth-tab.active  { color: var(--cyan); border-bottom-color: var(--cyan); }
+        .auth-tab:hover:not(.active) { color: var(--tx); }
+        .auth-field { margin-bottom: .85rem; }
+        .auth-label { font-family: var(--mono); font-size: .7rem; color: var(--tx3); display: block; margin-bottom: .35rem; text-transform: uppercase; letter-spacing: .06em; }
+        .auth-input { width: 100%; background: var(--bg2); border: 1px solid var(--brd); color: var(--tx); padding: .58rem .75rem; border-radius: 8px; font-size: .88rem; font-family: var(--sans); outline: none; transition: border-color .15s; }
+        .auth-input:focus { border-color: var(--cyan); }
+        .auth-submit { width: 100%; background: var(--cyan); color: #07080c; border: none; padding: .65rem; border-radius: 8px; font-family: var(--mono); font-size: .86rem; font-weight: 700; cursor: pointer; transition: opacity .15s; letter-spacing: -.01em; }
+        .auth-submit:hover { opacity: .86; }
+        .auth-submit:disabled { opacity: .4; cursor: not-allowed; }
+        .auth-error { background: var(--redd); border: 1px solid rgba(239,68,68,.2); border-radius: 7px; padding: .55rem .8rem; font-size: .82rem; color: var(--red); margin-bottom: .85rem; display: none; font-family: var(--mono); }
 
-        .hero p {
-            color: var(--text-muted);
-            font-size: 0.96rem;
-            max-width: 600px;
-        }
+        /* ── PROGRESSION MODAL ── */
+        .prog-lv { text-align: center; padding: 1.25rem 0 1rem; }
+        .prog-lv-num  { font-family: var(--mono); font-size: 2.75rem; font-weight: 700; color: var(--cyan); letter-spacing: -.04em; line-height: 1; }
+        .prog-lv-name { font-size: .88rem; color: var(--tx2); margin-top: .25rem; }
+        .prog-xp-row  { display: flex; justify-content: space-between; margin-bottom: .35rem; font-family: var(--mono); font-size: .7rem; color: var(--tx3); }
+        .prog-bar { height: 5px; background: var(--bg3); border-radius: 999px; overflow: hidden; margin-bottom: 1.2rem; }
+        .prog-fill{ height: 100%; background: linear-gradient(90deg,var(--cyan),#0284c7); border-radius: 999px; transition: width .6s; }
+        .prog-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: .6rem; margin-bottom: 1.25rem; }
+        .pstat { background: var(--bg2); border: 1px solid var(--brd); border-radius: 8px; padding: .8rem; text-align: center; }
+        .pstat-val { font-family: var(--mono); font-size: 1.4rem; font-weight: 700; color: var(--tx); }
+        .pstat-lbl { font-size: .68rem; color: var(--tx3); margin-top: .2rem; text-transform: uppercase; letter-spacing: .05em; }
+        .hist-title { font-family: var(--mono); font-size: .68rem; color: var(--tx3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .6rem; }
+        .hist-item  { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid var(--brd); }
+        .hist-item:last-child { border: none; }
+        .hist-code  { font-family: var(--mono); font-size: .68rem; font-weight: 600; color: var(--purple); background: var(--purpd); border-radius: 4px; padding: .13rem .38rem; flex-shrink: 0; }
+        .hist-text  { font-size: .8rem; color: var(--tx2); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hist-time  { font-family: var(--mono); font-size: .66rem; color: var(--tx3); white-space: nowrap; }
 
-        .input-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.25rem;
-            margin-bottom: 2rem;
-        }
+        /* ── FOOTER ── */
+        footer { border-top: 1px solid var(--brd); padding: .9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+        .ft-mono { font-family: var(--mono); font-size: .68rem; color: var(--tx3); }
 
-        textarea {
-            width: 100%;
-            min-height: 128px;
-            background: transparent;
-            border: none;
-            color: var(--text);
-            font-family: inherit;
-            font-size: 0.98rem;
-            line-height: 1.6;
-            resize: vertical;
-            outline: none;
-        }
+        /* ── TOAST ── */
+        #toast { position: fixed; bottom: 1.4rem; right: 1.4rem; font-family: var(--mono); font-size: .76rem; font-weight: 600; padding: .65rem 1rem; border-radius: 8px; border: 1px solid rgba(56,189,248,.28); background: rgba(56,189,248,.1); color: var(--cyan); z-index: 300; display: none; animation: fadeUp .22s ease; pointer-events: none; }
 
-        textarea::placeholder {
-            color: #5b677a;
-        }
+        /* ── PREDICTION ZONE ── */
+        .predict-zone { margin: .75rem 0 0; }
+        .predict-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
+        .predict-label-txt { font-family: var(--mono); font-size: .68rem; color: var(--tx3); text-transform: uppercase; letter-spacing: .07em; }
+        .predict-xp-hint { font-family: var(--mono); font-size: .68rem; color: var(--cyan); font-weight: 600; }
+        .predict-sel { width: 100%; background: var(--bg2); border: 1px solid var(--brd); color: var(--tx); padding: .45rem .7rem; border-radius: 8px; font-size: .86rem; font-family: var(--sans); outline: none; cursor: pointer; transition: border-color .15s; }
+        .predict-sel:focus { border-color: rgba(56,189,248,.35); }
+        .predict-sel.chosen { border-color: rgba(56,189,248,.4); background: rgba(56,189,248,.05); }
 
-        .input-divider {
-            height: 1px;
-            background: var(--border);
-            margin: 0.9rem 0;
-        }
+        /* ── PREDICTION RESULT ── */
+        .pred-result { border-radius: 8px; padding: .7rem 1rem; margin-bottom: .75rem; font-family: var(--mono); font-size: .82rem; display: none; }
+        .pred-result.right { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.28); color: var(--cyan); }
+        .pred-result.wrong { background: var(--redd); border: 1px solid rgba(239,68,68,.22); color: var(--red); }
+        .pred-result.nopred { background: var(--bg2); border: 1px solid var(--brd); color: var(--tx3); }
 
-        .btn-group {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
+        /* ── DISAGREE ── */
+        .disagree-wrap { margin-bottom: .85rem; display: none; }
+        .btn-disagree { background: transparent; border: 1px solid var(--brd); color: var(--tx3); padding: .38rem .85rem; border-radius: 7px; font-size: .76rem; font-family: var(--mono); cursor: pointer; transition: all .15s; }
+        .btn-disagree:hover { border-color: var(--brdh); color: var(--tx); }
+        .disagree-box { background: var(--bg2); border: 1px solid var(--brd); border-radius: 8px; padding: .85rem; margin-top: .55rem; display: none; }
+        .disagree-ta { width: 100%; background: transparent; border: none; color: var(--tx); font-family: var(--sans); font-size: .88rem; resize: none; outline: none; min-height: 56px; line-height: 1.55; }
+        .disagree-submit { margin-top: .5rem; background: var(--purple); color: #fff; border: none; padding: .38rem .85rem; border-radius: 6px; font-family: var(--mono); font-size: .76rem; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+        .disagree-submit:hover { opacity: .82; }
 
-        .examples {
-            display: flex;
-            gap: 0.45rem;
-            flex-wrap: wrap;
-            align-items: center;
-        }
+        /* ── FICHE DÉTAILS ── */
+        .fiche-det { margin-top: .6rem; }
+        .fiche-det > summary { font-family: var(--mono); font-size: .7rem; color: var(--tx3); cursor: pointer; user-select: none; list-style: none; padding: .3rem 0; }
+        .fiche-det > summary:hover { color: var(--tx2); }
+        .fiche-body { margin-top: .45rem; display: flex; flex-direction: column; gap: .4rem; }
 
-        .examples-label {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            margin-right: 0.15rem;
-        }
+        /* ── PRED ROW (bloc 02) ── */
+        .pred-row { display: flex; align-items: center; gap: .65rem; padding: .5rem .75rem; border-radius: 7px; font-size: .82rem; margin-bottom: .65rem; flex-wrap: wrap; font-family: var(--mono); }
+        .pred-row.right { background: rgba(56,189,248,.07); border: 1px solid rgba(56,189,248,.22); color: var(--cyan); }
+        .pred-row.wrong { background: var(--redd); border: 1px solid rgba(239,68,68,.2); color: var(--red); }
+        .pred-sep { opacity: .35; }
 
-        .chip {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 0.32rem 0.65rem;
-            border-radius: 999px;
-            font-size: 0.76rem;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background 0.15s, color 0.15s, border-color 0.15s;
-        }
+        /* ── LEARN CARDS ── */
+        .learn-search { width: 100%; background: var(--bg); border: 1px solid var(--brd); color: var(--tx); padding: .52rem .75rem; border-radius: 8px; font-size: .88rem; font-family: var(--sans); outline: none; margin-bottom: .9rem; transition: border-color .15s; }
+        .learn-search:focus { border-color: var(--cyan); }
+        .lc-grid { display: flex; flex-direction: column; gap: .65rem; }
+        .lc-card { border: 1px solid var(--brd); background: var(--bg2); border-radius: 10px; padding: .95rem 1.1rem; transition: border-color .15s; }
+        .lc-card:hover { border-color: var(--brdh); }
+        .lc-hl { border-color: rgba(56,189,248,.4); background: rgba(56,189,248,.03); }
+        .lc-head { display: flex; align-items: center; gap: .55rem; margin-bottom: .65rem; flex-wrap: wrap; }
+        .lc-id { font-family: var(--mono); font-size: .66rem; font-weight: 700; color: #07080c; background: var(--cyan); padding: .2rem .5rem; border-radius: 4px; flex-shrink: 0; }
+        .lc-name { font-weight: 600; font-size: .93rem; color: var(--tx); flex: 1; }
+        .lc-section { margin-bottom: .4rem; }
+        .lc-lbl { font-family: var(--mono); font-size: .62rem; color: var(--tx3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .2rem; }
+        .lc-txt { font-size: .83rem; color: var(--tx2); line-height: 1.55; }
+        .lc-astuce { font-size: .83rem; color: var(--cyan); line-height: 1.55; }
+        .lc-ex { margin-top: .55rem; padding: .42rem .68rem; border-left: 2px solid rgba(56,189,248,.3); background: rgba(56,189,248,.03); border-radius: 0 6px 6px 0; font-size: .77rem; color: var(--tx3); font-style: italic; line-height: 1.5; }
+        /* predict help btn */
+        .predict-help-btn { background: none; border: none; color: var(--cyan); font-family: var(--mono); font-size: .68rem; cursor: pointer; padding: 0; text-decoration: underline; opacity: .75; transition: opacity .15s; }
+        .predict-help-btn:hover { opacity: 1; }
 
-        .chip:hover {
-            background: var(--surface-2);
-            color: var(--text);
-            border-color: var(--border-strong);
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 0.58rem 1.25rem;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            transition: background 0.15s, transform 0.1s;
-        }
-
-        .btn-primary:hover {
-            background: #2563eb;
-        }
-
-        .btn-primary:active {
-            transform: scale(0.98);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-
-        .api-details {
-            margin-top: 0.85rem;
-            padding-top: 0.75rem;
-            border-top: 1px solid var(--border);
-        }
-
-        .api-details summary {
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            cursor: pointer;
-            user-select: none;
-            list-style: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .api-details summary:hover {
-            color: var(--text-secondary);
-        }
-
-        .config-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 0.75rem;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-
-        .provider-select, .key-input {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 0.42rem 0.7rem;
-            border-radius: 7px;
-            font-size: 0.8rem;
-            font-family: inherit;
-            outline: none;
-        }
-
-        .key-input {
-            width: 240px;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .provider-select:focus, .key-input:focus {
-            border-color: var(--accent);
-        }
-
-        .loader {
-            display: none;
-            text-align: center;
-            padding: 3rem 0;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .spinner {
-            width: 28px;
-            height: 28px;
-            border: 2.5px solid var(--border);
-            border-radius: 50%;
-            border-top-color: var(--accent);
-            animation: spin 0.75s linear infinite;
-            margin: 0 auto 0.9rem;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .response-container {
-            display: none;
-            animation: fadeIn 0.25s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .metrics-bar {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1.25rem;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .badge {
-            font-size: 0.75rem;
-            font-weight: 500;
-            padding: 0.28rem 0.65rem;
-            border-radius: 6px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-        }
-
-        .badge-success {
-            color: var(--success);
-            border-color: rgba(52, 211, 153, 0.25);
-            background: var(--success-soft);
-        }
-
-        .badge-warning {
-            color: var(--warning);
-            border-color: rgba(251, 191, 36, 0.25);
-            background: var(--warning-soft);
-        }
-
-        .section-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.25rem 1.4rem;
-            margin-bottom: 0.85rem;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.65rem;
-            font-size: 0.84rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .step-num {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 22px;
-            height: 22px;
-            border-radius: 6px;
-            background: var(--accent-soft);
-            color: #60a5fa;
-            font-size: 0.72rem;
-            font-weight: 700;
-        }
-
-        .content-box {
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-            line-height: 1.65;
-            white-space: pre-wrap;
-        }
-
-        .catalog-box {
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1rem 1.1rem;
-        }
-
-        .sub-note {
-            margin-top: 0.65rem;
-            padding: 0.65rem 0.85rem;
-            border-radius: 7px;
-            font-size: 0.86rem;
-            background: rgba(255, 255, 255, 0.03);
-            border-left: 2px solid var(--border-strong);
-            color: var(--text-secondary);
-        }
-
-        .sub-note.warn { border-left-color: var(--warning); }
-        .sub-note.good { border-left-color: var(--success); }
-
-        .fact-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 0.75rem;
-            margin-bottom: 0.85rem;
-        }
-
-        .fact-stat {
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0.85rem 1rem;
-        }
-
-        .fact-stat-label {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            font-weight: 500;
-            margin-bottom: 0.25rem;
-        }
-
-        .fact-stat-val {
-            font-size: 1.45rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .fact-stat-val.claim { color: var(--danger); }
-        .fact-stat-val.official { color: var(--success); }
-
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(4px);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
-
-        .modal-box {
-            background: var(--surface);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius);
-            max-width: 760px;
-            width: 100%;
-            max-height: 85vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .modal-head {
-            padding: 1rem 1.4rem;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .modal-close {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 1.15rem;
-            cursor: pointer;
-            padding: 0.2rem 0.4rem;
-        }
-
-        .modal-close:hover {
-            color: var(--text);
-        }
-
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 1.1rem 2rem;
-            text-align: center;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-        }
+        /* ── BACKGROUND DECORATION ── */
+        .bg-deco { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+        .bg-cap  { position: absolute; fill: #94a3b8; }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="brand">
-            <span class="brand-title">Esprit Critique</span>
-            <span class="brand-tag">PFE ECE 2026–2027</span>
+<!-- ══ BACKGROUND CAPS ══ -->
+<div class="bg-deco" aria-hidden="true">
+    <!-- cap 1 : haut-gauche -->
+    <svg class="bg-cap" style="width:155px;top:-25px;left:3%;transform:rotate(-18deg);opacity:.055" viewBox="0 0 80 68">
+        <path d="M40 4 L76 22 L40 40 L4 22 Z"/><path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22"/><ellipse cx="40" cy="54" rx="22" ry="6"/><line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="72" cy="44" r="4"/><line x1="69" y1="44" x2="65" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="72" y1="44" x2="72" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="75" y1="44" x2="79" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <!-- cap 2 : haut-droit -->
+    <svg class="bg-cap" style="width:102px;top:6%;right:2%;transform:rotate(22deg);opacity:.045" viewBox="0 0 80 68">
+        <path d="M40 4 L76 22 L40 40 L4 22 Z"/><path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22"/><ellipse cx="40" cy="54" rx="22" ry="6"/><line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="72" cy="44" r="4"/><line x1="69" y1="44" x2="65" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="72" y1="44" x2="72" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="75" y1="44" x2="79" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <!-- cap 3 : milieu-gauche -->
+    <svg class="bg-cap" style="width:128px;top:30%;left:-1%;transform:rotate(9deg);opacity:.05" viewBox="0 0 80 68">
+        <path d="M40 4 L76 22 L40 40 L4 22 Z"/><path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22"/><ellipse cx="40" cy="54" rx="22" ry="6"/><line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="72" cy="44" r="4"/><line x1="69" y1="44" x2="65" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="72" y1="44" x2="72" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="75" y1="44" x2="79" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <!-- cap 4 : milieu-droit -->
+    <svg class="bg-cap" style="width:92px;top:48%;right:4%;transform:rotate(-28deg);opacity:.06" viewBox="0 0 80 68">
+        <path d="M40 4 L76 22 L40 40 L4 22 Z"/><path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22"/><ellipse cx="40" cy="54" rx="22" ry="6"/><line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="72" cy="44" r="4"/><line x1="69" y1="44" x2="65" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="72" y1="44" x2="72" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="75" y1="44" x2="79" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <!-- cap 5 : centre-haut légèrement décalé -->
+    <svg class="bg-cap" style="width:86px;top:18%;left:52%;transform:rotate(-12deg);opacity:.04" viewBox="0 0 80 68">
+        <path d="M40 4 L76 22 L40 40 L4 22 Z"/><path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22"/><ellipse cx="40" cy="54" rx="22" ry="6"/><line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="72" cy="44" r="4"/><line x1="69" y1="44" x2="65" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="72" y1="44" x2="72" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="75" y1="44" x2="79" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <!-- cap 6 : bas-gauche -->
+    <svg class="bg-cap" style="width:82px;bottom:22%;left:7%;transform:rotate(32deg);opacity:.045" viewBox="0 0 80 68">
+        <path d="M40 4 L76 22 L40 40 L4 22 Z"/><path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22"/><ellipse cx="40" cy="54" rx="22" ry="6"/><line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="72" cy="44" r="4"/><line x1="69" y1="44" x2="65" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="72" y1="44" x2="72" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="75" y1="44" x2="79" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <!-- cap 7 : bas-droit -->
+    <svg class="bg-cap" style="width:138px;bottom:4%;right:7%;transform:rotate(-10deg);opacity:.06" viewBox="0 0 80 68">
+        <path d="M40 4 L76 22 L40 40 L4 22 Z"/><path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22"/><ellipse cx="40" cy="54" rx="22" ry="6"/><line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="72" cy="44" r="4"/><line x1="69" y1="44" x2="65" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="72" y1="44" x2="72" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="75" y1="44" x2="79" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <!-- cap 8 : centre-bas décalé -->
+    <svg class="bg-cap" style="width:72px;top:67%;left:43%;transform:rotate(45deg);opacity:.035" viewBox="0 0 80 68">
+        <path d="M40 4 L76 22 L40 40 L4 22 Z"/><path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22"/><ellipse cx="40" cy="54" rx="22" ry="6"/><line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="72" cy="44" r="4"/><line x1="69" y1="44" x2="65" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="72" y1="44" x2="72" y2="55" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/><line x1="75" y1="44" x2="79" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+</div>
+
+<!-- ══ HEADER ══ -->
+<header>
+    <a class="brand-mark" href="/">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true" style="flex-shrink:0">
+            <rect x="0" y="0" width="12" height="12" rx="2.5" fill="#38bdf8"/>
+            <rect x="14" y="0" width="12" height="12" rx="2.5" fill="#38bdf8" opacity="0.38"/>
+            <rect x="0" y="14" width="12" height="12" rx="2.5" fill="#38bdf8" opacity="0.62"/>
+            <rect x="14" y="14" width="12" height="12" rx="2.5" fill="#38bdf8" opacity="0.18"/>
+        </svg><span class="brand-word">ALAX</span>
+    </a>
+    <nav class="hd-nav">
+        <a class="nav-link active" href="/">Analyser</a>
+        <a class="nav-link" href="/apprendre.html">Apprendre</a>
+        <a class="nav-link" href="/prof.html">Enseignants</a>
+    </nav>
+    <div class="hd-right" id="hdRight">
+        <!-- filled by JS -->
+    </div>
+</header>
+
+<!-- ══ HERO (injected by JS) ══ -->
+<div id="heroArea"></div>
+
+<!-- ══ MAIN ══ -->
+<div class="container">
+    <div id="gamificationArea"></div><!-- weekly challenges — only when logged in -->
+
+    <div class="sec-title">Analyser un texte</div>
+    <div class="input-card">
+        <div class="quota-row" id="quotaRow" style="display:none">
+            <span class="quota-lbl">Analyses disponibles aujourd'hui</span>
+            <div class="quota-dots" id="quotaDots"></div>
         </div>
-        <div class="nav-actions">
-            <button class="nav-btn" onclick="openCatalogModal()">15 pièges de référence</button>
-            <button class="nav-btn" onclick="openAuditModal()">Journal SQLite</button>
-        </div>
-    </header>
 
-    <div class="container">
-        <div class="hero">
-            <h1>Analyser un argument en clair</h1>
-            <p>Collez un texte ou un chiffre choc. L'outil identifie la thèse, repère les pièges éventuels et compare les données aux sources officielles, sans prendre parti.</p>
-        </div>
-
-        <div class="input-card">
-            <textarea id="textInput" placeholder="Collez ici un texte, un post ou une citation à analyser..."></textarea>
-
-            <div class="input-divider"></div>
-
-            <div class="btn-group">
-                <div class="examples">
-                    <span class="examples-label">Exemples :</span>
-                    <button class="chip" onclick="setExample(4)">Chômage 25 %</button>
-                    <button class="chip" onclick="setExample(1)">Faux choix</button>
-                    <button class="chip" onclick="setExample(2)">Pente glissante</button>
-                    <button class="chip" onclick="setExample(5)">Attaque personnelle</button>
-                    <button class="chip" onclick="setExample(6)">Appel à la peur</button>
-                </div>
-                <button class="btn-primary" id="analyzeBtn" onclick="submitAnalysis()">
-                    <span>Analyser</span>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </button>
+        <textarea id="textInput" placeholder="Collez ici un texte, une déclaration ou une citation à déconstruire…"></textarea>
+        <div class="predict-zone" id="predictZone" style="display:none">
+            <div class="predict-label">
+                <span style="display:flex;align-items:center;gap:.6rem">
+                    <span class="predict-label-txt">Votre hypothèse avant de lancer l'analyse</span>
+                    <a class="predict-help-btn" href="/apprendre.html">? Voir les fiches</a>
+                </span>
+                <span class="predict-xp-hint" id="predictXpHint"></span>
             </div>
+            <select id="predictSel" class="predict-sel" onchange="onPredictChange(this.value)">
+                <option value="">Choisir un piège…</option>
+                <option value="NONE">Aucun piège dans ce texte</option>
+            </select>
+        </div>
+        <div class="div1"></div>
+        <div class="btn-row" style="justify-content:flex-end">
+            <button class="btn-primary" id="analyzeBtn" onclick="doAnalysis()">Analyser →</button>
+        </div>
+        <details class="api-det">
+            <summary>Paramètres du modèle</summary>
+            <div class="cfg-bar">
+                <select id="provSel" class="prov-sel" onchange="switchProv(this.value)">
+                    <option value="openrouter">OpenRouter (Gemma 2)</option>
+                    <option value="groq">Groq (Gemma 2)</option>
+                    <option value="simulation">Mode local</option>
+                </select>
+                <input type="password" id="apiKey" class="key-in" placeholder="Clé API" onchange="saveKey(this.value)">
+                <a id="keyLink" href="https://openrouter.ai/keys" target="_blank" style="font-size:.7rem;color:var(--cyan);text-decoration:none">Obtenir ↗</a>
+            </div>
+        </details>
+    </div>
 
-            <details class="api-details">
-                <summary>Paramètres du modèle (OpenRouter / Groq / Mode local)</summary>
-                <div class="config-bar">
-                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <span style="font-size: 0.78rem; color: var(--text-muted);">Moteur :</span>
-                        <select id="providerSelect" class="provider-select" onchange="switchProvider(this.value)">
-                            <option value="openrouter">OpenRouter (Gemma 2)</option>
-                            <option value="groq">Groq (Gemma 2)</option>
-                            <option value="simulation">Mode local (sans clé)</option>
-                        </select>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <input type="password" id="apiKeyInput" class="key-input" placeholder="Clé API (optionnel en mode local)" onchange="saveApiKey(this.value)">
-                        <a id="keyHelperLink" href="https://openrouter.ai/keys" target="_blank" style="font-size: 0.76rem; color: #60a5fa; text-decoration: none;">Obtenir une clé ↗</a>
-                    </div>
+    <div class="loader" id="loader"><div class="spinner"></div><div class="loader-lbl">Analyse en cours…</div></div>
+
+    <div class="resp-wrap" id="respArea">
+        <div class="xp-flash" id="xpFlash"></div>
+        <div class="s-card"><div class="s-head"><span class="s-num">01</span><span class="s-lbl">Idée principale</span></div><div class="s-body" id="rThese"></div></div>
+        <div class="s-card"><div class="s-head"><span class="s-num">02</span><span class="s-lbl">Piège repéré</span></div><div id="rPiege"></div></div>
+        <div class="s-card"><div class="s-head"><span class="s-num">03</span><span class="s-lbl">Question pour prendre du recul</span></div><div class="s-body" id="rContre"></div></div>
+        <div class="s-card"><div class="s-head"><span class="s-num">04</span><span class="s-lbl">Faits, chiffres et opinions</span></div><div id="rFacts"></div></div>
+        <div class="s-card"><div class="s-head"><span class="s-num">05</span><span class="s-lbl">Limites de l'analyse</span></div><div id="rLimCard"></div></div>
+    </div>
+</div>
+
+<footer></footer>
+
+<div id="toast"></div>
+
+<!-- ══ MODAL : Auth ══ -->
+<div id="authModal" class="modal-bd">
+    <div class="modal-box">
+        <div class="modal-hd">
+            <span class="modal-title" id="authModalTitle">Mon compte</span>
+            <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin"  onclick="switchTab('login')">Connexion</button>
+                <button class="auth-tab"         id="tabReg"   onclick="switchTab('register')">Inscription</button>
+            </div>
+            <div class="auth-error" id="authErr"></div>
+            <div class="auth-field">
+                <label class="auth-label">Nom d'utilisateur</label>
+                <input class="auth-input" id="authUser" type="text" placeholder="ex: suzy_ec" autocomplete="username">
+            </div>
+            <div class="auth-field">
+                <label class="auth-label">Mot de passe</label>
+                <input class="auth-input" id="authPass" type="password" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <div class="auth-field" id="promoField" style="display:none">
+                <label class="auth-label">Code promo <span style="color:var(--tx3);font-weight:400">(optionnel)</span></label>
+                <input class="auth-input" id="authPromo" type="text" placeholder="ex: ING5-G1-2026" autocomplete="off" style="font-family:var(--mono)">
+            </div>
+            <button class="auth-submit" id="authSubmit" onclick="submitAuth()">Se connecter</button>
+            <p style="font-size:.76rem;color:var(--tx3);text-align:center;margin-top:.85rem;font-family:var(--mono)">
+                Vos données restent sur ce serveur local.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL : Apprendre ══ -->
+<div id="catalogModal" class="modal-bd">
+    <div class="modal-box wide">
+        <div class="modal-hd">
+            <span class="modal-title">Apprendre · Les 15 pièges argumentatifs</span>
+            <button class="modal-close" onclick="closeModal('catalogModal')">✕</button>
+        </div>
+        <div class="modal-body" id="catalogBody">
+            <p style="color:var(--tx3);font-family:var(--mono);font-size:.76rem;text-align:center">Chargement…</p>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL : Progression ══ -->
+<div id="progModal" class="modal-bd">
+    <div class="modal-box">
+        <div class="modal-hd">
+            <span class="modal-title">Progression</span>
+            <button class="modal-close" onclick="closeModal('progModal')">✕</button>
+        </div>
+        <div class="modal-body" id="progBody"></div>
+    </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════
+const DAILY_QUOTA      = 7;
+const XP_PREDICT_RIGHT = 30;
+const XP_PREDICT_WRONG = 5;
+const XP_DAILY         = 25;
+const XP_WEEKLY        = 20;
+
+const LEVELS = [
+    {name:"Apprenti",    min:0,   max:50  },
+    {name:"Observateur", min:50,  max:150 },
+    {name:"Analyste",    min:150, max:350 },
+    {name:"Critique",    min:350, max:700 },
+    {name:"Expert",      min:700, max:1200},
+    {name:"Maître",      min:1200,max:Infinity},
+];
+
+const DAILY_CHALLENGES = [
+    {text:"Le chômage a bondi à 25% cette année en France ! C'est le pire chiffre de l'histoire moderne.", hint:"Vérification chiffre macroéconomique"},
+    {text:"Si nous autorisons cette première restriction, c'est le début d'une dictature écologique.", hint:"Raisonnement en escalade"},
+    {text:"N'accordez aucun crédit à ses arguments : il a eu des problèmes personnels par le passé.", hint:"Attaque sur la personne"},
+    {text:"Soit vous êtes avec nous, soit vous êtes contre nous. Il n'y a pas de position intermédiaire.", hint:"Faux dilemme"},
+    {text:"Si cette loi n'est pas adoptée, les terroristes agiront librement et personne ne sera en sécurité.", hint:"Appel à la peur"},
+    {text:"Des millions de personnes achètent ce produit chaque jour — ça prouve qu'il est efficace !", hint:"Appel à la popularité"},
+    {text:"On a toujours fait les choses ainsi depuis des décennies, donc c'est forcément la bonne méthode.", hint:"Appel à la tradition"},
+];
+
+const WEEKLY_CHALLENGES = [
+    {id:"wk1", name:"Identifier un faux dilemme",     hint:"Piège du tout noir ou tout blanc",          desc:"Analysez un texte avec choix binaire artificiel",          xp:XP_WEEKLY, codes:["F001","F004"]},
+    {id:"wk2", name:"Repérer une pente glissante",    hint:"Effet boule de neige imaginaire",            desc:"Trouvez un raisonnement aux conséquences extrêmes",         xp:XP_WEEKLY, codes:["F002"]},
+    {id:"wk3", name:"Vérifier un chiffre économique", hint:"Données chiffrées et sources officielles",   desc:"Analysez un texte avec indicateur macroéconomique",         xp:XP_WEEKLY, codes:["F007","F014"]},
+    {id:"wk4", name:"Déconstruire un ad hominem",     hint:"Attaque personnelle au lieu de l'argument", desc:"Repérez une critique qui vise la personne, pas l'argument", xp:XP_WEEKLY, codes:["F003","F008"]},
+    {id:"wk5", name:"Appel à la peur détecté",        hint:"Faire paniquer pour forcer l'accord",        desc:"Identifiez un texte exploitant la crainte pour convaincre", xp:XP_WEEKLY, codes:["F009","F011"]},
+];
+
+const EXAMPLES = {
+    1:"Le chômage a explosé de 25% à cause du gouvernement ! Soit on coupe toutes les aides, soit l'économie fait faillite d'ici six mois.",
+    2:"Si nous autorisons cette restriction environnementale, c'est le début d'une dictature où l'État décidera de chaque détail de notre vie.",
+    3:"L'inflation a atteint 12% sur les produits essentiels. Tout le monde constate que l'euro est devenu inutile.",
+    4:"Le chômage a bondi à 25% cette année en France ! C'est le pire chiffre de l'histoire moderne.",
+    5:"N'accordez aucun crédit à ce candidat : il a été arrêté pour ivresse au volant il y a vingt ans.",
+    6:"Si cette loi n'est pas adoptée immédiatement, les terroristes agiront librement et aucun d'entre vous ne sera en sécurité."
+};
+
+// ═══════════════════════════════════════════════════
+// AUTH STATE
+// ═══════════════════════════════════════════════════
+let currentUser = null;        // null = anonymous, object = logged-in
+let catalog = [];              // fallacy catalog loaded from /api/catalog
+let _currentPrediction = '';   // value of prediction selector at time of analysis
+
+function getToken() { return localStorage.getItem('ec_token') || null; }
+function saveToken(t) { localStorage.setItem('ec_token', t); }
+function clearToken() { localStorage.removeItem('ec_token'); }
+
+async function fetchMe() {
+    const tok = getToken();
+    if (!tok) return null;
+    try {
+        const r = await fetch('/api/me', {headers: {Authorization: 'Bearer ' + tok}});
+        if (!r.ok) { clearToken(); return null; }
+        const d = await r.json();
+        return d.user || null;
+    } catch { return null; }
+}
+
+async function init() {
+    const prov = localStorage.getItem('ec_prov') || 'openrouter';
+    document.getElementById('provSel').value = prov;
+    switchProv(prov);
+    try {
+        const r = await fetch('/api/catalog');
+        const d = await r.json();
+        if (d.catalogue) { catalog = d.catalogue; populatePredictSel(); }
+    } catch {}
+    currentUser = await fetchMe();
+    renderUI();
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════
+function renderUI() {
+    renderHeader();
+    renderHero();
+    renderGamification();
+    updatePredictHint();
+    document.getElementById('predictZone').style.display = currentUser ? '' : 'none';
+}
+
+function renderHeader() {
+    const hd = document.getElementById('hdRight');
+    if (currentUser) {
+        const lv = getLv(currentUser.xp);
+        hd.innerHTML = `
+            <span class="xp-pill" onclick="openProgModal()">Niv.${lv.level} · ${currentUser.xp} XP</span>
+            <button class="hd-btn dashboard" onclick="openProgModal()">Tableau de bord</button>
+            <button class="hd-btn" onclick="logout()">Déconnexion</button>`;
+    } else {
+        hd.innerHTML = `
+            <button class="hd-btn" onclick="openAuth('login')">Se connecter</button>
+            <button class="hd-btn primary" onclick="openAuth('register')">S'inscrire</button>`;
+    }
+}
+
+function renderHero() {
+    const area = document.getElementById('heroArea');
+    if (!currentUser) {
+        area.innerHTML = `
+        <div class="hero">
+            <div class="hero-tag">Entraînement à l'esprit critique</div>
+            <h1 class="hero-h1">Et si ce texte<br>vous tendait <em>un piège</em> ?</h1>
+            <p class="hero-sub">Collez un texte, repérez ses pièges, et apprenez à les voir seul — sans qu'on vous dise quoi penser.</p>
+        </div>`;
+    } else {
+        const u = currentUser;
+        const lv = getLv(u.xp);
+        const today = todayStr();
+        const quotaUsed = (u.quota_date === today) ? u.quota_used : 0;
+        const remaining = DAILY_QUOTA - quotaUsed;
+        area.innerHTML = `
+        <div class="hero-auth">
+            <div class="hero-auth-inner">
+                <div class="hero-auth-welcome">
+                    <div class="hw-name">Bonjour, <span>${u.username}</span></div>
+                    <div class="hw-sub">${remaining} analyse${remaining!==1?'s':''} disponible${remaining!==1?'s':''} aujourd'hui</div>
+                </div>
+                <div class="hero-stats">
+                    <div class="hs-item"><div class="hs-val">${u.total_analyses}</div><div class="hs-lbl">Analyses</div></div>
+                    <div class="hs-div"></div>
+                    <div class="hs-item"><div class="hs-val">${u.streak}</div><div class="hs-lbl">Jours série</div></div>
+                    <div class="hs-div"></div>
+                    <div class="hs-item"><div class="hs-val">${u.xp}</div><div class="hs-lbl">XP total</div></div>
+                </div>
+            </div>
+            <div class="level-wrap" style="padding:0 1.5rem">
+                <div class="lv-row">
+                    <span><span class="c">Niv. ${lv.level}</span> — ${lv.name}</span>
+                    <span>${lv.xpIn} / ${lv.xpNeed} XP</span>
+                </div>
+                <div class="xpbar"><div class="xpfill" style="width:${lv.pct}%"></div></div>
+            </div>
+        </div>
+        ${renderDailyHTML(u)}`;
+        // quota dots
+        document.getElementById('quotaRow').style.display = 'flex';
+        const dots = document.getElementById('quotaDots');
+        dots.innerHTML = '';
+        for (let i=0;i<DAILY_QUOTA;i++) {
+            const d=document.createElement('div');
+            d.className='qdot'+(i<quotaUsed?' used':'');
+            dots.appendChild(d);
+        }
+    }
+}
+
+function renderDailyHTML(u) {
+    const idx = getDailyIdx();
+    const ch = DAILY_CHALLENGES[idx];
+    const done = u.daily_challenge_done && u.daily_challenge_date === todayStr();
+    return `<div class="daily-wrap">
+        <div class="daily-card${done?' done':''}" onclick="loadDaily()">
+            <div class="daily-icon">${done?'✅':'⚡'}</div>
+            <div class="daily-body">
+                <div class="daily-title">Défi du jour</div>
+                <div class="daily-text">${done?"Défi complété aujourd'hui !" : '« '+ch.hint+' »'}</div>
+            </div>
+            <div class="daily-xp">${done?'Fait !':'+'+XP_DAILY+' XP'}</div>
+        </div>
+    </div>`;
+}
+
+function renderGamification() {
+    const area = document.getElementById('gamificationArea');
+    if (!currentUser) { area.innerHTML=''; return; }
+    const u = currentUser;
+    const wk = getWeekKey();
+    const done = (u.weekly_done||[]).filter(d=>d.startsWith(wk+':')).map(d=>d.split(':')[1]);
+    let html = '<div class="sec-title">Challenges de la semaine</div><div class="weekly-grid">';
+    WEEKLY_CHALLENGES.forEach(ch => {
+        const isDone = done.includes(ch.id);
+        html += `<div class="wk-item${isDone?' done':''}" onclick="${isDone?'':("showToast('"+ch.desc+"')")}">
+            <div class="wi-lbl">${isDone?'Complété':'À faire'}</div>
+            <div class="wi-name">${ch.name}</div>
+            <div class="wi-hint">${ch.hint}</div>
+            <div class="wi-xp">${isDone?'+'+ch.xp+' XP ✓':'+'+ch.xp+' XP'}</div>
+        </div>`;
+    });
+    html += '</div>';
+    area.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// ANALYSIS
+// ═══════════════════════════════════════════════════
+let _lastAnalysisText = '';
+
+async function doAnalysis() {
+    const input = document.getElementById('textInput').value.trim();
+    if (!input) { showToast("Veuillez saisir un texte."); return; }
+
+    if (currentUser) {
+        const today = todayStr();
+        const used = (currentUser.quota_date===today)?currentUser.quota_used:0;
+        if (used >= DAILY_QUOTA) { showToast(`Quota journalier atteint. Revenez demain !`); return; }
+    }
+
+    _lastAnalysisText = input;
+    const prov = document.getElementById('provSel').value;
+    const key  = document.getElementById('apiKey').value.trim();
+
+    _currentPrediction = document.getElementById('predictSel')?.value || '';
+    document.getElementById('loader').style.display='block';
+    document.getElementById('respArea').style.display='none';
+    document.getElementById('xpFlash').style.display='none';
+    document.getElementById('analyzeBtn').disabled=true;
+
+    try {
+        const r = await fetch('/api/ask',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({texte:input,api_key:key,provider:prov})
+        });
+        const d = await r.json();
+        if(!r.ok) throw new Error(d.error||'Erreur serveur');
+        await renderResult(d, prov, input);
+    } catch(e) {
+        showToast('Erreur : '+e.message);
+    } finally {
+        document.getElementById('loader').style.display='none';
+        document.getElementById('analyzeBtn').disabled=false;
+    }
+}
+
+async function renderResult(data, prov, inputText) {
+    const resp = data.response;
+    if(!resp){ showToast("Aucune réponse valide."); return; }
+
+    // 01 — Idée principale
+    document.getElementById('rThese').textContent = resp.these_principale || 'Non spécifié';
+
+    // 02 — Piège repéré (fusion anciens 02+03)
+    const cat = resp.verification_catalogue_pieges;
+    const decon = resp.deconstruction_logique || '';
+    let fallacyCode = '—';
+    if (cat && cat.est_dans_catalogue) fallacyCode = cat.id_reference || '—';
+    renderBlock02(cat, decon);
+
+    // 03 — Question pour prendre du recul
+    document.getElementById('rContre').textContent = resp.contre_hypothese_pedagogique || 'Non spécifié';
+
+    // 04 — Faits, chiffres et opinions (fusion anciens 05+06)
+    renderBlock04(resp.verification_donnees_factuelles || '', resp.limites_analyse || '');
+
+    // 05 — Limites de l'analyse + désaccord
+    renderBlock05(resp.limites_analyse || '');
+
+    document.getElementById('respArea').style.display='block';
+    document.getElementById('respArea').scrollIntoView({behavior:'smooth'});
+
+    if(currentUser) await updateProgress(inputText, fallacyCode);
+}
+
+function renderBlock02(cat, decon) {
+    const box = document.getElementById('rPiege');
+    const fallacyCode = cat?.est_dans_catalogue ? (cat.id_reference || '—') : '—';
+
+    // Ligne de comparaison prédiction
+    let predHTML = '';
+    if (_currentPrediction) {
+        const isRight = _currentPrediction === fallacyCode ||
+                        (_currentPrediction === 'NONE' && (fallacyCode === '—' || !cat?.est_dans_catalogue));
+        const predictedName = _currentPrediction === 'NONE' ? 'Aucun piège'
+            : (catalog.find(c => c.id === _currentPrediction)?.nom_simple || _currentPrediction);
+        const actualName = !cat?.est_dans_catalogue ? 'aucun piège caractérisé'
+            : (cat.nom_simple || fallacyCode);
+        predHTML = `<div class="pred-row ${isRight?'right':'wrong'}">
+            <span>${isRight?'✓':'✗'} Vous : <strong>${predictedName}</strong></span>
+            <span class="pred-sep">·</span>
+            <span>Assistant : <strong>${actualName}</strong></span>
+        </div>`;
+    }
+
+    // Déconstruction (pourquoi ce texte convainc, spécifique au texte)
+    const deconClean = esc(decon).replace(/\bF\d{3,4}\b\s*[:–-]?\s*/g,'').replace(/\n/g,' ').trim();
+    const deconHTML = deconClean ? `<div class="subnote g" style="margin-bottom:.55rem">
+        <strong>Pourquoi ce texte convainc :</strong> ${deconClean}
+    </div>` : '';
+
+    if (!cat || !cat.est_dans_catalogue) {
+        box.innerHTML = predHTML + `<div class="fcard"><p style="color:var(--tx2);font-size:.88rem">${cat?.en_clair || 'Aucun piège caractérisé parmi les 15 catégories.'}</p></div>` + deconHTML;
+        return;
+    }
+
+    box.innerHTML = `${predHTML}
+        <div class="fcard">
+            <div class="ftop"><strong class="fname">${cat.nom_simple}</strong><span class="badge id">${cat.id_reference}</span></div>
+            <p style="font-size:.88rem;color:var(--tx2);margin-bottom:.45rem">${cat.en_clair}</p>
+            ${deconHTML}
+            <details class="fiche-det">
+                <summary>Fiche générique ▾</summary>
+                <div class="fiche-body">
+                    <div class="subnote w"><strong>Pourquoi trompeur :</strong> ${cat.pourquoi_trompeur}</div>
+                    <div class="subnote g"><strong>Comment le repérer :</strong> ${cat.astuce_reconnaitre}</div>
+                    ${cat.exemple_reference?`<div style="font-size:.74rem;color:var(--tx3);margin-top:.35rem">Ex : « ${cat.exemple_reference} »</div>`:''}
                 </div>
             </details>
-        </div>
+        </div>`;
+}
 
-        <div class="loader" id="loader">
-            <div class="spinner"></div>
-            <p>Analyse en cours…</p>
-        </div>
+function renderBlock04(factData, opinionData) {
+    const box = document.getElementById('rFacts');
+    let html = '';
 
-        <div class="response-container" id="responseArea">
-            <div class="metrics-bar">
-                <span class="badge badge-success" id="badgeValid">Format validé</span>
-                <span class="badge" id="badgeModel">Gemma 2</span>
-                <span class="badge" id="badgeProvider">OpenRouter</span>
-                <span class="badge" id="badgeLatency">0 ms</span>
-                <div style="margin-left: auto;">
-                    <button class="chip" onclick="copyFullReport()">Copier l'analyse</button>
-                </div>
-            </div>
-
-            <div class="section-card">
-                <div class="section-header"><span class="step-num">01</span> Idée principale</div>
-                <div class="content-box" id="theseText"></div>
-            </div>
-
-            <div class="section-card">
-                <div class="section-header"><span class="step-num">02</span> Comment le texte tente de convaincre</div>
-                <div class="content-box" id="deconstructionText"></div>
-            </div>
-
-            <div class="section-card">
-                <div class="section-header"><span class="step-num">03</span> Piège identifié (Base F001–F015)</div>
-                <div id="catalogContent"></div>
-            </div>
-
-            <div class="section-card">
-                <div class="section-header"><span class="step-num">04</span> Question pour prendre du recul</div>
-                <div class="content-box" id="contreHypotheseText"></div>
-            </div>
-
-            <div class="section-card">
-                <div class="section-header"><span class="step-num">05</span> Vérification des chiffres (Banque mondiale & Insee)</div>
-                <div id="donneesContainer"></div>
-            </div>
-
-            <div class="section-card">
-                <div class="section-header"><span class="step-num">06</span> Fait vérifiable vs opinion</div>
-                <div class="content-box" id="limitesText"></div>
-            </div>
-        </div>
-    </div>
-
-    <footer>
-        PFE ECE 2026–2027 · Assistant d'esprit critique · Gemma 2 · Banque mondiale & Insee
-    </footer>
-
-    <!-- Modal Catalogue des 15 Pièges Fréquents -->
-    <div id="catalogModal" class="modal-backdrop">
-        <div class="modal-box">
-            <div class="modal-head">
-                <strong style="font-size: 0.95rem;">Les 15 pièges d'argumentation (F001–F015)</strong>
-                <button class="modal-close" onclick="closeCatalogModal()">✕</button>
-            </div>
-            <div id="catalogModalBody" style="padding: 1.4rem; overflow-y: auto; flex: 1;">
-                <p style="color: var(--text-muted); text-align: center;">Chargement...</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Audit SQLite -->
-    <div id="auditModal" class="modal-backdrop">
-        <div class="modal-box">
-            <div class="modal-head">
-                <strong style="font-size: 0.95rem;">Journal d'audit SQLite</strong>
-                <button class="modal-close" onclick="closeAuditModal()">✕</button>
-            </div>
-            <div id="auditModalBody" style="padding: 1.4rem; overflow-y: auto; flex: 1;"></div>
-        </div>
-    </div>
-
-    <script>
-        const EXAMPLES = {
-            1: "Le chômage a explosé de 25% cette année à cause de l'incompétence totale du gouvernement ! Soit nous coupons immédiatement toutes les aides sociales, soit notre économie fera faillite d'ici six mois comme le prouvent tous les experts indépendants.",
-            2: "Si nous autorisons cette première restriction environnementale, c'est le début d'une dictature écologique où l'État décidera de chaque détail de notre vie privée. Ceux qui soutiennent cette mesure sont de toute façon des citadins déconnectés de la réalité du travail.",
-            3: "Selon les dernières déclarations, l'inflation a atteint un record de 12% sur les produits de première nécessité. Tout le monde constate dans son supermarché que l'euro est devenu inutile. Si vous ne partagez pas ce constat, c'est que vous refusez de voir la détresse du peuple.",
-            4: "Le chômage a bondi à 25% cette année en France selon plusieurs déclarations ! C'est le pire chiffre de l'histoire moderne.",
-            5: "N'accordez aucun crédit aux arguments économiques de ce candidat : il a été arrêté pour ivresse au volant il y a vingt ans.",
-            6: "Si cette loi n'est pas adoptée immédiatement, les terroristes agiront librement sur notre territoire et aucun d'entre vous ne sera en sécurité."
-        };
-
-        function setExample(id) {
-            document.getElementById('textInput').value = EXAMPLES[id];
-        }
-
-        function switchProvider(prov) {
-            const keyInput = document.getElementById('apiKeyInput');
-            const link = document.getElementById('keyHelperLink');
-
-            if (prov === 'openrouter') {
-                keyInput.placeholder = "Clé OpenRouter (sk-or-...)";
-                link.href = "https://openrouter.ai/keys";
-                link.textContent = "Clé OpenRouter ↗";
-                link.style.display = "inline";
-                keyInput.value = localStorage.getItem('openrouter_api_key') || "";
-            } else if (prov === 'groq') {
-                keyInput.placeholder = "Clé Groq (gsk_...)";
-                link.href = "https://console.groq.com/keys";
-                link.textContent = "Clé Groq ↗";
-                link.style.display = "inline";
-                keyInput.value = localStorage.getItem('groq_api_key') || "";
-            } else {
-                keyInput.placeholder = "Mode local (aucune clé requise)";
-                link.style.display = "none";
-                keyInput.value = "";
-            }
-            localStorage.setItem('preferred_provider', prov);
-        }
-
-        function saveApiKey(val) {
-            const prov = document.getElementById('providerSelect').value;
-            const cleaned = val ? val.trim() : "";
-
-            if (cleaned.startsWith('sk-or-') || prov === 'openrouter') {
-                if (cleaned) localStorage.setItem('openrouter_api_key', cleaned);
-                else localStorage.removeItem('openrouter_api_key');
-            } else if (cleaned.startsWith('gsk_') || prov === 'groq') {
-                if (cleaned) localStorage.setItem('groq_api_key', cleaned);
-                else localStorage.removeItem('groq_api_key');
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedProv = localStorage.getItem('preferred_provider') || 'openrouter';
-            document.getElementById('providerSelect').value = savedProv;
-            switchProvider(savedProv);
+    const hasNumber = factData && !factData.includes('Aucun chiffre') &&
+                      !factData.includes('sans chiffre') && !factData.includes('Hors périmètre') &&
+                      factData.trim().length > 5;
+    if (hasNumber) {
+        const lines = factData.split('\n');
+        let claimed='', official='', constat='', source='';
+        lines.forEach(l => {
+            const t = l.trim();
+            if(t.includes("Chiffre avancé dans le texte :")) claimed = t.split(':').slice(1).join(':').trim();
+            else if(t.includes("Réalité officielle mesurée :")) official = t.split(':').slice(1).join(':').trim();
+            else if(t.includes("Constat :")) constat = t.split(':').slice(1).join(':').trim();
+            else if(t.includes("Source :")) source = t.split(':').slice(1).join(':').trim();
         });
-
-        async function submitAnalysis() {
-            const input = document.getElementById('textInput').value.trim();
-            if (!input) {
-                alert("Veuillez saisir un texte à analyser.");
-                return;
-            }
-
-            const loader = document.getElementById('loader');
-            const responseArea = document.getElementById('responseArea');
-            const analyzeBtn = document.getElementById('analyzeBtn');
-            const provider = document.getElementById('providerSelect').value;
-            const keyVal = document.getElementById('apiKeyInput').value.trim();
-
-            loader.style.display = 'block';
-            responseArea.style.display = 'none';
-            analyzeBtn.disabled = true;
-
-            try {
-                const res = await fetch('/api/ask', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        texte: input,
-                        api_key: keyVal,
-                        provider: provider
-                    })
-                });
-
-                const data = await res.json();
-                if (!res.ok) {
-                    throw new Error(data.error || "Erreur lors du traitement");
-                }
-
-                renderResponse(data, provider);
-            } catch (err) {
-                alert("Erreur de traitement : " + err.message);
-            } finally {
-                loader.style.display = 'none';
-                analyzeBtn.disabled = false;
-            }
+        if (claimed || official) {
+            html += `<div class="fact-grid">
+                <div class="fact-cell"><div class="fc-lbl">Chiffre cité</div><div class="fc-val red">${claimed||'—'}</div></div>
+                <div class="fact-cell"><div class="fc-lbl">Donnée officielle</div><div class="fc-val grn">${official||'—'}</div></div>
+            </div>
+            ${constat?`<div class="subnote g" style="margin-bottom:.4rem">${constat}</div>`:''}
+            ${source?`<div style="font-size:.74rem;color:var(--tx3);margin-bottom:.5rem">Source : ${source}</div>`:''}`;
+        } else {
+            html += `<div class="s-body" style="margin-bottom:.5rem">${esc(factData)}</div>`;
         }
+    } else {
+        html += `<p style="font-size:.84rem;color:var(--tx3);margin-bottom:.45rem">Aucune donnée chiffrée vérifiable dans ce texte.</p>`;
+    }
 
-        function renderResponse(data, provider) {
-            const resp = data.response;
-            if (!resp) {
-                alert("Aucune réponse valide renvoyée par le modèle.");
-                return;
-            }
+    if (opinionData && opinionData.trim().length > 10) {
+        html += `<div class="subnote" style="margin-top:.4rem">${esc(opinionData).replace(/\n/g,'<br>')}</div>`;
+    }
 
-            document.getElementById('badgeLatency').textContent = `${data.latency_ms} ms`;
-            document.getElementById('badgeValid').textContent = data.is_valid ? 'Format JSON validé' : 'Format JSON partiel';
-            document.getElementById('badgeValid').className = data.is_valid ? 'badge badge-success' : 'badge badge-warning';
+    box.innerHTML = html;
+}
 
-            const provLabel = provider === 'openrouter' ? 'OpenRouter' : (provider === 'groq' ? 'Groq' : 'Mode local');
-            document.getElementById('badgeProvider').textContent = provLabel;
+function renderBlock05(limitesData) {
+    const box = document.getElementById('rLimCard');
+    const limText = limitesData && limitesData.trim().length > 10
+        ? esc(limitesData).replace(/\n/g,'<br>')
+        : "L'assistant peut se tromper, en particulier sur des textes courts, ambigus ou comportant plusieurs pièges imbriqués. Il n'a pas accès au contexte de l'auteur.";
+    const disagreeBtn = currentUser ? `<div style="margin-top:.75rem">
+        <button class="btn-disagree" onclick="toggleDisagree()">Je ne suis pas d'accord avec l'assistant →</button>
+        <div class="disagree-box" id="disagreeBox" style="display:none">
+            <textarea class="disagree-ta" id="disagreeTa" placeholder="En une phrase, pourquoi l'analyse vous semble incorrecte…" rows="2"></textarea>
+            <button class="disagree-submit" onclick="submitDisagree()">Soumettre (+5 XP)</button>
+        </div>
+    </div>` : '';
+    box.innerHTML = `<div class="s-body">${limText}</div>${disagreeBtn}`;
+}
 
-            document.getElementById('theseText').textContent = resp.these_principale || "Non spécifié";
-            const rawDecon = resp.deconstruction_logique || "Aucun piège de raisonnement identifié";
-            const escapedDecon = rawDecon
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/\*\*(.+?)\*\*/g, '<strong style="color: var(--text);">$1</strong>')
-                .replace(/\*(.+?)\*/g, '<em>$1</em>');
-            document.getElementById('deconstructionText').innerHTML = escapedDecon;
+async function updateProgress(inputText, fallacyCode) {
+    const today = todayStr();
 
-            const cat = resp.verification_catalogue_pieges;
-            const catContainer = document.getElementById('catalogContent');
-            if (cat && cat.est_dans_catalogue) {
-                const simpleDefinition = cat.id_reference === 'F005'
-                    ? 'Définition simple : un argument ne devient pas vrai uniquement parce qu’une habitude existe depuis longtemps.'
-                    : (cat.id_reference === 'F014'
-                        ? 'Définition simple : deux faits qui se suivent ne prouvent pas que le premier a causé le second.'
-                        : '');
-                const verificationQuestion = cat.id_reference === 'F005'
-                    ? 'Question de vérification : cette habitude reste-t-elle efficace aujourd’hui avec les données disponibles ?'
-                    : (cat.id_reference === 'F014'
-                        ? 'Question de vérification : existe-t-il une preuve du mécanisme de cause à effet ou un autre facteur commun ?'
-                        : '');
-                catContainer.innerHTML = `
-                    <div class="catalog-box">
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
-                            <strong style="color: var(--text); font-size: 0.98rem;">${cat.nom_simple}</strong>
-                            <span class="badge">${cat.id_reference}</span>
-                        </div>
-                        <p style="color: var(--text-secondary); font-size: 0.92rem;">${cat.en_clair}</p>
-                        <div class="sub-note warn">
-                            <strong>Pourquoi c'est trompeur :</strong> ${cat.pourquoi_trompeur}
-                        </div>
-                        <div class="sub-note good">
-                            <strong>Comment le repérer :</strong> ${cat.astuce_reconnaitre}
-                        </div>
-                        ${simpleDefinition ? `<div class="sub-note" style="border-left-color: var(--cyan);"><strong>Définition simple :</strong> ${simpleDefinition.replace('Définition simple : ', '')}</div>` : ''}
-                        ${verificationQuestion ? `<div class="sub-note warn"><strong>Question à se poser :</strong> ${verificationQuestion.replace('Question de vérification : ', '')}</div>` : ''}
-                        ${cat.exemple_reference ? `
-                        <div style="margin-top: 0.7rem; font-size: 0.8rem; color: var(--text-muted);">
-                            Exemple : « ${cat.exemple_reference} »
-                        </div>` : ''}
-                    </div>
-                `;
-            } else if (cat) {
-                catContainer.innerHTML = `
-                    <div class="catalog-box">
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.45rem;">
-                            <strong style="color: var(--text-secondary); font-size: 0.92rem;">Hors des 15 pièges fréquents</strong>
-                            <span class="badge">Catalogue standard</span>
-                        </div>
-                        <p style="font-size: 0.9rem; color: var(--text-secondary);">${cat.en_clair}</p>
-                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem;">${cat.astuce_reconnaitre}</p>
-                    </div>
-                `;
-            } else {
-                catContainer.innerHTML = `<p style="color: var(--text-muted);">Aucune donnée de catalogue disponible.</p>`;
-            }
-
-            document.getElementById('contreHypotheseText').textContent = resp.contre_hypothese_pedagogique || "Non spécifié";
-
-            const factRaw = resp.verification_donnees_factuelles || "";
-            const donneesBox = document.getElementById('donneesContainer');
-
-            if (factRaw.includes("Chiffre avancé dans le texte") || factRaw.includes("Réalité officielle mesurée") || factRaw.includes("Donnée :")) {
-                const lines = factRaw.split('\n');
-                let ch_texte = "";
-                let ch_officiel = "";
-                let constat = "";
-                let source = "";
-
-                lines.forEach(l => {
-                    const tr = l.trim();
-                    if (tr.includes("Chiffre avancé dans le texte :")) {
-                        ch_texte = tr.split("Chiffre avancé dans le texte :")[1]?.trim() || "";
-                    } else if (tr.includes("Réalité officielle mesurée :")) {
-                        ch_officiel = tr.split("Réalité officielle mesurée :")[1]?.trim() || "";
-                    } else if (tr.includes("Constat :")) {
-                        constat = tr.split("Constat :")[1]?.trim() || "";
-                    } else if (tr.includes("Source :")) {
-                        source = tr.split("Source :")[1]?.trim() || "";
-                    } else if (tr.startsWith("• Donnée :")) {
-                        ch_texte = tr.replace("• Donnée :", "").trim();
-                    } else if (tr.includes("Rapprochement :")) {
-                        constat = tr.replace(/👉|Rapprochement :|⚖️/g, "").trim();
-                    }
-                });
-
-                if (!ch_texte && factRaw) ch_texte = "Chiffre cité dans le texte";
-                if (!ch_officiel) ch_officiel = "7.54 % (France)";
-                if (!constat) constat = "Le chiffre cité s'écarte des séries macroéconomiques officielles.";
-                if (!source) source = "Banque Mondiale & Insee";
-
-                donneesBox.innerHTML = `
-                    <div class="fact-grid">
-                        <div class="fact-stat">
-                            <div class="fact-stat-label">Chiffre cité dans le texte</div>
-                            <div class="fact-stat-val claim">${ch_texte}</div>
-                        </div>
-                        <div class="fact-stat">
-                            <div class="fact-stat-label">Donnée officielle mesurée</div>
-                            <div class="fact-stat-val official">${ch_officiel}</div>
-                        </div>
-                    </div>
-                    <div class="sub-note good" style="margin-top: 0;">${constat}</div>
-                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.6rem;">
-                        Source : ${source}
-                    </div>
-                `;
-            } else if (factRaw.includes("Aucun chiffre") || factRaw.includes("sans chiffre") || factRaw.includes("Aucune donnée chiffrée")) {
-                donneesBox.innerHTML = `
-                    <div class="catalog-box">
-                        <strong style="color: var(--text-secondary); font-size: 0.9rem;">Aucun chiffre précis dans ce texte</strong>
-                        <p style="margin-top: 0.3rem; color: var(--text-muted); font-size: 0.86rem;">
-                            L'auteur exprime un avis ou un jugement général sans statistique vérifiable.
-                        </p>
-                    </div>
-                `;
-            } else if (factRaw.includes("Hors périmètre") || factRaw.includes("hors séries") || factRaw.includes("non rattaché") || factRaw.includes("hors_indicateurs")) {
-                donneesBox.innerHTML = `
-                    <div class="catalog-box">
-                        <strong style="color: var(--warning); font-size: 0.9rem;">Chiffre hors indicateurs suivis</strong>
-                        <p style="margin-top: 0.3rem; color: var(--text-muted); font-size: 0.86rem;">
-                            Ce chiffre ne fait pas partie des 5 indicateurs suivis automatiquement (chômage, inflation, dette, PIB, population).
-                        </p>
-                    </div>
-                `;
-            } else {
-                donneesBox.innerHTML = `<div class="content-box">${factRaw}</div>`;
-            }
-
-            document.getElementById('limitesText').textContent = resp.limites_analyse || "Non spécifié";
-
-            document.getElementById('responseArea').style.display = 'block';
-            document.getElementById('responseArea').scrollIntoView({ behavior: 'smooth' });
+    // XP basé sur la prédiction
+    let xpGain = 0;
+    let reason  = "Analyse sans prédiction";
+    if (_currentPrediction) {
+        const isRight = _currentPrediction === fallacyCode ||
+                        (_currentPrediction === 'NONE' && (fallacyCode === '—' || !fallacyCode));
+        if (isRight) {
+            xpGain = XP_PREDICT_RIGHT;
+            reason = "Prédiction correcte !";
+        } else {
+            xpGain = XP_PREDICT_WRONG;
+            reason = "Prédiction incorrecte (+5 XP quand même)";
         }
+    }
 
-        async function openCatalogModal() {
-            const modal = document.getElementById('catalogModal');
-            modal.style.display = 'flex';
-            const body = document.getElementById('catalogModalBody');
-            body.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Chargement...</p>';
+    // Daily challenge?
+    const dailyIdx = getDailyIdx();
+    const dailyText = DAILY_CHALLENGES[dailyIdx].text.trim();
+    const isDaily = inputText.trim() === dailyText;
+    const alreadyDaily = currentUser.daily_challenge_done && currentUser.daily_challenge_date===today;
+    if(isDaily && !alreadyDaily){ xpGain += XP_DAILY; reason = "Défi du jour accompli !"; }
 
-            try {
-                const res = await fetch('/api/catalog');
-                const data = await res.json();
-                if (data.error) throw new Error(data.error);
-
-                let html = '<div style="display: flex; flex-direction: column; gap: 0.75rem;">';
-                data.catalogue.forEach(item => {
-                    html += `
-                        <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.95rem 1rem;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; gap: 0.5rem;">
-                                <strong style="color: var(--text); font-size: 0.92rem;">${item.id} — ${item.nom_simple}</strong>
-                                <span class="badge">${item.type}</span>
-                            </div>
-                            <p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0.3rem;">${item.en_clair}</p>
-                            <p style="font-size: 0.8rem; color: var(--text-muted);">Piège : ${item.pourquoi_trompeur}</p>
-                            <p style="font-size: 0.78rem; color: var(--success); margin-top: 0.35rem;">Exemple : « ${item.exemple} »</p>
-                        </div>
-                    `;
-                });
-                html += '</div>';
-                body.innerHTML = html;
-            } catch (err) {
-                body.innerHTML = `<p style="color: var(--danger);">Erreur lors du chargement : ${err.message}</p>`;
-            }
+    // Weekly?
+    const wk = getWeekKey();
+    const donePrev = (currentUser.weekly_done||[]).filter(d=>d.startsWith(wk+':')).map(d=>d.split(':')[1]);
+    let weeklyId = null;
+    for(const ch of WEEKLY_CHALLENGES){
+        if(!donePrev.includes(ch.id) && ch.codes.includes(fallacyCode)){
+            weeklyId = ch.id;
+            xpGain += XP_WEEKLY;
+            reason += ` + challenge "${ch.name}"`;
+            break;
         }
+    }
 
-        function closeCatalogModal() {
-            document.getElementById('catalogModal').style.display = 'none';
+    try {
+        const r = await fetch('/api/progress',{
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+getToken()},
+            body: JSON.stringify({xp_gain:xpGain, fallacy_code:fallacyCode,
+                                  text_excerpt:inputText.slice(0,60),
+                                  is_daily:isDaily&&!alreadyDaily, weekly_id:weeklyId})
+        });
+        const d = await r.json();
+        if(r.ok && d.user){
+            currentUser = d.user;
+            renderUI();
+            const flash = document.getElementById('xpFlash');
+            flash.textContent = `+${xpGain} XP — ${reason}`;
+            flash.style.display='block';
+            showToast(`+${xpGain} XP — ${reason}`);
         }
+    } catch(e){ console.error('progress error', e); }
+}
 
-        async function openAuditModal() {
-            const modal = document.getElementById('auditModal');
-            modal.style.display = 'flex';
-            const body = document.getElementById('auditModalBody');
-            body.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Chargement...</p>';
+// ═══════════════════════════════════════════════════
+// PREDICTION HELPERS
+// ═══════════════════════════════════════════════════
+function populatePredictSel() {
+    const sel = document.getElementById('predictSel');
+    if (!sel || !catalog.length) return;
+    while (sel.options.length > 2) sel.remove(2);
+    catalog.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = `${item.type} — ${item.nom_simple || item.type}`;
+        sel.appendChild(opt);
+    });
+}
 
-            try {
-                const res = await fetch('/api/logs');
-                const data = await res.json();
-                if (data.error) throw new Error(data.error);
+function onPredictChange(val) {
+    const sel = document.getElementById('predictSel');
+    sel.classList.toggle('chosen', !!val);
+    updatePredictHint();
+}
 
-                let html = `
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem;">
-                        <div class="fact-stat" style="text-align: center;">
-                            <div class="fact-stat-val" style="color: var(--text); font-size: 1.25rem;">${data.total}</div>
-                            <div class="fact-stat-label">Requêtes tracées</div>
-                        </div>
-                        <div class="fact-stat" style="text-align: center;">
-                            <div class="fact-stat-val" style="color: var(--success); font-size: 1.25rem;">${data.valid_rate}%</div>
-                            <div class="fact-stat-label">Conformité JSON</div>
-                        </div>
-                        <div class="fact-stat" style="text-align: center;">
-                            <div class="fact-stat-val" style="color: #60a5fa; font-size: 1.25rem;">${data.avg_latency_ms} ms</div>
-                            <div class="fact-stat-label">Latence moyenne</div>
-                        </div>
-                    </div>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
-                        <thead>
-                            <tr style="border-bottom: 1px solid var(--border-strong); color: var(--text-muted);">
-                                <th style="padding: 0.5rem;">Heure</th>
-                                <th style="padding: 0.5rem;">Extrait</th>
-                                <th style="padding: 0.5rem;">JSON</th>
-                                <th style="padding: 0.5rem;">Latence</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                `;
+function updatePredictHint() {
+    const hint = document.getElementById('predictXpHint');
+    if (!hint) return;
+    if (!currentUser) { hint.textContent = ''; return; }
+    const val = document.getElementById('predictSel')?.value || '';
+    if (val) {
+        hint.textContent = val === 'NONE' ? '+30 XP si aucun piège confirmé · +5 sinon' : '+30 XP si juste · +5 sinon';
+    } else {
+        hint.textContent = 'Prédire = XP · Ne pas prédire = 0 XP';
+    }
+}
 
-                data.logs.forEach(l => {
-                    const time = l.timestamp.split('T')[1]?.split('.')[0] || l.timestamp;
-                    html += `
-                        <tr style="border-bottom: 1px solid var(--border);">
-                            <td style="padding: 0.5rem; color: var(--text-muted);">${time}</td>
-                            <td style="padding: 0.5rem; color: var(--text-secondary);">${l.question}</td>
-                            <td style="padding: 0.5rem;">${l.is_valid ? '<span style="color: var(--success);">Valide</span>' : '<span style="color: var(--danger);">Invalide</span>'}</td>
-                            <td style="padding: 0.5rem; color: var(--text-muted);">${l.latency_ms} ms</td>
-                        </tr>
-                    `;
-                });
+function toggleDisagree() {
+    const box = document.getElementById('disagreeBox');
+    const isOpen = box.style.display === 'block';
+    box.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) document.getElementById('disagreeTa').focus();
+}
 
-                html += '</tbody></table>';
-                body.innerHTML = html;
-            } catch (err) {
-                body.innerHTML = `<p style="color: var(--danger);">Erreur lors de la lecture SQLite : ${err.message}</p>`;
-            }
+async function submitDisagree() {
+    const text = document.getElementById('disagreeTa').value.trim();
+    if (!text) { showToast('Rédigez votre argument d\'abord.'); return; }
+    if (!currentUser) { openAuth('login'); return; }
+    try {
+        const r = await fetch('/api/progress', {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer '+getToken()},
+            body: JSON.stringify({xp_gain:5, fallacy_code:'DIS',
+                                  text_excerpt:('Désaccord: '+text).slice(0,60),
+                                  is_daily:false, weekly_id:null})
+        });
+        const d = await r.json();
+        if (r.ok && d.user) {
+            currentUser = d.user;
+            renderUI();
+            showToast('+5 XP — désaccord argumenté enregistré !');
         }
+    } catch(e) { console.error(e); }
+    document.getElementById('disagreeBox').style.display = 'none';
+}
 
-        function closeAuditModal() {
-            document.getElementById('auditModal').style.display = 'none';
+// ═══════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════
+let _authMode = 'login';
+
+function openAuth(mode='login'){
+    _authMode = mode;
+    switchTab(mode);
+    document.getElementById('authErr').style.display='none';
+    document.getElementById('authUser').value='';
+    document.getElementById('authPass').value='';
+    document.getElementById('authModal').style.display='flex';
+    setTimeout(()=>document.getElementById('authUser').focus(),80);
+}
+
+function switchTab(tab){
+    _authMode = tab;
+    document.getElementById('tabLogin').className='auth-tab'+(tab==='login'?' active':'');
+    document.getElementById('tabReg').className  ='auth-tab'+(tab==='register'?' active':'');
+    document.getElementById('authSubmit').textContent = tab==='login' ? 'Se connecter' : "Créer mon compte";
+    document.getElementById('authErr').style.display='none';
+    document.getElementById('promoField').style.display = tab==='register' ? '' : 'none';
+}
+
+async function submitAuth(){
+    const username = document.getElementById('authUser').value.trim();
+    const password = document.getElementById('authPass').value;
+    const btn = document.getElementById('authSubmit');
+    const errEl = document.getElementById('authErr');
+    errEl.style.display='none';
+
+    if(!username||!password){ showAuthError("Remplissez les deux champs."); return; }
+
+    btn.disabled=true; btn.textContent='…';
+    try {
+        const route = _authMode==='login' ? '/api/auth/login' : '/api/auth/register';
+        const body = {username, password};
+        if (_authMode === 'register') {
+            const promo = (document.getElementById('authPromo').value||'').trim();
+            if (promo) body.promo_code = promo;
         }
+        const r = await fetch(route,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify(body)
+        });
+        const d = await r.json();
+        if(!r.ok){ showAuthError(d.error||"Erreur"); return; }
+        saveToken(d.token);
+        currentUser = await fetchMe();
+        closeModal('authModal');
+        renderUI();
+        showToast(`Bienvenue, ${d.username} !`);
+    } catch(e){
+        showAuthError("Connexion impossible : "+e.message);
+    } finally {
+        btn.disabled=false;
+        btn.textContent = _authMode==='login' ? 'Se connecter' : "Créer mon compte";
+    }
+}
 
-        function copyFullReport() {
-            const these = document.getElementById('theseText').textContent;
-            const deconstruction = document.getElementById('deconstructionText').textContent;
-            const cat = document.getElementById('catalogContent').innerText;
-            const contre = document.getElementById('contreHypotheseText').textContent;
-            const chiffres = document.getElementById('donneesContainer').innerText;
-            const limites = document.getElementById('limitesText').textContent;
+function showAuthError(msg){
+    const e=document.getElementById('authErr');
+    e.textContent=msg; e.style.display='block';
+}
 
-            const fullText = `### ANALYSE D'ESPRIT CRITIQUE\n\n` +
-                `1. IDÉE PRINCIPALE :\n${these}\n\n` +
-                `2. DÉCONSTRUCTION :\n${deconstruction}\n\n` +
-                `3. PIÈGE IDENTIFIÉ :\n${cat}\n\n` +
-                `4. QUESTION POUR PRENDRE DU RECUL :\n${contre}\n\n` +
-                `5. VÉRIFICATION DES CHIFFRES :\n${chiffres}\n\n` +
-                `6. FAIT VS OPINION :\n${limites}`;
+async function logout(){
+    const tok = getToken();
+    if(tok) await fetch('/api/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+tok}}).catch(()=>{});
+    clearToken(); currentUser=null; renderUI();
+    showToast("Déconnecté.");
+}
 
-            navigator.clipboard.writeText(fullText).then(() => {
-                alert("Analyse copiée dans le presse-papier !");
-            });
+// ═══════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════
+function openCatalog(highlightId) {
+    const url = '/apprendre.html' + (highlightId ? '?id=' + highlightId : '');
+    window.location.href = url;
+}
+
+function renderCatalogBody(body, highlightId) {
+    const seen = new Set();
+    const fiches = catalog.filter(item => {
+        if (seen.has(item.type)) return false;
+        seen.add(item.type);
+        return true;
+    });
+    let html = `<input class="learn-search" id="learnSearch" placeholder="Chercher un piège… (ex : peur, foule, tradition)" oninput="filterLearnCards(this.value)" autocomplete="off">
+<div class="lc-grid" id="learnGrid">`;
+    fiches.forEach(item => {
+        const isHl = item.id === highlightId;
+        const searchText = [item.id, item.nom_simple, item.type, item.en_clair, item.pourquoi_trompeur].join(' ').toLowerCase();
+        html += `<div class="lc-card${isHl?' lc-hl':''}" data-id="${item.id}" data-search="${searchText}">
+            <div class="lc-head">
+                <span class="lc-id">${item.id}</span>
+                <span class="lc-name">${item.nom_simple}</span>
+            </div>
+            <div class="lc-section">
+                <div class="lc-lbl">Définition</div>
+                <div class="lc-txt">${item.en_clair}</div>
+            </div>
+            <div class="lc-section">
+                <div class="lc-lbl">Pourquoi c'est trompeur</div>
+                <div class="lc-txt">${item.pourquoi_trompeur}</div>
+            </div>
+            <div class="lc-section">
+                <div class="lc-lbl">Comment le repérer</div>
+                <div class="lc-astuce">${item.astuce_reconnaitre}</div>
+            </div>
+            ${item.exemple ? `<div class="lc-ex">« ${esc(item.exemple.slice(0,140))}… »</div>` : ''}
+        </div>`;
+    });
+    html += '</div>';
+    body.innerHTML = html;
+    if (highlightId) {
+        setTimeout(() => {
+            const el = body.querySelector(`[data-id="${highlightId}"]`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 150);
+    }
+}
+
+function filterLearnCards(q) {
+    const query = q.toLowerCase();
+    document.querySelectorAll('.lc-card').forEach(card => {
+        const matches = !query || (card.dataset.search || '').includes(query);
+        card.style.display = matches ? '' : 'none';
+    });
+}
+
+function openProgModal(){
+    if(!currentUser){ openAuth('login'); return; }
+    document.getElementById('progModal').style.display='flex';
+    const u = currentUser;
+    const lv = getLv(u.xp);
+    let histHtml = (u.history||[]).slice(0,10).map(h=>
+        `<div class="hist-item"><span class="hist-code">${h.code}</span><span class="hist-text">${h.text}</span><span class="hist-time">${h.time}</span></div>`
+    ).join('') || `<p style="color:var(--tx3);font-size:.8rem;font-family:var(--mono)">Aucune analyse pour l'instant.</p>`;
+    document.getElementById('progBody').innerHTML=`
+        <div class="prog-lv"><div class="prog-lv-num">${lv.level}</div><div class="prog-lv-name">${lv.name}</div></div>
+        <div class="prog-xp-row"><span>${lv.xpIn} XP dans ce niveau</span><span>${lv.xpIn} / ${lv.xpNeed}</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${lv.pct}%"></div></div>
+        <div class="prog-stats">
+            <div class="pstat"><div class="pstat-val">${u.total_analyses}</div><div class="pstat-lbl">Analyses</div></div>
+            <div class="pstat"><div class="pstat-val">${u.xp}</div><div class="pstat-lbl">XP total</div></div>
+            <div class="pstat"><div class="pstat-val">${u.streak}</div><div class="pstat-lbl">Jours série</div></div>
+        </div>
+        <div class="hist-title">Historique récent</div>${histHtml}`;
+}
+
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+['authModal','catalogModal','progModal'].forEach(id=>{
+    document.getElementById(id).addEventListener('click',e=>{ if(e.target.id===id) closeModal(id); });
+});
+
+// Enter key in auth form
+['authUser','authPass'].forEach(id=>{
+    document.getElementById(id).addEventListener('keydown',e=>{ if(e.key==='Enter') submitAuth(); });
+});
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function getLv(xp){
+    for(let i=LEVELS.length-1;i>=0;i--){
+        if(xp>=LEVELS[i].min){
+            const lv=LEVELS[i], next=LEVELS[i+1];
+            const xpIn=xp-lv.min;
+            const xpNeed=next?next.min-lv.min:1;
+            const pct=next?Math.min(100,Math.round(xpIn/xpNeed*100)):100;
+            return {level:i+1,name:lv.name,xpIn,xpNeed,pct};
         }
-    </script>
+    }
+    return {level:1,name:"Apprenti",xpIn:0,xpNeed:50,pct:0};
+}
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function getDailyIdx(){
+    const d=new Date();
+    return (d.getFullYear()*1000+d.getMonth()*31+d.getDate())%DAILY_CHALLENGES.length;
+}
+function getWeekKey(){
+    const d=new Date(), jan1=new Date(d.getFullYear(),0,1);
+    const wk=Math.ceil(((d-jan1)/86400000+jan1.getDay()+1)/7);
+    return `${d.getFullYear()}W${wk}`;
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function setEx(id){ document.getElementById('textInput').value=EXAMPLES[id]; }
+
+function loadDaily(){
+    if(!currentUser||( currentUser.daily_challenge_done&&currentUser.daily_challenge_date===todayStr())) return;
+    document.getElementById('textInput').value = DAILY_CHALLENGES[getDailyIdx()].text;
+    document.getElementById('textInput').scrollIntoView({behavior:'smooth'});
+    showToast("Défi du jour chargé — analysez ce texte pour +"+XP_DAILY+" XP !");
+}
+
+function renderFact(raw){
+    const box=document.getElementById('rFact');
+    if(raw.includes("Chiffre avancé dans le texte")||raw.includes("Réalité officielle")){
+        const lines=raw.split('\n'); let claimed="",official="",constat="",source="";
+        lines.forEach(l=>{const t=l.trim();
+            if(t.includes("Chiffre avancé dans le texte :")) claimed=t.split(':').slice(1).join(':').trim();
+            else if(t.includes("Réalité officielle mesurée :")) official=t.split(':').slice(1).join(':').trim();
+            else if(t.includes("Constat :")) constat=t.split(':').slice(1).join(':').trim();
+            else if(t.includes("Source :")) source=t.split(':').slice(1).join(':').trim();
+        });
+        if(!claimed) claimed="Chiffre cité";
+        if(!official) official="Données officielles";
+        box.innerHTML=`<div class="fact-grid">
+            <div class="fact-cell"><div class="fc-lbl">Chiffre cité</div><div class="fc-val red">${claimed}</div></div>
+            <div class="fact-cell"><div class="fc-lbl">Donnée officielle</div><div class="fc-val grn">${official}</div></div>
+        </div>${constat?`<div class="subnote g">${constat}</div>`:''}
+        ${source?`<div style="font-size:.74rem;color:var(--tx3);margin-top:.45rem">Source : ${source}</div>`:''}`;
+    }else if(raw.includes("Aucun chiffre")||raw.includes("sans chiffre")){
+        box.innerHTML=`<div class="fcard"><p style="color:var(--tx2);font-size:.86rem">Aucun chiffre précis — jugement général non chiffré.</p></div>`;
+    }else if(raw.includes("Hors périmètre")||raw.includes("hors_indicateurs")){
+        box.innerHTML=`<div class="fcard"><p style="color:var(--amber);font-size:.86rem">Chiffre hors des 5 indicateurs suivis.</p></div>`;
+    }else{
+        box.innerHTML=`<div class="s-body">${raw||"Non applicable"}</div>`;
+    }
+}
+
+function copyReport(){
+    const t=[
+        '### ANALYSE',
+        '1. '+document.getElementById('rThese').textContent,
+        '2. '+document.getElementById('rDecon').innerText,
+        '3. '+document.getElementById('rCat').innerText,
+        '4. '+document.getElementById('rContre').textContent,
+        '5. '+document.getElementById('rFact').innerText,
+        '6. '+document.getElementById('rLimites').textContent,
+    ].join('\n\n');
+    navigator.clipboard.writeText(t).then(()=>showToast("Copié !"));
+}
+
+function switchProv(p){
+    const ki=document.getElementById('apiKey'), lk=document.getElementById('keyLink');
+    if(p==='openrouter'){ki.placeholder="Clé OpenRouter (sk-or-…)";lk.href="https://openrouter.ai/keys";lk.textContent="OpenRouter ↗";lk.style.display="inline";ki.value=localStorage.getItem('ec_key_or')||'';}
+    else if(p==='groq'){ki.placeholder="Clé Groq (gsk_…)";lk.href="https://console.groq.com/keys";lk.textContent="Groq ↗";lk.style.display="inline";ki.value=localStorage.getItem('ec_key_groq')||'';}
+    else{ki.placeholder="Mode local";lk.style.display="none";ki.value="";}
+    localStorage.setItem('ec_prov',p);
+}
+
+function saveKey(v){
+    const p=document.getElementById('provSel').value;
+    if(p==='groq') v?localStorage.setItem('ec_key_groq',v):localStorage.removeItem('ec_key_groq');
+    else v?localStorage.setItem('ec_key_or',v):localStorage.removeItem('ec_key_or');
+}
+
+let _toastT;
+function showToast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.style.display='block';
+    clearTimeout(_toastT); _toastT=setTimeout(()=>t.style.display='none',3200);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
 </body>
 </html>
