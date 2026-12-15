@@ -133,7 +133,7 @@
     <nav class="hd-nav">
         <a class="nav-link" href="/">Analyser</a>
         <a class="nav-link active" href="/apprendre.html">Apprendre</a>
-        <a class="nav-link" href="/prof.html">Enseignants</a>
+        <a class="nav-link" id="navProf" href="/prof.html">Enseignants</a>
     </nav>
     <div class="hd-right">
         <a class="hd-btn" href="/">← Retour à l'analyse</a>
@@ -249,7 +249,13 @@ function filter(query) {
     renderAll(results);
 }
 
-window.addEventListener('DOMContentLoaded', init);
+window.addEventListener('DOMContentLoaded', () => {
+    init();
+    if (localStorage.getItem('falax_token')) {
+        const el = document.getElementById('navProf');
+        if (el) el.style.display = 'none';
+    }
+});
 </script>
 </body>
 </html>

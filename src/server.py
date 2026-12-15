@@ -17,7 +17,9 @@ from src.assistant import query_assistant, DEFAULT_MODEL_NAME
 PORT = 8000
 WEB_DIR = Path(__file__).resolve().parent / "web"
 AUTH_DB = Path(__file__).resolve().parent.parent / "users.db"
-PROF_SECRET = os.environ.get('PROF_SECRET', 'prof2026')
+PROF_SECRET   = os.environ.get('PROF_SECRET', 'prof2026')
+QUOTA_DEFAULT = 7    # utilisateurs sans code promo
+QUOTA_PROMO   = 20   # étudiants inscrits avec code promo école
 
 # ── Auth DB init ──────────────────────────────────────────────────────────────
 def _init_auth_db():
@@ -172,12 +174,13 @@ class AssistantHandler(http.server.SimpleHTTPRequestHandler):
             if not user:
                 self._send_json({"error": "Non authentifié"}, status=401)
             else:
-                self._send_json({"user": _user_row_to_dict(user)})
+                d = _user_row_to_dict(user)
+                d['quota_max'] = QUOTA_PROMO if d.get('promo_code') else QUOTA_DEFAULT
+                self._send_json({"user": d})
             return
 
         if self.path == "/api/logs":
             try:
-                import sqlite3
                 from src.logger import DB_PATH
                 if not DB_PATH.exists():
                     self._send_json({"total": 0, "logs": [], "avg_latency_ms": 0, "valid_rate": 100})
@@ -219,58 +222,67 @@ class AssistantHandler(http.server.SimpleHTTPRequestHandler):
             except Exception as e:
                 self._send_json({"error": str(e)}, status=500)
         elif self.path.startswith('/api/prof/stats'):
-            from urllib.parse import urlparse, parse_qs
-            params = parse_qs(urlparse(self.path).query)
-            promo = params.get('promo', [''])[0].strip()
-            key   = params.get('key',   [''])[0].strip()
-            if key != PROF_SECRET:
-                self._send_json({"error": "Clé incorrecte"}, status=401)
-                return
-            if not promo:
-                self._send_json({"error": "Code promo manquant"}, status=400)
-                return
-            conn = sqlite3.connect(AUTH_DB)
-            rows = conn.execute(
-                "SELECT username, xp, total_analyses, streak, history, weekly_done "
-                "FROM users WHERE promo_code=?", (promo,)
-            ).fetchall()
-            conn.close()
-            students = []
-            global_fallacies = {}
-            for username, xp, total_analyses, streak, history_json, weekly_json in rows:
-                try: history = json.loads(history_json or '[]')
-                except: history = []
-                try: weekly = json.loads(weekly_json or '[]')
-                except: weekly = []
-                fallacy_counts = {}
-                for entry in history:
-                    code = entry.get('code', '—')
-                    if code and code != '—':
-                        fallacy_counts[code] = fallacy_counts.get(code, 0) + 1
-                        global_fallacies[code] = global_fallacies.get(code, 0) + 1
-                students.append({
-                    'username': username,
-                    'xp': xp,
-                    'total_analyses': total_analyses,
-                    'streak': streak,
-                    'weekly_done': len(weekly),
+            try:
+                from urllib.parse import urlparse, parse_qs
+                params = parse_qs(urlparse(self.path).query)
+                promo = params.get('promo', [''])[0].strip()
+                key   = params.get('key',   [''])[0].strip()
+                if key != PROF_SECRET:
+                    self._send_json({"error": "Clé incorrecte"}, status=401)
+                    return
+                if not promo:
+                    self._send_json({"error": "Code promo manquant"}, status=400)
+                    return
+                conn = sqlite3.connect(AUTH_DB)
+                rows = conn.execute(
+                    "SELECT username, xp, total_analyses, streak, history, weekly_done, last_analysis_date "
+                    "FROM users WHERE promo_code=?", (promo,)
+                ).fetchall()
+                conn.close()
+                students = []
+                global_fallacies = {}
+                thirty_days_ago = (datetime.utcnow() - timedelta(days=30)).strftime('%Y-%m-%d')
+                fourteen_days_ago = (datetime.utcnow() - timedelta(days=14)).strftime('%Y-%m-%d')
+                for username, xp, total_analyses, streak, history_json, weekly_json, last_date in rows:
+                    try: history = json.loads(history_json or '[]')
+                    except: history = []
+                    try: weekly = json.loads(weekly_json or '[]')
+                    except: weekly = []
+                    for entry in history:
+                        code = entry.get('code', '—')
+                        if code and code != '—':
+                            global_fallacies[code] = global_fallacies.get(code, 0) + 1
+                    students.append({
+                        'username': username,
+                        'xp': xp,
+                        'total_analyses': total_analyses,
+                        'streak': streak,
+                        'weekly_done': len(weekly),
+                        'last_analysis_date': last_date or None,
+                        'inactive_14d': bool(last_date and last_date < fourteen_days_ago),
+                    })
+                if not students:
+                    self._send_json({'promo': promo, 'count': 0, 'active_30d': 0, 'predict_rate': 0, 'students': [], 'fallacy_distribution': {}})
+                    return
+                count = len(students)
+                active_30d = sum(1 for s in students if s['last_analysis_date'] and s['last_analysis_date'] >= thirty_days_ago)
+                total_analyses_sum = sum(s['total_analyses'] for s in students)
+                total_xp_sum = sum(s['xp'] for s in students)
+                predict_rate = round(min(100, total_xp_sum / (total_analyses_sum * 30) * 100)) if total_analyses_sum > 0 else 0
+                avg_analyses = round(total_analyses_sum / count, 1)
+                avg_weekly   = round(sum(s['weekly_done'] for s in students) / count, 1)
+                self._send_json({
+                    'promo': promo,
+                    'count': count,
+                    'active_30d': active_30d,
+                    'predict_rate': predict_rate,
+                    'avg_analyses': avg_analyses,
+                    'avg_weekly': avg_weekly,
+                    'fallacy_distribution': global_fallacies,
+                    'students': students
                 })
-            if not students:
-                self._send_json({'promo': promo, 'count': 0, 'students': [], 'fallacy_distribution': {}})
-                return
-            count = len(students)
-            avg_xp       = round(sum(s['xp']              for s in students) / count)
-            avg_analyses = round(sum(s['total_analyses']   for s in students) / count, 1)
-            avg_weekly   = round(sum(s['weekly_done']      for s in students) / count, 1)
-            self._send_json({
-                'promo': promo,
-                'count': count,
-                'avg_xp': avg_xp,
-                'avg_analyses': avg_analyses,
-                'avg_weekly': avg_weekly,
-                'fallacy_distribution': global_fallacies,
-                'students': students
-            })
+            except Exception as e:
+                self._send_json({"error": str(e)}, status=500)
         else:
             super().do_GET()
 
@@ -329,6 +341,23 @@ class AssistantHandler(http.server.SimpleHTTPRequestHandler):
             self._send_json({"token": token, "username": username})
             return
 
+        # ── POST /api/auth/set-promo ──────────────────────────────────────────
+        if self.path == "/api/auth/set-promo":
+            user = _get_user_from_token(self._token())
+            if not user:
+                self._send_json({"error": "Non authentifié"}, status=401)
+                return
+            data = self._read_json()
+            if not data:
+                return
+            promo = (data.get('promo_code') or '').strip()[:30]
+            user_dict = _user_row_to_dict(user)
+            conn = sqlite3.connect(AUTH_DB)
+            conn.execute("UPDATE users SET promo_code=? WHERE id=?", (promo, user_dict['id']))
+            conn.commit(); conn.close()
+            self._send_json({"ok": True, "promo_code": promo})
+            return
+
         # ── POST /api/auth/logout ─────────────────────────────────────────────
         if self.path == "/api/auth/logout":
             token = self._token()
@@ -361,7 +390,8 @@ class AssistantHandler(http.server.SimpleHTTPRequestHandler):
             # Quota
             quota_date = user_dict.get('quota_date')
             quota_used = user_dict.get('quota_used', 0) if quota_date == today else 0
-            if quota_used >= 7:
+            quota_max = QUOTA_PROMO if user_dict.get('promo_code') else QUOTA_DEFAULT
+            if quota_used >= quota_max:
                 self._send_json({"error": "Quota journalier atteint."}, status=429)
                 return
             quota_used += 1

@@ -329,7 +329,7 @@
     <nav class="hd-nav">
         <a class="nav-link active" href="/">Analyser</a>
         <a class="nav-link" href="/apprendre.html">Apprendre</a>
-        <a class="nav-link" href="/prof.html">Enseignants</a>
+        <a class="nav-link" id="navProf" href="/prof.html">Enseignants</a>
     </nav>
     <div class="hd-right" id="hdRight">
         <!-- filled by JS -->
@@ -448,7 +448,7 @@
 <div id="progModal" class="modal-bd">
     <div class="modal-box">
         <div class="modal-hd">
-            <span class="modal-title">Progression</span>
+            <span class="modal-title">Mon profil</span>
             <button class="modal-close" onclick="closeModal('progModal')">✕</button>
         </div>
         <div class="modal-body" id="progBody"></div>
@@ -459,9 +459,18 @@
 // ═══════════════════════════════════════════════════
 // CONFIG
 // ═══════════════════════════════════════════════════
-const DAILY_QUOTA      = 7;
+const DAILY_QUOTA      = 7;  // fallback côté JS (la vraie limite vient du serveur via quota_max)
+const ANON_QUOTA       = 3;  // analyses/jour sans compte
+function getQuota(){ return (currentUser && currentUser.quota_max) ? currentUser.quota_max : DAILY_QUOTA; }
+function getAnonUsage(){
+    try{ const d=JSON.parse(localStorage.getItem('falax_anon')||'{}'); return d.date===todayStr()?(d.used||0):0; }
+    catch{ return 0; }
+}
+function incAnonUsage(){
+    localStorage.setItem('falax_anon', JSON.stringify({date:todayStr(), used:getAnonUsage()+1}));
+}
 const XP_PREDICT_RIGHT = 30;
-const XP_PREDICT_WRONG = 5;
+const XP_PREDICT_WRONG = 0;
 const XP_DAILY         = 25;
 const XP_WEEKLY        = 20;
 
@@ -549,13 +558,16 @@ function renderUI() {
 
 function renderHeader() {
     const hd = document.getElementById('hdRight');
+    const navProf = document.getElementById('navProf');
     if (currentUser) {
+        if (navProf) navProf.style.display = 'none';
         const lv = getLv(currentUser.xp);
         hd.innerHTML = `
             <span class="xp-pill" onclick="openProgModal()">Niv.${lv.level} · ${currentUser.xp} XP</span>
-            <button class="hd-btn dashboard" onclick="openProgModal()">Tableau de bord</button>
+            <button class="hd-btn dashboard" onclick="openProgModal()">Mon profil</button>
             <button class="hd-btn" onclick="logout()">Déconnexion</button>`;
     } else {
+        if (navProf) navProf.style.display = '';
         hd.innerHTML = `
             <button class="hd-btn" onclick="openAuth('login')">Se connecter</button>
             <button class="hd-btn primary" onclick="openAuth('register')">S'inscrire</button>`;
@@ -569,20 +581,29 @@ function renderHero() {
         <div class="hero">
             <div class="hero-tag">Entraînement à l'esprit critique</div>
             <h1 class="hero-h1">Et si ce texte<br>vous tendait <em>un piège</em> ?</h1>
-            <p class="hero-sub">Collez un texte, repérez ses pièges, et apprenez à les voir seul — sans qu'on vous dise quoi penser.</p>
+            <p class="hero-sub">Collez un texte, repérez ses pièges, et apprenez à les voir seul sans qu'on vous dise quoi penser.</p>
         </div>`;
+        // quota dots pour anonyme (3/jour)
+        const anonUsed = getAnonUsage();
+        document.getElementById('quotaRow').style.display = 'flex';
+        const dots = document.getElementById('quotaDots');
+        dots.innerHTML = '';
+        for (let i=0;i<ANON_QUOTA;i++) {
+            const d=document.createElement('div');
+            d.className='qdot'+(i<anonUsed?' used':'');
+            dots.appendChild(d);
+        }
     } else {
         const u = currentUser;
         const lv = getLv(u.xp);
-        const today = todayStr();
-        const quotaUsed = (u.quota_date === today) ? u.quota_used : 0;
-        const remaining = DAILY_QUOTA - quotaUsed;
+        const promoTag = u.promo_code
+            ? `<span style="font-family:var(--mono);font-size:.72rem;color:var(--cyan);background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);border-radius:4px;padding:.1rem .45rem;margin-left:.5rem">${u.promo_code}</span>`
+            : '';
         area.innerHTML = `
         <div class="hero-auth">
             <div class="hero-auth-inner">
                 <div class="hero-auth-welcome">
-                    <div class="hw-name">Bonjour, <span>${u.username}</span></div>
-                    <div class="hw-sub">${remaining} analyse${remaining!==1?'s':''} disponible${remaining!==1?'s':''} aujourd'hui</div>
+                    <div class="hw-name">Bonjour, <span>${u.username}</span>${promoTag}</div>
                 </div>
                 <div class="hero-stats">
                     <div class="hs-item"><div class="hs-val">${u.total_analyses}</div><div class="hs-lbl">Analyses</div></div>
@@ -601,15 +622,7 @@ function renderHero() {
             </div>
         </div>
         ${renderDailyHTML(u)}`;
-        // quota dots
-        document.getElementById('quotaRow').style.display = 'flex';
-        const dots = document.getElementById('quotaDots');
-        dots.innerHTML = '';
-        for (let i=0;i<DAILY_QUOTA;i++) {
-            const d=document.createElement('div');
-            d.className='qdot'+(i<quotaUsed?' used':'');
-            dots.appendChild(d);
-        }
+        document.getElementById('quotaRow').style.display = 'none';
     }
 }
 
@@ -661,7 +674,13 @@ async function doAnalysis() {
     if (currentUser) {
         const today = todayStr();
         const used = (currentUser.quota_date===today)?currentUser.quota_used:0;
-        if (used >= DAILY_QUOTA) { showToast(`Quota journalier atteint. Revenez demain !`); return; }
+        if (used >= getQuota()) { showToast(`Quota journalier atteint. Revenez demain !`); return; }
+    } else {
+        if (getAnonUsage() >= ANON_QUOTA) {
+            showToast(`Limite de ${ANON_QUOTA} analyses sans compte. Inscrivez-vous pour continuer !`);
+            openAuth('register');
+            return;
+        }
     }
 
     _lastAnalysisText = input;
@@ -683,6 +702,7 @@ async function doAnalysis() {
         const d = await r.json();
         if(!r.ok) throw new Error(d.error||'Erreur serveur');
         await renderResult(d, prov, input);
+        if (!currentUser) { incAnonUsage(); renderHero(); }
     } catch(e) {
         showToast('Erreur : '+e.message);
     } finally {
@@ -741,9 +761,18 @@ function renderBlock02(cat, decon) {
     }
 
     // Déconstruction (pourquoi ce texte convainc, spécifique au texte)
-    const deconClean = esc(decon).replace(/\bF\d{3,4}\b\s*[:–-]?\s*/g,'').replace(/\n/g,' ').trim();
-    const deconHTML = deconClean ? `<div class="subnote g" style="margin-bottom:.55rem">
-        <strong>Pourquoi ce texte convainc :</strong> ${deconClean}
+    const deconClean = decon
+        .replace(/\*\*/g, '')          // gras markdown **
+        .replace(/\*/g, '')            // italique markdown *
+        .replace(/\[([^\]]*)\]/g, '$1') // [texte] → texte (ou [] → vide)
+        .replace(/^[-–•]\s*/gm, '')    // puces en début de ligne
+        .replace(/\bF\d{3,4}\b\s*[:–-]?\s*/g, '') // codes F001 etc.
+        .replace(/\n/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    const deconCleanEsc = esc(deconClean);
+    const deconHTML = deconCleanEsc ? `<div class="subnote g" style="margin-bottom:.55rem">
+        <strong>Pourquoi ce texte convainc :</strong> ${deconCleanEsc}
     </div>` : '';
 
     if (!cat || !cat.est_dans_catalogue) {
@@ -834,7 +863,7 @@ async function updateProgress(inputText, fallacyCode) {
             reason = "Prédiction correcte !";
         } else {
             xpGain = XP_PREDICT_WRONG;
-            reason = "Prédiction incorrecte (+5 XP quand même)";
+            reason = "Prédiction incorrecte";
         }
     }
 
@@ -871,7 +900,7 @@ async function updateProgress(inputText, fallacyCode) {
             currentUser = d.user;
             renderUI();
             const flash = document.getElementById('xpFlash');
-            flash.textContent = `+${xpGain} XP — ${reason}`;
+            flash.textContent = xpGain > 0 ? `+${xpGain} XP — ${reason}` : reason;
             flash.style.display='block';
             showToast(`+${xpGain} XP — ${reason}`);
         }
@@ -905,9 +934,9 @@ function updatePredictHint() {
     if (!currentUser) { hint.textContent = ''; return; }
     const val = document.getElementById('predictSel')?.value || '';
     if (val) {
-        hint.textContent = val === 'NONE' ? '+30 XP si aucun piège confirmé · +5 sinon' : '+30 XP si juste · +5 sinon';
+        hint.textContent = '+30 XP si juste · 0 sinon';
     } else {
-        hint.textContent = 'Prédire = XP · Ne pas prédire = 0 XP';
+        hint.textContent = 'Prédire juste = +30 XP · Faux ou absent = 0 XP';
     }
 }
 
@@ -1079,7 +1108,21 @@ function openProgModal(){
     let histHtml = (u.history||[]).slice(0,10).map(h=>
         `<div class="hist-item"><span class="hist-code">${h.code}</span><span class="hist-text">${h.text}</span><span class="hist-time">${h.time}</span></div>`
     ).join('') || `<p style="color:var(--tx3);font-size:.8rem;font-family:var(--mono)">Aucune analyse pour l'instant.</p>`;
+    const promoVal = u.promo_code || '';
+    const promoLine = promoVal
+        ? `<div style="margin:.4rem 0 1rem;font-family:var(--mono);font-size:.76rem;color:var(--tx3)">
+               Promo : <span style="color:var(--cyan);font-weight:600">${esc(promoVal)}</span>
+           </div>`
+        : `<div style="display:flex;align-items:center;gap:.5rem;margin:.4rem 0 1rem;font-family:var(--mono);font-size:.76rem;color:var(--tx3)">
+               Promo :
+               <input id="promoInp" placeholder="ex: ING5-G1-2026"
+                   style="background:var(--bg3);border:1px solid var(--brd);border-radius:5px;color:var(--cyan);font-family:var(--mono);font-size:.76rem;padding:.18rem .45rem;width:150px;outline:none"
+                   onkeydown="if(event.key==='Enter')savePromo()">
+               <button onclick="savePromo()" style="background:transparent;border:1px solid var(--brd);color:var(--tx2);font-size:.7rem;padding:.18rem .5rem;border-radius:5px;cursor:pointer;font-family:var(--sans)">Enregistrer</button>
+           </div>`;
     document.getElementById('progBody').innerHTML=`
+        <div style="font-family:var(--mono);font-size:.82rem;color:var(--tx2);margin-bottom:.2rem">${u.username}</div>
+        ${promoLine}
         <div class="prog-lv"><div class="prog-lv-num">${lv.level}</div><div class="prog-lv-name">${lv.name}</div></div>
         <div class="prog-xp-row"><span>${lv.xpIn} XP dans ce niveau</span><span>${lv.xpIn} / ${lv.xpNeed}</span></div>
         <div class="prog-bar"><div class="prog-fill" style="width:${lv.pct}%"></div></div>
@@ -1089,6 +1132,22 @@ function openProgModal(){
             <div class="pstat"><div class="pstat-val">${u.streak}</div><div class="pstat-lbl">Jours série</div></div>
         </div>
         <div class="hist-title">Historique récent</div>${histHtml}`;
+}
+
+async function savePromo(){
+    const val = (document.getElementById('promoInp')?.value || '').trim();
+    const r = await fetch('/api/auth/set-promo', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json', 'Authorization':'Bearer '+getToken()},
+        body: JSON.stringify({promo_code: val})
+    });
+    if (r.ok) {
+        currentUser = await fetchMe();
+        openProgModal();
+        // met à jour le badge promo dans le hero
+        renderHero();
+        showToast(val ? `Promo enregistrée : ${val}` : 'Promo supprimée.');
+    }
 }
 
 function closeModal(id){ document.getElementById(id).style.display='none'; }

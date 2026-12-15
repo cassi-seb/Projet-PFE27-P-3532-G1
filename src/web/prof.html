@@ -3,145 +3,109 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Falax : Tableau de bord professoral</title>
+<title>Falax · Tableau de bord enseignant</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
     --bg:#07080c; --bg2:#0f1117; --bg3:#1a1d27;
     --cyan:#38bdf8; --tx1:#e2e8f0; --tx2:#94a3b8; --tx3:#475569;
     --brd:#1e2335; --mono:'JetBrains Mono',monospace; --sans:'Inter',system-ui,sans-serif;
-    --red:#f87171; --green:#4ade80; --yellow:#fbbf24;
+    --red:#f87171; --green:#4ade80; --yellow:#fbbf24; --purple:#a78bfa;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--tx1);font-family:var(--sans);min-height:100vh;display:flex;flex-direction:column}
 a{color:var(--cyan)}
 
-/* ── HEADER ─────────────────────────────────────────────────────────────────── */
-header{
-    padding:0 2rem;height:60px;display:flex;align-items:center;gap:0;
-    border-bottom:1px solid var(--brd);position:sticky;top:0;background:var(--bg);z-index:50;
-}
-.brand-mark{display:flex;align-items:center;gap:.5rem;text-decoration:none;margin-right:2.25rem;flex-shrink:0}
-.brand-word{font-family:var(--mono);font-weight:700;font-size:1.05rem;letter-spacing:-.02em;color:var(--tx1)}
+/* ── HEADER ── */
+header{padding:0 2rem;height:60px;display:flex;align-items:center;gap:0;border-bottom:1px solid var(--brd);position:sticky;top:0;background:var(--bg);z-index:50}
+.brand-mark{display:flex;align-items:center;gap:0;text-decoration:none;cursor:pointer;flex-shrink:0;margin-right:2.25rem}
+.brand-word{font-family:var(--mono);font-size:1.3rem;font-weight:700;font-style:italic;color:var(--tx1);letter-spacing:-.03em;line-height:1}
 .hd-nav{display:flex;align-items:center;gap:1.75rem;flex:1}
 .nav-link{font-size:.875rem;color:var(--tx2);text-decoration:none;font-weight:500;transition:color .15s}
 .nav-link:hover{color:var(--tx1)}
 .nav-link.active{color:var(--cyan)}
 .hd-right{display:flex;align-items:center;gap:.7rem}
-.hd-btn{
-    background:transparent;border:1px solid var(--brd);color:var(--tx2);
-    padding:.42rem .95rem;border-radius:6px;cursor:pointer;font-size:.84rem;font-family:var(--sans);
-    transition:all .15s;
-}
+.hd-btn{background:transparent;border:1px solid var(--brd);color:var(--tx2);padding:.42rem .95rem;border-radius:6px;cursor:pointer;font-size:.84rem;font-family:var(--sans);transition:all .15s}
 .hd-btn:hover{border-color:var(--cyan);color:var(--tx1)}
-.hd-btn.primary{background:var(--cyan);border-color:var(--cyan);color:#07080c;font-weight:600}
-.hd-btn.primary:hover{background:#7dd3fc}
 
-/* ── BACKGROUND DECORATION ────────────────────────────────────────────────── */
+/* ── BACKGROUND ── */
 .bg-deco{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .bg-cap{position:absolute;fill:#94a3b8}
 
-/* ── LOGIN SCREEN ─────────────────────────────────────────────────────────── */
-.login-wrap{
-    flex:1;display:flex;align-items:center;justify-content:center;padding:2rem
-}
-.login-box{
-    background:var(--bg2);border:1px solid var(--brd);border-radius:14px;
-    padding:2.5rem 2rem;width:100%;max-width:400px
-}
+/* ── LOGIN ── */
+.login-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem}
+.login-box{background:var(--bg2);border:1px solid var(--brd);border-radius:14px;padding:2.5rem 2rem;width:100%;max-width:400px}
 .login-box h2{font-size:1.1rem;font-weight:700;margin-bottom:.3rem}
 .login-box .sub{font-size:.8rem;color:var(--tx3);margin-bottom:1.8rem;font-family:var(--mono)}
 .lf-label{font-size:.78rem;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
-.lf-input{
-    width:100%;background:var(--bg3);border:1px solid var(--brd);border-radius:8px;
-    color:var(--tx1);padding:.62rem .85rem;font-size:.88rem;font-family:var(--sans);margin-bottom:1rem;
-}
+.lf-input{width:100%;background:var(--bg3);border:1px solid var(--brd);border-radius:8px;color:var(--tx1);padding:.62rem .85rem;font-size:.88rem;font-family:var(--sans);margin-bottom:1rem}
 .lf-input:focus{outline:none;border-color:var(--cyan)}
 .lf-input.mono{font-family:var(--mono)}
-.lf-btn{
-    width:100%;background:var(--cyan);border:none;color:#07080c;font-weight:700;
-    padding:.7rem;border-radius:8px;cursor:pointer;font-size:.9rem;font-family:var(--sans);transition:background .15s;
-}
+.lf-btn{width:100%;background:var(--cyan);border:none;color:#07080c;font-weight:700;padding:.7rem;border-radius:8px;cursor:pointer;font-size:.9rem;font-family:var(--sans);transition:background .15s}
 .lf-btn:hover{background:#7dd3fc}
-.lf-err{
-    background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);
-    border-radius:8px;padding:.6rem .85rem;font-size:.8rem;color:var(--red);
-    margin-bottom:1rem;display:none
-}
+.lf-err{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);border-radius:8px;padding:.6rem .85rem;font-size:.8rem;color:var(--red);margin-bottom:1rem;display:none}
 
-/* ── DASHBOARD ────────────────────────────────────────────────────────────── */
+/* ── DASHBOARD ── */
 #dashboard{display:none}
 main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;flex:1;width:100%}
 .dash-hd{margin-bottom:2rem}
 .dash-hd h1{font-size:1.4rem;font-weight:700}
-.dash-hd .promo-tag{
-    display:inline-block;font-family:var(--mono);font-size:.8rem;color:var(--cyan);
-    background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);
-    border-radius:4px;padding:.15rem .5rem;margin-left:.6rem;vertical-align:middle
-}
-.dash-hd .sub{font-size:.82rem;color:var(--tx3);margin-top:.35rem}
+.promo-tag{display:inline-block;font-family:var(--mono);font-size:.8rem;color:var(--cyan);background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);border-radius:4px;padding:.15rem .5rem;margin-left:.6rem;vertical-align:middle}
+.dash-hd .sub{font-size:.78rem;color:var(--tx3);margin-top:.4rem;font-family:var(--mono)}
 
-/* stat tiles */
+/* ── TILES ── */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:2rem}
-.tile{
-    background:var(--bg2);border:1px solid var(--brd);border-radius:12px;
-    padding:1.2rem 1.4rem
-}
-.tile-val{font-family:var(--mono);font-size:1.9rem;font-weight:700;color:var(--cyan);letter-spacing:-.04em}
-.tile-lbl{font-size:.72rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-top:.3rem}
+.tile{background:var(--bg2);border:1px solid var(--brd);border-radius:12px;padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:.2rem}
+.tile-val{font-family:var(--mono);font-size:1.9rem;font-weight:700;color:var(--cyan);letter-spacing:-.04em;line-height:1}
+.tile-sub{font-family:var(--mono);font-size:.7rem;color:var(--tx3);margin-top:.05rem}
+.tile-lbl{font-size:.72rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em;margin-top:.4rem}
+.tile-hint{font-size:.7rem;color:var(--tx3);font-family:var(--mono);margin-top:.1rem}
+.tile.soon .tile-val{color:var(--tx3)}
 
-/* section card */
-.card{
-    background:var(--bg2);border:1px solid var(--brd);border-radius:12px;
-    padding:1.4rem 1.6rem;margin-bottom:1.5rem
-}
-.card-title{font-size:.85rem;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1.2rem}
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--brd);border-radius:12px;padding:1.4rem 1.6rem;margin-bottom:1.5rem}
+.card-title{font-size:.82rem;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.card-hint{font-size:.72rem;color:var(--tx3);text-transform:none;letter-spacing:0;font-weight:400}
+.card-note{font-size:.75rem;color:var(--tx3);font-family:var(--mono);margin-bottom:1rem;padding:.5rem .75rem;background:rgba(255,255,255,.025);border-radius:6px;border-left:2px solid var(--brd)}
 
-/* level bars */
-.lv-bars{}
-.lv-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.7rem}
-.lv-name{font-family:var(--mono);font-size:.78rem;color:var(--tx2);width:110px;flex-shrink:0}
-.lv-bar-bg{flex:1;height:8px;background:var(--bg3);border-radius:999px;overflow:hidden}
-.lv-bar-fill{height:100%;background:var(--cyan);border-radius:999px;transition:width .4s}
-.lv-count{font-family:var(--mono);font-size:.78rem;color:var(--tx1);width:28px;text-align:right;flex-shrink:0}
+/* ── COMING SOON ── */
+.soon-block{padding:1.6rem;border:1px dashed rgba(255,255,255,.07);border-radius:10px;display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
+.soon-title{font-family:var(--mono);font-size:.72rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em}
+.soon-desc{font-size:.82rem;color:var(--tx3);line-height:1.6;max-width:580px}
+.soon-pill{display:inline-block;font-family:var(--mono);font-size:.65rem;color:var(--tx3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:.15rem .5rem;margin-top:.2rem}
 
-/* fallacy bars */
-.fl-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.65rem}
-.fl-code{font-family:var(--mono);font-size:.76rem;color:var(--cyan);width:90px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fl-bar-bg{flex:1;height:8px;background:var(--bg3);border-radius:999px;overflow:hidden}
-.fl-bar-fill{height:100%;background:#7c3aed;border-radius:999px;transition:width .4s}
-.fl-cnt{font-family:var(--mono);font-size:.78rem;color:var(--tx2);width:28px;text-align:right;flex-shrink:0}
-.fl-name{font-size:.76rem;color:var(--tx3);min-width:140px;flex-shrink:0}
+/* ── BARS ── */
+.bar-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.7rem}
+.bar-label{font-family:var(--mono);font-size:.76rem;color:var(--tx2);width:120px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-name{font-size:.74rem;color:var(--tx3);min-width:130px;flex-shrink:0}
+.bar-bg{flex:1;height:7px;background:var(--bg3);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .4s}
+.bar-fill.cyan{background:var(--cyan)}
+.bar-fill.purple{background:var(--purple)}
+.bar-fill.red{background:var(--red)}
+.bar-cnt{font-family:var(--mono);font-size:.76rem;color:var(--tx2);width:30px;text-align:right;flex-shrink:0}
 
-/* student table */
+/* ── STUDENT TABLE ── */
 .stu-table{width:100%;border-collapse:collapse;font-size:.82rem}
-.stu-table th{
-    text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;
-    color:var(--tx3);padding:.5rem .8rem;border-bottom:1px solid var(--brd);font-weight:600
-}
+.stu-table th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--tx3);padding:.5rem .8rem;border-bottom:1px solid var(--brd);font-weight:600}
 .stu-table td{padding:.6rem .8rem;border-bottom:1px solid rgba(30,35,53,.6)}
 .stu-table tr:last-child td{border-bottom:none}
 .stu-table tr:hover td{background:rgba(255,255,255,.025)}
 .stu-pseudo{font-family:var(--mono);color:var(--tx1)}
-.stu-xp{font-family:var(--mono);color:var(--cyan)}
-.stu-lv{
-    font-family:var(--mono);font-size:.7rem;
-    background:rgba(56,189,248,.12);color:var(--cyan);
-    border-radius:4px;padding:.1rem .4rem;white-space:nowrap
-}
-.badge-green{color:var(--green)}
-.badge-yellow{color:var(--yellow)}
-.badge-red{color:var(--red)}
+.badge{font-family:var(--mono);font-size:.68rem;border-radius:4px;padding:.1rem .4rem;white-space:nowrap}
+.badge.cyan{background:rgba(56,189,248,.12);color:var(--cyan)}
+.badge.red{background:rgba(248,113,113,.1);color:var(--red)}
+.badge.muted{background:rgba(255,255,255,.04);color:var(--tx3)}
+.privacy-mask{padding:1.6rem;text-align:center;color:var(--tx3);font-family:var(--mono);font-size:.78rem;border:1px dashed rgba(255,255,255,.07);border-radius:10px}
 
-footer{
-    text-align:center;padding:1.5rem;color:var(--tx3);font-size:.75rem;font-family:var(--mono);
-    border-top:1px solid var(--brd)
-}
+footer{text-align:center;padding:1.5rem;color:var(--tx3);font-size:.75rem;font-family:var(--mono);border-top:1px solid var(--brd)}
 </style>
 </head>
 <body>
 
-<!-- Background decoration -->
 <div class="bg-deco" aria-hidden="true">
   <svg class="bg-cap" style="width:140px;top:-20px;left:5%;transform:rotate(-15deg);opacity:.04" viewBox="0 0 80 68" fill="none">
     <path d="M40 4 L76 22 L40 40 L4 22 Z" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
@@ -157,38 +121,28 @@ footer{
     <line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="2"/>
     <circle cx="72" cy="44" r="4" fill="#94a3b8"/>
   </svg>
-  <svg class="bg-cap" style="width:110px;top:40%;left:88%;transform:rotate(8deg);opacity:.035" viewBox="0 0 80 68" fill="none">
-    <path d="M40 4 L76 22 L40 40 L4 22 Z" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
-    <path d="M18 22 L18 36 Q18 52 40 54 Q62 52 62 36 L62 22" stroke="#94a3b8" stroke-width="2" fill="none"/>
-    <ellipse cx="40" cy="54" rx="22" ry="6" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
-    <line x1="72" y1="22" x2="72" y2="40" stroke="#94a3b8" stroke-width="2"/>
-    <circle cx="72" cy="44" r="4" fill="#94a3b8"/>
-  </svg>
 </div>
 
-<!-- Header -->
 <header>
     <a class="brand-mark" href="/">
-        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="32" height="32" rx="6" fill="#07080c"/>
-            <rect x="4" y="4" width="11" height="11" rx="2.5" fill="#38bdf8"/>
-            <rect x="17" y="4" width="11" height="11" rx="2.5" fill="#38bdf8" opacity="0.38"/>
-            <rect x="4" y="17" width="11" height="11" rx="2.5" fill="#38bdf8" opacity="0.62"/>
-            <rect x="17" y="17" width="11" height="11" rx="2.5" fill="#38bdf8" opacity="0.18"/>
-        </svg>
-        <span class="brand-word"><span style="color:var(--cyan)">F</span>ALAX</span>
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true" style="flex-shrink:0">
+            <rect x="0" y="0" width="12" height="12" rx="2.5" fill="#38bdf8"/>
+            <rect x="14" y="0" width="12" height="12" rx="2.5" fill="#38bdf8" opacity="0.38"/>
+            <rect x="0" y="14" width="12" height="12" rx="2.5" fill="#38bdf8" opacity="0.62"/>
+            <rect x="14" y="14" width="12" height="12" rx="2.5" fill="#38bdf8" opacity="0.18"/>
+        </svg><span class="brand-word">ALAX</span>
     </a>
     <nav class="hd-nav">
         <a class="nav-link" href="/">Analyser</a>
         <a class="nav-link" href="/apprendre.html">Apprendre</a>
         <a class="nav-link active" href="/prof.html">Enseignants</a>
     </nav>
-    <div class="hd-right" id="hdRight">
+    <div class="hd-right">
         <button class="hd-btn" id="logoutBtn" style="display:none" onclick="logout()">Déconnexion</button>
     </div>
 </header>
 
-<!-- Login screen -->
+<!-- Login -->
 <div class="login-wrap" id="loginWrap">
     <div class="login-box">
         <h2>Accès enseignant</h2>
@@ -202,64 +156,108 @@ footer{
     </div>
 </div>
 
-<!-- Dashboard (hidden until login) -->
+<!-- Dashboard -->
 <div id="dashboard">
 <main>
     <div class="dash-hd">
         <h1>Tableau de bord <span class="promo-tag" id="promoLabel">—</span></h1>
-        <div class="sub" id="dashSub">Données agrégées et pseudonymisées — aucune donnée personnelle n'est exposée.</div>
+        <div class="sub" id="dashSub">Données pseudonymisées · conformément au RGPD · suivi individuel réservé à l'enseignant authentifié.</div>
     </div>
 
-    <!-- Stat tiles -->
+    <!-- KPI tiles -->
     <div class="tiles">
         <div class="tile">
-            <div class="tile-val" id="tileCount">—</div>
-            <div class="tile-lbl">Étudiants inscrits</div>
+            <div class="tile-val" id="tileActive">—</div>
+            <div class="tile-sub" id="tileActiveSub"></div>
+            <div class="tile-lbl">Actifs (30 derniers jours)</div>
+            <div class="tile-hint" id="tileActiveHint">/ total inscrits dans la promo</div>
         </div>
         <div class="tile">
-            <div class="tile-val" id="tileAnalyses">—</div>
-            <div class="tile-lbl">Analyses réalisées</div>
+            <div class="tile-val" id="tilePredictRate">—</div>
+            <div class="tile-lbl">Bonnes prédictions</div>
+            <div class="tile-hint">piège trouvé avant l'analyse</div>
         </div>
-        <div class="tile">
-            <div class="tile-val" id="tileAvgXp">—</div>
-            <div class="tile-lbl">XP moyen / étudiant</div>
+        <div class="tile soon">
+            <div class="tile-val">—</div>
+            <div class="tile-lbl">Progression moyenne</div>
+            <div class="tile-hint">diagnostic d'entrée → dernier test · bientôt</div>
         </div>
-        <div class="tile">
-            <div class="tile-val" id="tileAvgWeekly">—</div>
-            <div class="tile-lbl">Défis hebdo moyens complétés</div>
+        <div class="tile soon">
+            <div class="tile-val">— /15</div>
+            <div class="tile-lbl">Pièges maîtrisés (moy.)</div>
+            <div class="tile-hint">suivi par piège · bientôt disponible</div>
         </div>
     </div>
 
-    <!-- Level distribution -->
+    <!-- Mastery by trap — coming soon -->
     <div class="card">
-        <div class="card-title">Répartition par niveau</div>
-        <div class="lv-bars" id="lvBars"></div>
+        <div class="card-title">
+            Maîtrise par piège
+            <span class="card-hint">— du moins au plus maîtrisé</span>
+        </div>
+        <div class="soon-block">
+            <span class="soon-title">Suivi par piège</span>
+            <div class="soon-desc">Affichera les 15 pièges triés du moins au plus maîtrisé, avec le taux de prédiction correcte par type de sophisme. Disponible dès que les prédictions sont enregistrées par piège.</div>
+            <span class="soon-pill">à venir</span>
+        </div>
     </div>
 
-    <!-- Fallacy distribution -->
+    <!-- Fallacy exposure — existing data, honestly labeled -->
     <div class="card">
-        <div class="card-title">Pièges les plus analysés</div>
-        <div id="flBars"><p style="color:var(--tx3);font-size:.8rem;font-family:var(--mono)">Aucune donnée.</p></div>
+        <div class="card-title">
+            Exposition aux pièges
+            <span class="card-hint">— fréquence de détection dans les textes soumis</span>
+        </div>
+        <div class="card-note">Ce graphe montre la fréquence d'apparition dans les textes analysés, pas le taux de maîtrise. Un piège fréquent ici signifie que les textes soumis en contenaient beaucoup, pas que les étudiants l'ont repéré.</div>
+        <div id="flBars"><p style="color:var(--tx3);font-size:.8rem;font-family:var(--mono)">Aucune analyse enregistrée.</p></div>
+    </div>
+
+    <!-- Frequent confusions — coming soon -->
+    <div class="card">
+        <div class="card-title">Confusions fréquentes</div>
+        <div class="soon-block">
+            <span class="soon-title">Paires d'erreurs</span>
+            <div class="soon-desc">Ex : « post hoc confondu avec corrélation : 40 % des erreurs ». Calculé à partir des prédictions incorrectes en comparant le piège prédit et le piège réel détecté par l'IA.</div>
+            <span class="soon-pill">à venir</span>
+        </div>
+    </div>
+
+    <!-- Week-by-week evolution — coming soon -->
+    <div class="card">
+        <div class="card-title">Évolution semaine par semaine</div>
+        <div class="soon-block">
+            <span class="soon-title">Courbe d'apprentissage</span>
+            <div class="soon-desc">Taux de bonnes prédictions semaine par semaine. Une courbe qui monte, c'est l'argument de vente de la formation.</div>
+            <span class="soon-pill">à venir</span>
+        </div>
+    </div>
+
+    <!-- Disagreements — coming soon -->
+    <div class="card">
+        <div class="card-title">Désaccords avec l'assistant</div>
+        <div class="soon-block">
+            <span class="soon-title">Esprit critique &amp; alerte qualité</span>
+            <div class="soon-desc">% de fois où un étudiant conteste l'analyse de l'IA. Signe d'esprit critique actif, et alerte qualité sur les réponses de l'assistant.</div>
+            <span class="soon-pill">à venir</span>
+        </div>
     </div>
 
     <!-- Student table -->
     <div class="card">
-        <div class="card-title">Suivi par étudiant (pseudonymes)</div>
-        <div style="overflow-x:auto">
-        <table class="stu-table">
-            <thead>
-                <tr>
-                    <th>Pseudonyme</th>
-                    <th>Niveau</th>
-                    <th>XP</th>
-                    <th>Analyses</th>
-                    <th>Série</th>
-                    <th>Défis hebdo</th>
-                </tr>
-            </thead>
-            <tbody id="stuBody"></tbody>
-        </table>
+        <div class="card-title">
+            Suivi individuel
+            <span class="card-hint">— pseudonymes uniquement · réservé à l'enseignant authentifié</span>
         </div>
+        <div id="stuWrap"></div>
+    </div>
+
+    <!-- Level distribution (bottom — gamification) -->
+    <div class="card">
+        <div class="card-title">
+            Répartition par niveau
+            <span class="card-hint">— gamification</span>
+        </div>
+        <div class="lv-bars" id="lvBars"></div>
     </div>
 </main>
 </div>
@@ -267,7 +265,6 @@ footer{
 <footer>© Falax 2026</footer>
 
 <script>
-// ── Level config (same as index.html) ───────────────────────────────────────
 const LEVELS = [
     {name:"Apprenti",    min:0   },
     {name:"Observateur", min:50  },
@@ -283,11 +280,8 @@ function getLv(xp){
     return {level:1, name:"Apprenti"};
 }
 
-// ── State ────────────────────────────────────────────────────────────────────
-let _promo = '';
-let _catalog = {};  // code → nom_simple
+let _catalog = {};
 
-// ── Login ────────────────────────────────────────────────────────────────────
 document.getElementById('lfPromo').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('lfKey').focus(); });
 document.getElementById('lfKey').addEventListener('keydown',  e => { if(e.key==='Enter') doLogin(); });
 
@@ -297,29 +291,21 @@ async function doLogin(){
     const errEl = document.getElementById('lfErr');
     errEl.style.display='none';
     if(!promo||!key){ showErr("Remplissez les deux champs."); return; }
-
     try {
-        // Load catalog in parallel
         const [statsRes, catRes] = await Promise.all([
             fetch(`/api/prof/stats?promo=${encodeURIComponent(promo)}&key=${encodeURIComponent(key)}`),
             fetch('/api/catalog')
         ]);
-
         if(!statsRes.ok){
             const d = await statsRes.json();
             showErr(d.error || "Erreur d'accès.");
             return;
         }
-
         const stats = await statsRes.json();
         if(catRes.ok){
             const cat = await catRes.json();
-            (cat.catalogue||[]).forEach(item => {
-                _catalog[item.type] = item.nom_simple || item.type;
-            });
+            (cat.catalogue||[]).forEach(item => { _catalog[item.type] = item.nom_simple || item.type; });
         }
-
-        _promo = promo;
         document.getElementById('loginWrap').style.display='none';
         document.getElementById('dashboard').style.display='block';
         document.getElementById('logoutBtn').style.display='';
@@ -332,7 +318,7 @@ async function doLogin(){
 function showErr(msg){
     const el = document.getElementById('lfErr');
     el.textContent = msg;
-    el.style.display='block';
+    el.style.display = 'block';
 }
 
 function logout(){
@@ -342,51 +328,34 @@ function logout(){
     document.getElementById('lfKey').value='';
 }
 
-// ── Render dashboard ─────────────────────────────────────────────────────────
 function renderDashboard(data){
     document.getElementById('promoLabel').textContent = data.promo;
 
     if(!data.count){
         document.getElementById('dashSub').textContent =
             "Aucun étudiant n'a encore indiqué ce code promo lors de son inscription.";
-        document.getElementById('tileCount').textContent = '0';
+        document.getElementById('tileActive').textContent = '0';
+        document.getElementById('tilePredictRate').textContent = '—';
+        document.getElementById('stuWrap').innerHTML =
+            '<p style="color:var(--tx3);font-family:var(--mono);font-size:.8rem">Aucun étudiant.</p>';
         return;
     }
 
-    document.getElementById('tileCount').textContent   = data.count;
-    document.getElementById('tileAnalyses').textContent = data.count
-        ? (data.avg_analyses * data.count).toFixed(0)
-        : '0';
-    document.getElementById('tileAvgXp').textContent   = data.avg_xp;
-    document.getElementById('tileAvgWeekly').textContent = data.avg_weekly;
+    // KPI 1 — actifs 30j / inscrits
+    document.getElementById('tileActive').textContent = data.active_30d;
+    document.getElementById('tileActiveSub').textContent = '/ ' + data.count + ' inscrits';
 
-    renderLevels(data.students);
+    // KPI 2 — taux de bonnes prédictions
+    document.getElementById('tilePredictRate').textContent =
+        data.predict_rate != null ? data.predict_rate + ' %' : '—';
+
     renderFallacies(data.fallacy_distribution);
-    renderStudents(data.students);
-}
-
-function renderLevels(students){
-    const dist = {};
-    LEVELS.forEach((_, i) => dist[i+1] = 0);
-    students.forEach(s => {
-        const lv = getLv(s.xp);
-        dist[lv.level] = (dist[lv.level]||0) + 1;
-    });
-    const max = Math.max(1, ...Object.values(dist));
-    const html = LEVELS.map((lv, i) => {
-        const count = dist[i+1] || 0;
-        const pct = Math.round(count / max * 100);
-        return `<div class="lv-row">
-            <span class="lv-name">Niv.${i+1} ${lv.name}</span>
-            <div class="lv-bar-bg"><div class="lv-bar-fill" style="width:${pct}%"></div></div>
-            <span class="lv-count">${count}</span>
-        </div>`;
-    }).join('');
-    document.getElementById('lvBars').innerHTML = html;
+    renderStudents(data.students, data.count);
+    renderLevels(data.students);
 }
 
 function renderFallacies(dist){
-    const entries = Object.entries(dist).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const entries = Object.entries(dist||{}).sort((a,b)=>b[1]-a[1]).slice(0,10);
     if(!entries.length){
         document.getElementById('flBars').innerHTML =
             '<p style="color:var(--tx3);font-size:.8rem;font-family:var(--mono)">Aucune analyse enregistrée.</p>';
@@ -396,33 +365,92 @@ function renderFallacies(dist){
     const html = entries.map(([code, count]) => {
         const pct = Math.round(count / max * 100);
         const name = _catalog[code] || '';
-        return `<div class="fl-row">
-            <span class="fl-code" title="${code}">${code}</span>
-            <span class="fl-name">${esc(name)}</span>
-            <div class="fl-bar-bg"><div class="fl-bar-fill" style="width:${pct}%"></div></div>
-            <span class="fl-cnt">${count}</span>
+        return `<div class="bar-row">
+            <span class="bar-label" title="${esc(code)}">${esc(code)}</span>
+            <span class="bar-name">${esc(name)}</span>
+            <div class="bar-bg"><div class="bar-fill purple" style="width:${pct}%"></div></div>
+            <span class="bar-cnt">${count}</span>
         </div>`;
     }).join('');
     document.getElementById('flBars').innerHTML = html;
 }
 
-function renderStudents(students){
-    const sorted = [...students].sort((a,b)=>b.xp-a.xp);
-    const html = sorted.map(s => {
+function renderLevels(students){
+    const dist = {};
+    LEVELS.forEach((_,i) => dist[i+1]=0);
+    students.forEach(s => {
         const lv = getLv(s.xp);
-        const streakClass = s.streak>=7?'badge-green':s.streak>=3?'badge-yellow':'';
-        const analyseClass = s.total_analyses>=20?'badge-green':s.total_analyses>=10?'badge-yellow':'';
+        dist[lv.level] = (dist[lv.level]||0)+1;
+    });
+    const max = Math.max(1, ...Object.values(dist));
+    const html = LEVELS.map((lv,i) => {
+        const count = dist[i+1]||0;
+        const pct = Math.round(count/max*100);
+        return `<div class="bar-row">
+            <span class="bar-label">Niv.${i+1} ${lv.name}</span>
+            <div class="bar-bg"><div class="bar-fill cyan" style="width:${pct}%"></div></div>
+            <span class="bar-cnt">${count}</span>
+        </div>`;
+    }).join('');
+    document.getElementById('lvBars').innerHTML = html;
+}
+
+function renderStudents(students, total){
+    const wrap = document.getElementById('stuWrap');
+
+    // RGPD : masquer si groupe < 5
+    if(total < 5){
+        wrap.innerHTML = '<div class="privacy-mask">Groupe de moins de 5 étudiants — données individuelles masquées pour préserver l\'anonymat (RGPD).</div>';
+        return;
+    }
+
+    const sorted = [...students].sort((a,b) => {
+        // Trier : actifs d'abord, puis inactifs
+        if(a.inactive_14d !== b.inactive_14d) return a.inactive_14d ? 1 : -1;
+        return b.total_analyses - a.total_analyses;
+    });
+
+    const rows = sorted.map(s => {
+        const lv = getLv(s.xp);
+        const lastDate = s.last_analysis_date
+            ? relDate(s.last_analysis_date)
+            : '<span style="color:var(--tx3)">jamais</span>';
+        const inactifBadge = s.inactive_14d
+            ? '<span class="badge red">inactif 14j</span>'
+            : '';
         return `<tr>
-            <td class="stu-pseudo">${esc(s.username)}</td>
-            <td><span class="stu-lv">Niv.${lv.level} ${lv.name}</span></td>
-            <td class="stu-xp">${s.xp}</td>
-            <td class="${analyseClass}">${s.total_analyses}</td>
-            <td class="${streakClass}">${s.streak} jour${s.streak!==1?'s':''}</td>
-            <td>${s.weekly_done}</td>
+            <td class="stu-pseudo">${esc(s.username)} ${inactifBadge}</td>
+            <td><span class="badge cyan">Niv.${lv.level} ${lv.name}</span></td>
+            <td style="color:var(--tx2)">${s.total_analyses}</td>
+            <td style="color:var(--tx3);font-family:var(--mono);font-size:.76rem">${lastDate}</td>
+            <td style="color:var(--tx3)">—</td>
         </tr>`;
     }).join('');
-    document.getElementById('stuBody').innerHTML = html ||
-        '<tr><td colspan="6" style="color:var(--tx3);font-family:var(--mono);text-align:center">Aucun étudiant.</td></tr>';
+
+    wrap.innerHTML = `<div style="overflow-x:auto">
+        <table class="stu-table">
+            <thead><tr>
+                <th>Pseudonyme</th>
+                <th>Niveau</th>
+                <th>Analyses</th>
+                <th>Dernière activité</th>
+                <th>Pièges maîtrisés</th>
+            </tr></thead>
+            <tbody>${rows||'<tr><td colspan="5" style="color:var(--tx3);font-family:var(--mono);text-align:center">Aucun étudiant.</td></tr>'}</tbody>
+        </table>
+    </div>`;
+}
+
+function relDate(isoDate){
+    if(!isoDate) return '—';
+    const d = new Date(isoDate);
+    const now = new Date();
+    const diffDays = Math.floor((now - d) / 86400000);
+    if(diffDays === 0) return "aujourd'hui";
+    if(diffDays === 1) return "hier";
+    if(diffDays < 7)  return `il y a ${diffDays}j`;
+    if(diffDays < 30) return `il y a ${Math.floor(diffDays/7)} sem.`;
+    return `il y a ${Math.floor(diffDays/30)} mois`;
 }
 
 function esc(s){
