@@ -168,19 +168,19 @@ def match_fallacy_in_catalog(
 
     # Mappage des correspondances de détection (expressions françaises naturelles)
     fallacy_keywords = {
-        "Ad hominem": ["ad hominem", "attaque personnelle", "incompétence", "candidat", "ivresse", "condamné", "crédit", "personne", "casier", "ministre", "députés", "corrompus", "déconnectés", "rétrogrades", "démagogique", "xénophobie", "ignorance économique", "ignorance", "contestent"],
+        "Ad hominem": ["ad hominem", "attaque personnelle", "incompétence", "candidat", "ivresse", "condamné", "aucun crédit", "casier", "ministre", "députés", "corrompus", "déconnectés", "rétrogrades", "démagogique", "xénophobie", "ignorance économique", "ignorance", "contestent"],
         "Appel à l'autorité": ["autorité", "professeur", "expert", "spécialiste", "nobel", "forcément raison", "éminent", "scientifiques disent", "étude de stanford", "goldman sachs"],
         "Appel à l'émotion": ["émotion", "enfants", "petits enfants", "larmes", "pitié", "chèque", "hésiter une seule seconde", "affamés", "détresse", "souffrance", "tuent", "massacrent", "biodiversité", "vol de", "meurent", "préférent la vitesse", "vie humaine"],
-        "Appel à la nature": ["nature", "naturel", "naturelle", "plantes", "100%", "sauvages", "artificiel", "chimique", "biologique"],
-        "Appel à la tradition": ["tradition", "toujours", "ancêtres", "siècles", "foyer", "coutume", "nos aïeux", "traditionnels"],
+        "Appel à la nature": ["naturel", "naturelle", "plantes", "100% naturel", "100% naturelle", "sauvages", "chimique", "biologique"],
+        "Appel à la tradition": ["tradition", "depuis toujours", "ancêtres", "siècles", "foyer", "coutume", "nos aïeux", "traditionnels"],
         "Raisonnement circulaire": ["circulaire", "chef-d'œuvre", "extraordinaire", "en rond", "parce que c'est", "prouve que"],
         "Faux dilemme": ["soit", "ou bien", "deux seules", "faillite", "coupons", "alternative", "intermédiaire", "avec nous ou contre", "seule solution", "seule issue", "pas d'autre choix", "seule manière", "aucun emploi sérieux"],
-        "Généralisation hâtive": ["tous les", "généralisation", "tous des", "arnaqué", "plombier", "chaque fois", "grand-père", "personne ne", "toujours", "tous les pays", "aucun emploi sérieux", "ne détruira pas d'emploi", "ne détruira pas"],
-        "Pente glissante": ["pente glissante", "domino", "dictature", "engrenage", "cannabis", "héroïne", "addiction généralisée", "c'est le début", "inévitablement", "immanquablement", "conduirait", "bientôt", "si nous n'", "si on commence", "mènera", "effondrer", "détruira", "paupérisera", "provoquera", "fera fuir", "licenciements massifs", "condamne", "s'effondrera"],
+        "Généralisation hâtive": ["tous les", "généralisation", "tous des", "arnaqué", "plombier", "chaque fois", "grand-père", "personne ne", "tous les pays", "aucun emploi sérieux", "ne détruira pas d'emploi", "ne détruira pas"],
+        "Pente glissante": ["pente glissante", "domino", "dictature", "engrenage", "cannabis", "héroïne", "addiction généralisée", "c'est le début", "inévitablement", "immanquablement", "conduirait", "si nous n'", "si on commence", "mènera", "effondrer", "détruira", "paupérisera", "provoquera", "fera fuir", "licenciements massifs", "condamne", "s'effondrera"],
         "Homme de paille": ["homme de paille", "caricature", "veulent détruire", "déformer", "ruiner tous", "loyers", "ceux qui veulent", "les partisans de"],
         "Whataboutisme": ["whataboutisme", "et vous", "et vous alors", "scandale", "renvoyer", "accusez", "regardez-vous"],
-        "Appel à la popularité": ["popularité", "millions", "tout le monde", "régime miracle", "tant de gens", "foule", "majorité", "sondés", "réclament"],
-        "Appel à la peur": ["peur", "terroristes", "sécurité", "menace", "panique", "danger", "aucun d'entre vous", "rayer", "chutera", "catastrophe", "effondrement"],
+        "Appel à la popularité": ["popularité", "des millions", "tout le monde", "régime miracle", "tant de gens", "foule", "majorité", "sondés", "réclament"],
+        "Appel à la peur": ["peur", "terroristes", "menace", "panique", "danger", "aucun d'entre vous", "rayer", "chutera", "catastrophe", "effondrement"],
         "Post hoc": ["post hoc", "bracelet", "depuis lors", "mal de dos", "coïncidence", "après que", "m'a guéri", "a augmenté", "ont vu leur", "rapporte", "entraîne"],
         "Hareng rouge": ["hareng rouge", "diversion", "licencié", "innovation durable", "détourner", "autre sujet", "plutôt parler", "dépense inutile"]
     }
@@ -193,7 +193,7 @@ def match_fallacy_in_catalog(
         score = 0
         matched_for_this = []
         for kw in kws:
-            if kw in combined_content:
+            if re.search(rf'(?<!\w){re.escape(kw)}(?!\w)', combined_content):
                 score += 1
                 matched_for_this.append(kw)
         if score > best_score:
