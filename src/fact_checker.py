@@ -46,16 +46,48 @@ INDICATORS_MAP = {
         "unite": "millions d'habitants",
         "source": "Banque Mondiale & Insee",
         "keywords": ["population", "habitants", "démographie", "nombre d'habitants"]
-    }
+    },
+    "education_depenses": {
+        "code": "SE.XPD.TOTL.GD.ZS",
+        "label": "Dépenses publiques d'éducation (% du PIB)",
+        "unite": "% du PIB",
+        "source": "Banque Mondiale & DEPP / Insee",
+        "keywords": ["dépenses d'éducation", "budget de l'éducation", "budget éducation"]
+    },
+    "esperance_vie": {
+        "code": "SP.DYN.LE00.IN",
+        "label": "Espérance de vie à la naissance en France",
+        "unite": "ans",
+        "source": "Banque Mondiale & Insee",
+        "keywords": ["espérance de vie", "durée de vie"]
+    },
+    "smic": {
+        "code": None,
+        "label": "SMIC mensuel net en France",
+        "unite": "€ net/mois",
+        "source": "Insee / Service-Public (2025)",
+        "keywords": ["smic", "salaire minimum"]
+    },
+    "retraites_pib": {
+        "code": None,
+        "label": "Dépenses de retraites en France (% du PIB)",
+        "unite": "% du PIB",
+        "source": "COR / Insee (2024)",
+        "keywords": ["dépenses de retraites", "pensions de retraite", "retraites coûtent"]
+    },
 }
 
-# Données de repli statistiques officielles vérifiées (en cas d'absence de connexion internet)
+# Données de repli statistiques officielles vérifiées (en cas d'absence de connexion internet ou indicateur national fixe)
 OFFLINE_BENCHMARKS = {
     "chomage": {"valeur": 7.4, "annee": "2024", "unite": "%"},
     "inflation": {"valeur": 2.3, "annee": "2024", "unite": "%"},
     "pib_croissance": {"valeur": 1.1, "annee": "2024", "unite": "%"},
     "dette_publique": {"valeur": 111.8, "annee": "2024", "unite": "% du PIB"},
-    "population": {"valeur": 68.4, "annee": "2024", "unite": "millions d'habitants"}
+    "population": {"valeur": 68.4, "annee": "2024", "unite": "millions d'habitants"},
+    "education_depenses": {"valeur": 5.4, "annee": "2023", "unite": "% du PIB"},
+    "esperance_vie": {"valeur": 82.5, "annee": "2024", "unite": "ans"},
+    "smic": {"valeur": 1426.0, "annee": "2025", "unite": "€ net/mois"},
+    "retraites_pib": {"valeur": 13.8, "annee": "2024", "unite": "% du PIB"},
 }
 
 def fetch_world_bank_indicator(indicator_code: str, country: str = "FRA") -> Optional[Dict[str, Any]]:
@@ -99,7 +131,7 @@ def detect_indicator(text: str) -> Optional[str]:
 
 
 def extract_numbers_from_text(text: str) -> List[str]:
-    """Extrait les nombres et pourcentages cités dans le texte (y compris '25%', '25 pour cent', '1 500 euros')."""
+    """Extrait les nombres et pourcentages cités dans le texte (en ignorant les années isolées et petits chiffres)."""
     num_core = r'\d{1,3}(?:[\s\u00a0]\d{3})+(?:[\.,]\d+)?|\d+(?:[\.,]\d+)?'
     units = r'(?:\s*(?:%|pour\s*cents?|milliards?(?:\s+d[\'’]euros?)?|millions?(?:\s+d[\'’]euros?)?|euros?|€|ans?|mois|km/h))?'
     pattern = rf'\b(?:{num_core}){units}(?!\w)'
@@ -109,10 +141,11 @@ def extract_numbers_from_text(text: str) -> List[str]:
         s = re.sub(r'\s+', ' ', m).strip()
         if not s:
             continue
-        if s.isdigit() and len(s) == 1:
+        if s.isdigit() and (len(s) == 1 or 1900 <= int(s) <= 2099):
             continue
-        cleaned.append(s)
-    return cleaned[:5]
+        if s not in cleaned:
+            cleaned.append(s)
+    return cleaned[:4]
 
 
 def _is_percentage_str(num: str) -> bool:
@@ -167,7 +200,7 @@ def verify_factual_claims(text: str) -> List[Dict[str, Any]]:
         used_numbers = set()
         for indicator_key in indicator_keys[:2]:
             meta = INDICATORS_MAP[indicator_key]
-            live_data = fetch_world_bank_indicator(meta["code"])
+            live_data = fetch_world_bank_indicator(meta["code"]) if meta.get("code") else None
 
             if live_data:
                 ref_val = live_data["valeur"]
@@ -179,7 +212,7 @@ def verify_factual_claims(text: str) -> List[Dict[str, Any]]:
                 fallback = OFFLINE_BENCHMARKS[indicator_key]
                 ref_val = fallback["valeur"]
                 ref_year = fallback["annee"]
-                source_tag = f"Insee / Eurostat ({ref_year})"
+                source_tag = meta.get("source") or f"Insee / Eurostat ({ref_year})"
 
             unit = meta.get("unite", "%")
             if "%" in unit:
@@ -230,19 +263,19 @@ def verify_factual_claims(text: str) -> List[Dict[str, Any]]:
                 })
 
     elif numbers_found:
-        for num in numbers_found:
-            results.append({
-                "type_verification": "hors_indicateurs_macro",
-                "chiffre_texte": num,
-                "chiffre_officiel": "Non disponible dans les séries macroéconomiques",
-                "indicateur_nom": "Donnée spécifique",
-                "source": "Non répertoriée dans les 5 séries officielles directes (chômage, inflation, dette, PIB, population)",
-                "ecart": "N/A",
-                "verdict_clair": f"Le chiffre « {num} » est bien repéré dans le texte, mais ne correspond pas aux 5 grands indicateurs économiques nationaux suivis automatiquement.",
-                "statut": "Hors périmètre statistique direct",
-                "chiffre": num,
-                "analyse": f"Le chiffre « {num} » n'est pas rattaché directement aux séries de chômage, inflation, PIB ou dette publique."
-            })
+        joined = ", ".join(numbers_found)
+        results.append({
+            "type_verification": "hors_indicateurs_macro",
+            "chiffre_texte": joined,
+            "chiffre_officiel": "Non couvert par les séries macroéconomiques automatiques",
+            "indicateur_nom": "Chiffre(s) spécifique(s) à vérifier",
+            "source": "Étude ou source primaire à consulter (Insee, Eurostat, OCDE)",
+            "ecart": "N/A",
+            "verdict_clair": f"Chiffre(s) repéré(s) : {joined}. Ces données ne correspondent pas aux indicateurs économiques suivis automatiquement ; vérifiez la source primaire, l'année et l'échantillon.",
+            "statut": "Hors périmètre statistique direct",
+            "chiffre": joined,
+            "analyse": f"Chiffre(s) repéré(s) ({joined}) hors des séries automatiques : vérifiez la méthodologie et la source citée."
+        })
     else:
         results.append({
             "type_verification": "sans_chiffre",

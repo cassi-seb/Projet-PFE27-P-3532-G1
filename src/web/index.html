@@ -832,11 +832,32 @@
                     factItems.push(current);
                 }
 
+                const buildSourceLinks = (srcText) => {
+                    const links = [];
+                    if (/banque mondiale/i.test(srcText)) {
+                        links.push('<a href="https://data.worldbank.org/country/france" target="_blank" rel="noopener" style="color: #60a5fa; text-decoration: none;">Banque Mondiale ↗</a>');
+                    }
+                    if (/insee/i.test(srcText)) {
+                        links.push('<a href="https://www.insee.fr/fr/statistiques" target="_blank" rel="noopener" style="color: #60a5fa; text-decoration: none;">Insee ↗</a>');
+                    }
+                    if (/eurostat/i.test(srcText)) {
+                        links.push('<a href="https://ec.europa.eu/eurostat/web/main/data/database" target="_blank" rel="noopener" style="color: #60a5fa; text-decoration: none;">Eurostat ↗</a>');
+                    }
+                    if (/service-public/i.test(srcText)) {
+                        links.push('<a href="https://www.service-public.fr/particuliers/vosdroits/F2300" target="_blank" rel="noopener" style="color: #60a5fa; text-decoration: none;">Service-Public ↗</a>');
+                    }
+                    if (/cor\b/i.test(srcText)) {
+                        links.push('<a href="https://www.cor-retraites.fr/" target="_blank" rel="noopener" style="color: #60a5fa; text-decoration: none;">COR ↗</a>');
+                    }
+                    return links.length ? ` · ${links.join(' · ')}` : '';
+                };
+
                 donneesBox.innerHTML = factItems.map((item, idx) => {
                     const chTexte = item.ch_texte || "Chiffre non précisé";
                     const chOfficiel = item.ch_officiel || "Donnée officielle indisponible";
                     const constat = item.constat || "Comparaison avec les séries macroéconomiques officielles.";
                     const source = item.source || "Banque Mondiale & Insee";
+                    const sourceLinks = buildSourceLinks(source);
                     const marginTop = idx > 0 ? "margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--border);" : "";
                     return `
                         <div style="${marginTop}">
@@ -852,7 +873,7 @@
                             </div>
                             <div class="sub-note good" style="margin-top: 0;">${constat}</div>
                             <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.6rem;">
-                                Source : ${source}
+                                Source : ${source}${sourceLinks}
                             </div>
                         </div>
                     `;
@@ -866,13 +887,47 @@
                         </p>
                     </div>
                 `;
-            } else if (factRaw.includes("Hors périmètre") || factRaw.includes("hors séries") || factRaw.includes("non rattaché") || factRaw.includes("hors_indicateurs")) {
+            } else if (factRaw.includes("Hors périmètre") || factRaw.includes("hors séries") || factRaw.includes("non rattaché") || factRaw.includes("hors_indicateurs") || factRaw.includes("indicateurs économiques suivis automatiquement")) {
+                const rawInput = (document.getElementById('textInput').value || "").trim();
+                const queryWords = rawInput.split(/\s+/).slice(0, 8).join(" ");
+                const encodedQuery = encodeURIComponent(queryWords);
+
+                const spottedMatches = [];
+                const matchGroup = factRaw.match(/Chiffre\(s\) repéré\(s\)\s*:\s*([^\.\n]+)/i);
+                if (matchGroup && matchGroup[1]) {
+                    matchGroup[1].split(',').forEach(s => {
+                        const t = s.trim();
+                        if (t) spottedMatches.push(t);
+                    });
+                } else {
+                    const guillemets = [...factRaw.matchAll(/«\s*([^»]+?)\s*»/g)];
+                    guillemets.forEach(m => {
+                        if (m[1] && !spottedMatches.includes(m[1])) spottedMatches.push(m[1]);
+                    });
+                }
+
+                const pillsHtml = spottedMatches.length
+                    ? `<div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0;">
+                        ${spottedMatches.map(n => `<span class="badge" style="color: var(--warning); border-color: rgba(251,191,36,0.3);">${n}</span>`).join('')}
+                       </div>`
+                    : '';
+
                 donneesBox.innerHTML = `
                     <div class="catalog-box">
-                        <strong style="color: var(--warning); font-size: 0.9rem;">Chiffre hors indicateurs suivis</strong>
-                        <p style="margin-top: 0.3rem; color: var(--text-muted); font-size: 0.86rem;">
-                            Ce chiffre ne fait pas partie des 5 indicateurs suivis automatiquement (chômage, inflation, dette, PIB, population).
+                        <strong style="color: var(--warning); font-size: 0.92rem;">Chiffre(s) à vérifier hors séries macroéconomiques</strong>
+                        ${pillsHtml}
+                        <p style="margin-top: 0.35rem; color: var(--text-secondary); font-size: 0.87rem;">
+                            Ces données ne relèvent pas des indicateurs nationaux suivis automatiquement. Avant de les retenir, vérifiez :
                         </p>
+                        <ul style="margin: 0.55rem 0 0.75rem 1.15rem; color: var(--text-muted); font-size: 0.84rem; line-height: 1.55;">
+                            <li><strong>Source primaire et date :</strong> qui a publié l'étude et en quelle année ?</li>
+                            <li><strong>Échantillon :</strong> combien de personnes ou de cas ont été mesurés ?</li>
+                            <li><strong>Lien réel :</strong> s'agit-il d'une corrélation ou d'une cause prouvée ?</li>
+                        </ul>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <a class="chip" href="https://www.insee.fr/fr/recherche?q=${encodedQuery}" target="_blank" style="text-decoration: none;">Rechercher sur l'Insee ↗</a>
+                            <a class="chip" href="https://toolbox.google.com/factcheck/explorer/search/${encodedQuery}" target="_blank" style="text-decoration: none;">Google Fact Check ↗</a>
+                        </div>
                     </div>
                 `;
             } else {
