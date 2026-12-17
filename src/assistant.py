@@ -28,7 +28,7 @@ except ImportError:
 
 PROMPT_VERSION = "v2.5.0-multi-provider-few-shot"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
-DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
+DEFAULT_OPENROUTER_MODEL = "google/gemma-2-27b-it"
 DEFAULT_MODEL_NAME = DEFAULT_GROQ_MODEL
 
 # Rôle pédagogique strict : Ni censeur, ni arbitre (Tuteur d'esprit critique accessible à tous)
